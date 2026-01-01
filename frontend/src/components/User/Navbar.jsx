@@ -18,8 +18,8 @@ const Navbar = () => {
 
   const navLinks = [
     { name: "Home", path: "/" },
-    { name: "Discover Buddy", path: "#" },
-    { name: "Trips", path: "#" },
+    { name: "Discover Buddy", path: "/discover" },
+    { name: "Trips", path: "/trips" },
     { name: "Travel Deals", path: "#" },
     { name: "Community", path: "#" },
   ];
@@ -32,7 +32,7 @@ const Navbar = () => {
     <div
       className={`fixed top-0 left-0 w-full duration-200 ${
         isScrolled ? "bg-white" : "bg-transparent"
-      } ${isOpen ? "bg-white" : ""}`}
+      } ${isOpen ? "bg-white" : ""} z-100`}
     >
       <nav
         className={`flex items-center justify-between px-8 py-2 mx-auto ${
