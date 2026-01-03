@@ -4,7 +4,7 @@ import { TbWorld } from "react-icons/tb";
 
 const Signup = () => {
   const [step, setStep] = useState(1);
-  const [travelFrequency, setTravelFrequency] = useState("frequently");
+  const [profilePreview, setProfilePreview] = useState(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -15,12 +15,17 @@ const Signup = () => {
     idFile: null,
     profilePhoto: null,
     bio: "",
+    languages: [],
+    travelFrequency: "frequently",
   });
-  const [otp, setOtp] = useState(["", "", "", ""]);
   const [errors, setErrors] = useState({});
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    if (field === "profilePhoto" && value) {
+      const previewUrl = URL.createObjectURL(value);
+      setProfilePreview(previewUrl);
+    }
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
@@ -31,24 +36,6 @@ const Signup = () => {
       handleInputChange("mobile", value);
     } else if (!/^\d*$/.test(value)) {
       setErrors((prev) => ({ ...prev, mobile: "Only numbers are allowed" }));
-    }
-  };
-
-  const handleOtpChange = (index, value) => {
-    if (/^\d*$/.test(value) && value.length <= 1) {
-      const newOtp = [...otp];
-      newOtp[index] = value;
-      setOtp(newOtp);
-
-      if (value && index < 3) {
-        document.getElementById(`signup-otp-${index + 1}`).focus();
-      }
-    }
-  };
-
-  const handleKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      document.getElementById(`signup-otp-${index - 1}`).focus();
     }
   };
 
@@ -71,8 +58,26 @@ const Signup = () => {
     }
   };
 
+  const toggleLanguage = (lang) => {
+    const updatedLanguages = formData.languages.includes(lang)
+      ? formData.languages.filter((l) => l !== lang)
+      : [...formData.languages, lang];
+    handleInputChange("languages", updatedLanguages);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    console.log("Form submitted:", formData);
+    // Add your form submission logic here
+  };
+
   const renderStep1 = () => (
-    <>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleNext();
+      }}
+    >
       <div className="form-control w-full mb-4">
         <label className="label">
           <span className="label-text text-primary pb-1">Full Name</span>
@@ -148,17 +153,21 @@ const Signup = () => {
       </div>
 
       <button
-        type="button"
-        onClick={handleNext}
-        className="btn border border-primary bg-accent hover:bg-primary text-white h-14 tracking-wider"
+        type="submit"
+        className="btn border border-primary bg-accent hover:bg-primary text-white h-14 tracking-wider w-full "
       >
         Next
       </button>
-    </>
+    </form>
   );
 
   const renderStep2 = () => (
-    <>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        setStep(3);
+      }}
+    >
       {/* <div className="text-center mb-6">
         <h3 className="text-primary text-lg mb-2">KYC Verification</h3>
         <p className="text-info text-sm">Upload your identity documents</p>
@@ -250,20 +259,17 @@ const Signup = () => {
           Back
         </button>
         <button
-          type="button"
-          onClick={() => setStep(3)}
+          type="submit"
           className="btn flex-1 border border-primary bg-accent hover:bg-primary text-white h-14"
         >
           Continue
         </button>
       </div>
-    </>
+    </form>
   );
 
   const renderStep3 = () => (
-    <form className="flex-1 flex flex-col">
-      {/* {renderFileUpload("Upload Profile Photo", "profilePhoto")} */}
-
+    <form className="flex-1 flex flex-col" onSubmit={handleSubmit}>
       <div className="space-y-6">
         {/* Profile Photo Section */}
         <div className="flex flex-col items-center gap-2">
@@ -271,23 +277,36 @@ const Signup = () => {
             Profile Photo
           </label>
           <div className="avatar placeholder">
-            <div className="bg-white/30 text-neutral-content rounded-full w-24 border-2  border-white/50">
-              <span className="text-3xl "></span>
+            <div className="bg-white/30 text-neutral-content rounded-full w-24 border-2 border-white/50 overflow-hidden">
+              {profilePreview ? (
+                <img src={profilePreview} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-3xl">📷</span>
+              )}
             </div>
           </div>
-          <button className="btn btn-xs bg-white/20 border-none text-primary hover:bg-white/40">
-            Open Camera
-          </button>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) =>
+              handleInputChange("profilePhoto", e.target.files[0])
+            }
+            className="file-input file-input-xs bg-white/20 border-none text-primary"
+          />
         </div>
 
         {/* Short Bio */}
-        <div className="">
-          <label className="label label-text text-primary">Short Bio</label>
+        <div className="flex items-center gap-4">
+          <label className="label-text text-primary font-semibold min-w-fit">
+            Short Bio
+          </label>
+          <textarea
+            value={formData.bio}
+            onChange={(e) => handleInputChange("bio", e.target.value)}
+            className="textarea textarea-bordered bg-white/10  flex-1"
+            placeholder="Tell us about yourself and your travel style..."
+          ></textarea>
         </div>
-        <textarea
-          className="textarea textarea-bordered bg-white/10  placeholder-white/70  focus:border-teal-400"
-          placeholder="Tell us about yourself and your travel style..."
-        ></textarea>
 
         {/* Languages - Checkbox/Chips */}
         <div>
@@ -305,7 +324,12 @@ const Signup = () => {
             ].map((lang) => (
               <div
                 key={lang}
-                className="badge  bg-white text-primary border-none py-4 px-4 font-medium cursor-pointer hover:bg-teal-100"
+                onClick={() => toggleLanguage(lang)}
+                className={`badge border-none py-4 px-4 font-medium cursor-pointer ${
+                  formData.languages.includes(lang)
+                    ? "bg-primary text-white"
+                    : "bg-white text-primary hover:bg-teal-100"
+                }`}
               >
                 {lang}
               </div>
@@ -328,8 +352,8 @@ const Signup = () => {
                   type="radio"
                   name="travel"
                   className="radio radio-xs  radio-primary"
-                  checked={travelFrequency === option}
-                  onChange={() => setTravelFrequency(option)}
+                  checked={formData.travelFrequency === option}
+                  onChange={() => handleInputChange("travelFrequency", option)}
                 />
                 <span className="capitalize">{option}</span>
               </label>
@@ -338,7 +362,7 @@ const Signup = () => {
         </div>
       </div>
 
-      <div className="flex gap-3 mt-auto">
+      <div className="flex gap-3 mt-5">
         <button
           type="button"
           onClick={() => setStep(2)}

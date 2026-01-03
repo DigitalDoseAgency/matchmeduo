@@ -8,6 +8,7 @@ import AppAdmin from "./AppAdmin.jsx";
 import "./index.css";
 import UserAuth from "./pages/Auth/index";
 import DiscoverBuddies from "./pages/user/DiscoverBuddies.jsx";
+import Trips from "./pages/user/Trips.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -16,6 +17,7 @@ createRoot(document.getElementById("root")).render(
         <Route path="/" element={<AppClient />}>
           <Route path="" element={<Dashboard />} />
           <Route path="/discover" element={<DiscoverBuddies />} />
+          <Route path="/trips" element={<Trips />} />
         </Route>
         <Route path="/auth" element={<UserAuth />} />
         <Route path="/admin" element={<AppAdmin />}>

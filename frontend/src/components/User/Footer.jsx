@@ -14,7 +14,7 @@ const Footer = () => {
   const quickLinks = [
     { name: "Home", path: "/" },
     { name: "Discover Buddy", path: "/discover" },
-    { name: "Trips", path: "#" },
+    { name: "Trips", path: "/trips" },
     { name: "Travel Deals", path: "#" },
     { name: "Community", path: "#" },
   ];
