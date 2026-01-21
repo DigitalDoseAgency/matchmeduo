@@ -1,5 +1,4 @@
-import { Link, Outlet } from "react-router-dom";
-import React from "react";
+import { Link, Outlet } from "react-router";
 import Navbar from "./components/User/Navbar";
 import Footer from "./components/User/Footer";
 

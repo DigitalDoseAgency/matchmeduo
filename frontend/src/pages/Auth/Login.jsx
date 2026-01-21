@@ -1,29 +1,68 @@
+import axios, { AxiosError } from "axios";
 import React, { useState } from "react";
-import { FaPhone } from "react-icons/fa6";
+import toast from "react-hot-toast";
+import { MdOutlineEmail } from "react-icons/md";
+import useUserStore from "../../stores/user-store";
+import { useNavigate } from "react-router";
+import { API_PATHS } from "../../utils/config";
 
 const Login = () => {
   const [otp, setOtp] = useState(["", "", "", ""]);
-  const [mobile, setMobile] = useState("");
-  const [mobileError, setMobileError] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { login } = useUserStore();
+  const navigate = useNavigate();
 
-  const handleMobileChange = (e) => {
+  const handleEmailChange = (e) => {
     const value = e.target.value;
-    if (/^\d*$/.test(value) && value.length <= 10) {
-      setMobile(value);
-      setMobileError("");
-    } else if (!/^\d*$/.test(value)) {
-      setMobileError("Only numbers are allowed");
-    }
+    setEmail(value);
+    setEmailError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSendOtp = async (e) => {
     e.preventDefault();
-    if (mobile.length !== 10) {
-      setMobileError("Mobile number must be exactly 10 digits");
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      setEmailError("Please enter a valid email address");
       return;
     }
-    console.log("Mobile:", mobile);
-    console.log("OTP:", otp.join(""));
+    setIsLoading(true);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setIsLoading(false);
+    try {
+      const response = await axios.post(API_PATHS.AUTH.LOGIN, { email });
+
+      if (response.status === 200) {
+        toast.success(response.data.message);
+        setOtpSent(true);
+      }
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("Something went wrong");
+      }
+      console.error(error);
+    }
+
+    // toast.error(response.data.message);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const response = await axios.post(API_PATHS.AUTH.LOGIN_VERIFY, {
+      email,
+      otp: otp.join(""),
+    });
+    if (response.status === 200) {
+      const { data, accessToken, refreshToken } = response.data;
+      login(data, accessToken, refreshToken);
+      toast.success(response.data.message);
+      navigate("/");
+    } else {
+      toast.error(response.data.message);
+    }
   };
 
   const handleOtpChange = (index, value) => {
@@ -44,70 +83,100 @@ const Login = () => {
       document.getElementById(`otp-${index - 1}`).focus();
     }
   };
+
   return (
     <div className="flex-1 flex flex-col">
-      <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
-        <div className="form-control w-full mb-4">
-          <label className="label">
-            <span className="label-text text-primary pb-1">Mobile number</span>
-          </label>
-          <div className="relative text-info ">
-            <span className="absolute inset-y-0 left-3 flex items-center ">
-              <FaPhone />
-            </span>
-            <input
-              type="text"
-              placeholder="9876543210"
-              value={mobile}
-              onChange={handleMobileChange}
-              className="w-full pl-10 text-primary  border tracking-wider border-white/30 bg-white/50 input transition-all placeholder:text-info"
-            />
-          </div>
-          {mobileError && (
-            <span className="text-red-500 text-sm mt-1">{mobileError}</span>
-          )}
-        </div>
-
-        <div className="form-control w-full mb-6">
-          <label className="label">
-            <span className="label-text text-primary">
-              Enter OTP sent to your mobile number
-            </span>
-          </label>
-          <div className="flex justify-center gap-12 pt-4">
-            {otp.map((digit, i) => (
+      {!otpSent ? (
+        <form onSubmit={handleSendOtp} className="flex-1 flex flex-col">
+          <div className="form-control w-full mb-4">
+            <label className="label">
+              <span className="label-text text-primary pb-1">Email</span>
+            </label>
+            <div className="relative">
+              <span className="absolute inset-y-0 left-3 flex items-center text-primary z-10">
+                <MdOutlineEmail />
+              </span>
               <input
-                key={i}
-                id={`otp-${i}`}
-                type="text"
-                value={digit}
-                onChange={(e) => handleOtpChange(i, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(i, e)}
-                className="w-14 h-14 text-center border border-white/30 bg-white/50 rounded-xl text-xl font-semibold text-primary transition-all"
-                maxLength="1"
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={handleEmailChange}
+                className="w-full pl-10  border border-primary bg-base-300 tracking-wider  input transition-all placeholder:text-info"
               />
-            ))}
+            </div>
+            {emailError && (
+              <span className="text-red-500 text-sm mt-1">{emailError}</span>
+            )}
           </div>
-        </div>
 
-        <div className="flex items-center gap-2 mb-8">
-          <label htmlFor="remember" className="label">
-            <input
-              type="checkbox"
-              className="checkbox checkbox-primary rounded-sm"
-              id="remember"
-            />
-            Remember me
-          </label>
-        </div>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="btn border border-primary bg-accent hover:bg-primary text-white h-14 tracking-wider"
+          >
+            {isLoading ? "Sending..." : "Send OTP"}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
+          <div className="form-control w-full mb-4">
+            <label className="label">
+              <span className="label-text text-primary pb-1">Email</span>
+            </label>
+            <div className="relative">
+              <span className="absolute inset-y-0 left-3 flex items-center text-primary z-10">
+                <MdOutlineEmail />
+              </span>
+              <input
+                type="email"
+                value={email}
+                disabled
+                className="w-full pl-10  border border-primary bg-base-300 tracking-wider  input transition-all opacity-60"
+              />
+            </div>
+          </div>
 
-        <button
-          type="submit"
-          className="btn border border-primary bg-accent hover:bg-primary text-white h-14 tracking-wider"
-        >
-          Login
-        </button>
-      </form>
+          <div className="form-control w-full mb-6">
+            <label className="label">
+              <span className="label-text text-primary">
+                Enter OTP sent to your email
+              </span>
+            </label>
+            <div className="flex justify-center gap-12 pt-4">
+              {otp.map((digit, i) => (
+                <input
+                  key={i}
+                  id={`otp-${i}`}
+                  type="text"
+                  value={digit}
+                  onChange={(e) => handleOtpChange(i, e.target.value)}
+                  onKeyDown={(e) => handleKeyDown(i, e)}
+                  className="w-14 h-14 text-center border  bg-base-300 rounded-xl text-xl font-semibold text-primary transition-all"
+                  maxLength="1"
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 mb-8">
+            <label htmlFor="remember" className="label">
+              <input
+                type="checkbox"
+                className="checkbox checkbox-primary rounded-sm"
+                id="remember"
+              />
+              Remember me
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            className="btn border border-primary bg-accent hover:bg-primary text-white h-14 tracking-wider"
+          >
+            Login
+          </button>
+        </form>
+      )}
     </div>
   );
 };

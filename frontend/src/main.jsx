@@ -1,14 +1,20 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router";
 import AppClient from "./AppClient.jsx";
-import Dashboard from "./pages/user/Dashboard.jsx";
-import AdminDashboard from "./pages/admin/Dashboard";
+import Dashboard from "@pages/user/Dashboard.jsx";
+import AdminDashboard from "@pages/admin/Dashboard";
 import AppAdmin from "./AppAdmin.jsx";
 import "./index.css";
-import UserAuth from "./pages/Auth/index";
-import DiscoverBuddies from "./pages/user/DiscoverBuddies.jsx";
-import Trips from "./pages/user/Trips.jsx";
+import UserAuth from "@pages/Auth/index";
+import DiscoverBuddies from "@pages/user/DiscoverBuddies.jsx";
+import Trips from "@pages/user/Trips.jsx";
+import Notifications from "@pages/user/Notifications.jsx";
+import { Toaster } from "react-hot-toast";
+import ProtectedRoute from "@components/ProtectedRoute.jsx";
+import Profile from "@pages/user/Profile.jsx";
+import NotFound from "@pages/NotFound.jsx";
+import ContactUs from "@pages/user/ContactUs.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -18,12 +24,17 @@ createRoot(document.getElementById("root")).render(
           <Route path="" element={<Dashboard />} />
           <Route path="/discover" element={<DiscoverBuddies />} />
           <Route path="/trips" element={<Trips />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/profile/:id" element={<Profile />} />
+          <Route path="/contactus" element={<ContactUs />} />
         </Route>
         <Route path="/auth" element={<UserAuth />} />
         <Route path="/admin" element={<AppAdmin />}>
           <Route path="" element={<AdminDashboard />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
-  </StrictMode>
+    <Toaster toastOptions={{ className: "", style: { fontSize: "13px" } }} />
+  </StrictMode>,
 );

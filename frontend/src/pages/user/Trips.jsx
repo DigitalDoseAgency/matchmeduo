@@ -1,7 +1,10 @@
 import React from "react";
 import Hero from "../../components/shared/Hero";
+import useUserStore from "@stores/user-store";
+import { MdAddCircleOutline } from "react-icons/md";
 
 const Trips = () => {
+  const { isAuthenticated } = useUserStore();
   return (
     <>
       <Hero
@@ -24,6 +27,12 @@ const Trips = () => {
             Manage your Travel Plans and find your Travel Buddy
           </p>
         </div>
+        {isAuthenticated && (
+          <button className="btn btn-accent text-white ">
+            <MdAddCircleOutline />
+            <span>Create New Trip </span>
+          </button>
+        )}
       </div>
     </>
   );

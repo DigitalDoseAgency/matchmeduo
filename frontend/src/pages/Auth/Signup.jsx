@@ -1,19 +1,24 @@
 import React, { useState } from "react";
 import { FaPhone, FaUser, FaEnvelope } from "react-icons/fa6";
 import { TbWorld } from "react-icons/tb";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { API_PATHS } from "../../utils/config";
 
-const Signup = () => {
+const Signup = ({ onSignupSuccess }) => {
   const [step, setStep] = useState(1);
   const [profilePreview, setProfilePreview] = useState(null);
+
+  const [isDisabled, setIsDisabled] = useState(false);
   const [formData, setFormData] = useState({
-    name: "",
+    fullname: "",
     email: "",
     mobile: "",
     countryCode: "+91",
-    kycCountry: "",
+    country: "",
     idType: "",
-    idFile: null,
-    profilePhoto: null,
+    idDoc: null,
+    profileImage: null,
     bio: "",
     languages: [],
     travelFrequency: "frequently",
@@ -22,7 +27,7 @@ const Signup = () => {
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    if (field === "profilePhoto" && value) {
+    if (field === "profileImage" && value) {
       const previewUrl = URL.createObjectURL(value);
       setProfilePreview(previewUrl);
     }
@@ -41,8 +46,8 @@ const Signup = () => {
 
   const validateStep1 = () => {
     const newErrors = {};
-    if (!formData.name.trim()) newErrors.name = "Name is required";
-    if (!formData.email.trim()) newErrors.email = "Email is required";
+    if (!formData.fullname || "") newErrors.fullname = "Name is required";
+    if (!formData.email || "") newErrors.email = "Email is required";
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = "Invalid email";
     if (formData.mobile.length !== 10)
@@ -65,9 +70,39 @@ const Signup = () => {
     handleInputChange("languages", updatedLanguages);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     console.log("Form submitted:", formData);
+
+    setIsDisabled(true);
+    const response = await axios.post(API_PATHS.AUTH.REGISTRATION, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    console.log(response);
+    if (response.status === 201) {
+      toast.success("Registartion successfully");
+      setFormData({
+        fullname: "",
+        email: "",
+        mobile: "",
+        countryCode: "+91",
+        country: "",
+        idType: "",
+        idDoc: null,
+        profileImage: null,
+        bio: "",
+        languages: [],
+        travelFrequency: "frequently",
+      });
+      onSignupSuccess();
+    } else {
+      toast.error(
+        `Signup failed. Please try again. Error: ${response.message}`,
+      );
+    }
+
     // Add your form submission logic here
   };
 
@@ -89,8 +124,8 @@ const Signup = () => {
           <input
             type="text"
             placeholder="Enter your full name"
-            value={formData.name}
-            onChange={(e) => handleInputChange("name", e.target.value)}
+            value={formData.fullname}
+            onChange={(e) => handleInputChange("fullname", e.target.value)}
             className="w-full pl-10 text-primary border border-white/30 bg-white/50 input transition-all placeholder:text-info"
           />
         </div>
@@ -167,6 +202,7 @@ const Signup = () => {
         e.preventDefault();
         setStep(3);
       }}
+      encType="multipart/form-data"
     >
       {/* <div className="text-center mb-6">
         <h3 className="text-primary text-lg mb-2">KYC Verification</h3>
@@ -184,8 +220,8 @@ const Signup = () => {
             <TbWorld />
           </span>
           <select
-            value={formData.kycCountry}
-            onChange={(e) => handleInputChange("kycCountry", e.target.value)}
+            value={formData.country}
+            onChange={(e) => handleInputChange("country", e.target.value)}
             className="select border border-white/30 bg-white/50 text-primary w-full pl-10"
           >
             <option value="" hidden>
@@ -199,7 +235,7 @@ const Signup = () => {
         </div>
       </div>
 
-      {formData.kycCountry === "India" ? (
+      {formData.country === "India" ? (
         <>
           <div className="form-control w-full mb-4">
             <label className="label">
@@ -228,8 +264,10 @@ const Signup = () => {
             </label>
             <input
               type="file"
+              name="idDoc"
               accept="image/*,.pdf"
-              onChange={(e) => handleInputChange("idFile", e.target.files[0])}
+              // value={formData.idDoc}
+              onChange={(e) => handleInputChange("idDoc", e.target.files[0])}
               className="file-input border border-white/30 bg-white/50 text-primary w-full"
             />
           </div>
@@ -243,8 +281,10 @@ const Signup = () => {
           </label>
           <input
             type="file"
+            name="idDoc"
+            // value={formData.idDoc}
             accept="image/*,.pdf"
-            onChange={(e) => handleInputChange("idFile", e.target.files[0])}
+            onChange={(e) => handleInputChange("idDoc", e.target.files[0])}
             className="file-input border border-white/30 bg-white/50 text-primary w-full"
           />
         </div>
@@ -269,7 +309,11 @@ const Signup = () => {
   );
 
   const renderStep3 = () => (
-    <form className="flex-1 flex flex-col" onSubmit={handleSubmit}>
+    <form
+      className="flex-1 flex flex-col"
+      onSubmit={handleSubmit}
+      encType="multipart/form-data"
+    >
       <div className="space-y-6">
         {/* Profile Photo Section */}
         <div className="flex flex-col items-center gap-2">
@@ -279,7 +323,11 @@ const Signup = () => {
           <div className="avatar placeholder">
             <div className="bg-white/30 text-neutral-content rounded-full w-24 border-2 border-white/50 overflow-hidden">
               {profilePreview ? (
-                <img src={profilePreview} alt="Profile" className="w-full h-full object-cover" />
+                <img
+                  src={profilePreview}
+                  alt="Profile"
+                  className="w-full h-full object-cover"
+                />
               ) : (
                 <span className="text-3xl">📷</span>
               )}
@@ -288,8 +336,10 @@ const Signup = () => {
           <input
             type="file"
             accept="image/*"
+            name="profileImage"
+            // value={formData.profileImage}
             onChange={(e) =>
-              handleInputChange("profilePhoto", e.target.files[0])
+              handleInputChange("profileImage", e.target.files[0])
             }
             className="file-input file-input-xs bg-white/20 border-none text-primary"
           />
@@ -373,6 +423,7 @@ const Signup = () => {
         <button
           type="submit"
           className="btn flex-1 border border-primary bg-accent hover:bg-primary text-white h-14"
+          disabled={isDisabled}
         >
           Complete Signup
         </button>

@@ -1,7 +1,32 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { FaFacebookF, FaTwitter, FaYoutube, FaInstagram } from "react-icons/fa";
 import logolight from "../../assets/logolight.png";
+
+const FooterSection = ({ title, links }) => (
+  <div>
+    <h6 className="text-white text-base font-semibold mb-4">{title}</h6>
+    <div className="space-y-2">
+      {links.map((link, index) => (
+        <Link
+          key={index}
+          to={link.path}
+          className="opacity-80 block hover:opacity-100 transition-opacity cursor-pointer"
+        >
+          {link.name}
+        </Link>
+      ))}
+    </div>
+  </div>
+);
+const AppButton = ({ emoji, store, action }) => (
+  <button className="btn bg-white text-black hover:bg-gray-100 max-sm:rounded-3xl rounded-xl px-4 py-2 flex items-center gap-2 h-10 text-xs">
+    <span className="text-lg">{emoji}</span>
+    <div className="text-left">
+      <div className="text-[10px]">{action}</div>
+      <div className="text-xs font-bold">{store}</div>
+    </div>
+  </button>
+);
 
 const Footer = () => {
   const socialLinks = [
@@ -20,7 +45,7 @@ const Footer = () => {
   ];
 
   const supportLinks = [
-    { name: "Contact Us", path: "#" },
+    { name: "Contact Us", path: "/contactus" },
     { name: "FAQs", path: "#" },
     { name: "Help Center", path: "#" },
   ];
@@ -30,33 +55,6 @@ const Footer = () => {
     { name: "Travel Guide", path: "#" },
     { name: "Safety Tips", path: "#" },
   ];
-
-  const FooterSection = ({ title, links }) => (
-    <div>
-      <h6 className="text-white text-base font-semibold mb-4">{title}</h6>
-      <div className="space-y-2">
-        {links.map((link, index) => (
-          <Link
-            key={index}
-            to={link.path}
-            className="opacity-80 block hover:opacity-100 transition-opacity cursor-pointer"
-          >
-            {link.name}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-
-  const AppButton = ({ emoji, store, action }) => (
-    <button className="btn bg-white text-black hover:bg-gray-100 max-sm:rounded-3xl rounded-xl px-4 py-2 flex items-center gap-2 h-10 text-xs">
-      <span className="text-lg">{emoji}</span>
-      <div className="text-left">
-        <div className="text-[10px]">{action}</div>
-        <div className="text-xs font-bold">{store}</div>
-      </div>
-    </button>
-  );
 
   return (
     <footer className="bg-primary text-white px-4 sm:px-8 lg:px-12 py-8">

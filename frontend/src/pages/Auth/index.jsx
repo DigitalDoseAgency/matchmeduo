@@ -37,7 +37,7 @@ const index = () => {
             </button>
           </div>
 
-          {isLogin ? <Login /> : <Signup />}
+          {isLogin ? <Login /> : <Signup onSignupSuccess={() => setIsLogin(true)} />}
         </div>
       </div>
     </div>

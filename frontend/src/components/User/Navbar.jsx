@@ -1,19 +1,39 @@
 import logolight from "../../assets/logolight.png";
 import logodark from "../../assets/logodark.png";
-import { Link } from "react-router-dom";
-import { TbCrown } from "react-icons/tb";
+import { Link } from "react-router";
+import { TbCrown, TbLogout } from "react-icons/tb";
 import { RiNotificationLine } from "react-icons/ri";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { IoMdClose, IoMdMenu } from "react-icons/io";
+import { FaChevronDown } from "react-icons/fa";
+import useUserStore from "../../stores/user-store.js";
+import axios from "axios";
+import { API_PATHS } from "../../utils/config";
+import toast from "react-hot-toast";
+import Model from "../shared/Model.jsx";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const { isAuthenticated, user, accessToken, logout } = useUserStore();
+  const dropdownRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsProfileDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const navLinks = [
@@ -27,6 +47,21 @@ const Navbar = () => {
     isScrolled ? "bg-accent text-white" : "bg-white text-primary"
   }`;
   const closeMenu = () => setIsOpen(false);
+
+  const handleLogout = async () => {
+    try {
+      const response = await axios.post(API_PATHS.AUTH.LOGOUT, user._id, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (response.status === 200) {
+        logout();
+        toast.success(response.data.message);
+      }
+    } catch (error) {
+      toast.error(error.response.data.message);
+    }
+    setShowLogoutModal(false);
+  };
 
   return (
     <div
@@ -53,17 +88,81 @@ const Navbar = () => {
             <TbCrown />
             Go Premium
           </Link>
-          <Link to="/">
+          <Link to="/notifications">
             <RiNotificationLine />
           </Link>
-          <Link to="/">Profile</Link>
-          <Link to="/auth" className={btnClass}>
-            Login
-          </Link>
+          {isAuthenticated ? (
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                className="flex items-center space-x-1 hover:text-accent transition-colors"
+              >
+                <span>Profile</span>
+                <FaChevronDown
+                  className={`text-xs transition-transform ${isProfileDropdownOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+              {isProfileDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50">
+                  <div className="py-1 text-primary">
+                    <Link
+                      to={`/profile/${user._id}`}
+                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      onClick={() => setIsProfileDropdownOpen(false)}
+                    >
+                      View Profile
+                    </Link>
+                    <Link
+                      to="/my-trips"
+                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      onClick={() => setIsProfileDropdownOpen(false)}
+                    >
+                      My Trips
+                    </Link>
+                    <Link
+                      to="/chat"
+                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      onClick={() => setIsProfileDropdownOpen(false)}
+                    >
+                      Chat
+                    </Link>
+                    <Link
+                      to="/my-buddies"
+                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      onClick={() => setIsProfileDropdownOpen(false)}
+                    >
+                      My Buddies
+                    </Link>
+                    <Link
+                      to="/settings"
+                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      onClick={() => setIsProfileDropdownOpen(false)}
+                    >
+                      Settings
+                    </Link>
+                    <button
+                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-200"
+                      onClick={() => setShowLogoutModal(true)}
+                    >
+                      <TbLogout />
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link to="/auth" className={btnClass}>
+              Login
+            </Link>
+          )}
         </div>
         {/* Mobile Menu */}
         <div className="md:hidden flex items-center space-x-4">
-          <Link to="/" className={`${isOpen ? "hidden" : "block"}`}>
+          <Link
+            to="/notifications"
+            className={`${isOpen ? "hidden" : "block"}`}
+          >
             <RiNotificationLine className="text-xl" />
           </Link>
           <button onClick={() => setIsOpen(!isOpen)} className="text-2xl">
@@ -87,22 +186,33 @@ const Navbar = () => {
                   </Link>
                 ))}
                 <Link
-                  to="/"
+                  to="/notifications"
                   onClick={closeMenu}
                   className="p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
                 >
-                  Profile
+                  Notifications
                 </Link>
-                <div className="pt-4 space-y-2">
+                {isAuthenticated && (
                   <Link
-                    to="/auth"
-                    className="btn bg-accent text-white w-full"
+                    to="/profile"
                     onClick={closeMenu}
+                    className="p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
                   >
-                    Login
+                    Profile
                   </Link>
+                )}
+                <div className="pt-4 space-y-2">
+                  {!isAuthenticated && (
+                    <Link
+                      to="/auth"
+                      className="btn bg-accent text-white w-full"
+                      onClick={closeMenu}
+                    >
+                      Login
+                    </Link>
+                  )}
                   <Link
-                    to="/"
+                    to="/premium"
                     className="btn bg-white text-accent border-accent w-full"
                     onClick={closeMenu}
                   >
@@ -115,6 +225,20 @@ const Navbar = () => {
           )}
         </div>
       </nav>
+
+      {/* Logout Confirmation Modal */}
+
+      <Model
+        title="Are you sure want to logout"
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+      >
+        <p>You'll need to sign in again to access your account.</p>
+        <button className="btn">cancel</button>
+        <button className="btn btn-primary justify-end" onClick={handleLogout}>
+          Logout
+        </button>
+      </Model>
     </div>
   );
 };

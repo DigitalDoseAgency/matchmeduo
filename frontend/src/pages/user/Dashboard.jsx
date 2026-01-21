@@ -36,7 +36,7 @@ const Dashboard = () => {
         "Verified profiles, trust ratings, and live guardian sharing keep you safe on every journey.",
     },
     {
-      id: 2,
+      id: 3,
       icon: <FiGlobe size={52} />,
       title: "Travel Community",
       description:
@@ -45,28 +45,28 @@ const Dashboard = () => {
   ];
   const howItWorksSteps = [
     {
-      id: "01",
+      id: 1,
       title: "Plan your trip",
       description:
         "Choose your destination, dates, budget, and travel preferences to create your perfect trip.",
       icon: <HiOutlineMap className="w-6 h-6 text-white" />,
     },
     {
-      id: "02",
+      id: 2,
       title: "Discover Travel buddies",
       description:
         "Get AI-powered suggestions and use filters to find travelers with matching interests and vibes.",
       icon: <HiOutlineMagnifyingGlass className="w-6 h-6 text-white" />,
     },
     {
-      id: "03",
+      id: 3,
       title: "Connect & Chat",
       description:
         "Wave at potential buddies, send invites, and chat to kick off your journey together.",
       icon: <HiOutlineChatBubbleLeftRight className="w-6 h-6 text-white" />,
     },
     {
-      id: "04",
+      id: 4,
       title: "Travel & Create Memories",
       description:
         "Embark on your journey together, document experiences in your trip journal, and share stories.",
@@ -410,11 +410,8 @@ const Dashboard = () => {
           <div className="overflow-x-auto">
             <div className="flex gap-4 pb-4">
               {destinations.map((dest, index) => (
-                <div className="shrink-0">
-                  <div
-                    key={index}
-                    className="image-full  transition-all duration-300 cursor-pointer"
-                  >
+                <div className="shrink-0" key={index}>
+                  <div className="image-full  transition-all duration-300 cursor-pointer">
                     <figure>
                       <img
                         src={dest.image}
@@ -507,9 +504,9 @@ const Dashboard = () => {
                 { label: "Avg. rating", value: "4.9/5" },
                 { label: "Members", value: "50k+" },
                 { label: "Countries", value: "150+" },
-              ].map((stat, i) => (
+              ].map((stat, idx) => (
                 <div
-                  key={i}
+                  key={idx}
                   className="bg-base-300/75 border border-secondary p-6 rounded-2xl text-center flex flex-col justify-center items-center"
                 >
                   <div className="text-2xl font-bold text-primary">
@@ -577,11 +574,8 @@ const Dashboard = () => {
           <div className="overflow-x-auto">
             <div className="flex gap-4 pb-4">
               {deals.map((deal, idx) => (
-                <div className="shrink-0">
-                  <div
-                    key={idx}
-                    className="card bg-white p-6 rounded-xl shadow-sm"
-                  >
+                <div className="shrink-0" key={idx}>
+                  <div className="card bg-white p-6 rounded-xl shadow-sm">
                     <div className="w-10 h-10 bg-accent rounded-lg flex items-center justify-center text-white mb-4">
                       {deal.icon}
                     </div>
