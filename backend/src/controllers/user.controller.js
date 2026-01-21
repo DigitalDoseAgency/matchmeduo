@@ -1,6 +1,21 @@
 import { User } from "../models/user.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import jwt from "jsonwebtoken";
+import nodemailer from "nodemailer";
+import {
+  APP_EMAIL,
+  APP_EMAIL_PASS,
+  REFRESH_TOKEN_SECRET,
+} from "../constant.js";
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: APP_EMAIL,
+    pass: APP_EMAIL_PASS,
+  },
+});
+const verifyemails = {};
 
 const generateAccessAndRefereshTokens = async (userId) => {
   try {
@@ -20,17 +35,7 @@ const generateAccessAndRefereshTokens = async (userId) => {
 };
 
 const registerUser = async (req, res) => {
-  // console.log(req);
   try {
-    //get user details from frontend
-    //validation -nor empty
-    //check if user already exists :email
-    //check images,doc
-    //upload them cloudinary
-    //Create user object -create entry in dbprofileImage
-    //check for user creation
-    //return res
-
     const {
       fullname,
       email,
@@ -59,45 +64,45 @@ const registerUser = async (req, res) => {
     if (existedUser) {
       return res.status(400).json({ message: "User already exists" });
     }
-    // file, Images access
 
-    // Make sure multer middleware is properly configured and added to the route
-    // Check if req.files exists and contains the expected file data
-    // Common issues:
-    // 1. Missing multer middleware in route
-    // 2. Incorrect form field names
-    // 3. Missing enctype="multipart/form-data" in frontend form
-    const profileImgPath = req.files?.profileImage?.[0]?.path; // Access path only if file was uploaded
-    const idDocPath = req.files?.idDoc?.[0]?.path; // Access path only if file was uploaded
-    // console.log("Profile image path:", profileImgPath);
-    // console.log("ID document path:", idDocPath);
-    if (!profileImgPath) {
-      return res.status(400).json({ message: "Profile image is required" });
-    }
+    const idDocPath = req.files?.idDoc?.[0]?.path;
+    const profileImgPath = req.files?.profileImage?.[0]?.path;
+
     if (!idDocPath) {
       return res.status(400).json({ message: "ID document is required" });
     }
-    // cloudinary upload
-    const profileImg = await uploadOnCloudinary(profileImgPath);
-    const idDoc = await uploadOnCloudinary(idDocPath);
+    if (!profileImgPath) {
+      return res.status(400).json({ message: "Profile image is required" });
+    }
+
+    const [idDoc, profileImg] = await Promise.all([
+      uploadOnCloudinary(idDocPath),
+      uploadOnCloudinary(profileImgPath),
+    ]);
+
+    if (!idDoc) {
+      return res.status(400).json({ message: "ID document upload failed" });
+    }
     if (!profileImg) {
       return res.status(400).json({ message: "Profile image upload failed" });
     }
 
-    // User store
     const user = await User.create({
       fullname,
       email,
-      number: countryCode + mobile,
+      number: `${countryCode} ${mobile}`,
       country,
       idType,
       idDoc: idDoc.url,
       bio,
       profileImg: profileImg.url,
-      languages: languages.split(",").map((lang) => lang.trim()),
-      travelFrequency,
+      languages,
+      oftenTravel: travelFrequency,
     });
-    const createdUser = await User.findById(user._id);
+
+    const createdUser = await User.findById(user._id).select(
+      "-idDoc -refreshToken",
+    );
     if (!createdUser) {
       return res
         .status(500)
@@ -126,32 +131,61 @@ const loginUser = async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-
-    const { accessToken, refreshToken } = await generateAccessAndRefereshTokens(
-      user._id
+    const otp = generateOTP();
+    verifyemails[user.email] = { otp, expiresAt: new Date() * 1000 * 60 * 15 };
+    transporter.sendMail(
+      {
+        from: APP_EMAIL,
+        to: user.email,
+        subject: "Login Verification",
+        secure: true,
+        raw: `Your OTP is ${otp}`,
+      },
+      (error, info) => {
+        if (error) {
+          console.log(error);
+        } else {
+          console.log("Email sent: " + info.response);
+        }
+      },
     );
-    const loggedInUser = await User.findById(user._id).select(
-      "-idDoc,-refreshToken"
-    );
-    const options = {
-      httpOnly: true,
-      secure: true,
-    };
-    return res
-      .cookie("accessToken", accessToken, options)
-      .cookie("refershToken", refreshToken, options)
-      .json({
-        message: "User logged in successfully",
-        data: loggedInUser,
-        accessToken,
-        refreshToken,
-      });
+    res.json({ message: "OTP sent" });
   } catch (error) {
     console.log("Error in loginUser:", error);
     return res.status(500).json({
       message: "Internal server error",
       error: error.message,
     });
+  }
+};
+const loginVerification = async (req, res) => {
+  const { email, otp } = req.body;
+  if (!email || !otp) {
+    return res.status(400).json({ message: "All fields are required" });
+  }
+  const user = await User.findOne({ email });
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+  const verifyemail = verifyemails[email];
+  if (verifyemail.otp === otp && new Date() < verifyemail.expiresAt) {
+    const { accessToken, refreshToken } = await generateAccessAndRefereshTokens(
+      user._id,
+    );
+    delete user.refreshToken;
+    const options = {
+      httpOnly: true,
+      secure: true,
+    };
+    delete verifyemails[email];
+    return res.json({
+      message: "User logged in successfully",
+      data: user,
+      accessToken,
+      refreshToken,
+    });
+  } else {
+    return res.status(400).json({ message: "Invalid OTP" });
   }
 };
 
@@ -165,7 +199,7 @@ const logoutUser = async (req, res) => {
     },
     {
       new: true,
-    }
+    },
   );
   const options = {
     httpOnly: true,
@@ -185,10 +219,7 @@ const refreshAccessToken = async (req, res) => {
     return res.status(401).json({ message: "Unauthorized access" });
   }
   try {
-    const decodedToken = jwt.verify(
-      incomingRefreshToken,
-      process.env.REFRESH_TOKEN_SECRET
-    );
+    const decodedToken = jwt.verify(incomingRefreshToken, REFRESH_TOKEN_SECRET);
     const user = await User.findById(decodedToken?._id);
     if (!user) {
       return res.status(401).json({ message: "Invalid refresh token" });
@@ -204,18 +235,30 @@ const refreshAccessToken = async (req, res) => {
     };
     const { accessToken, newRefreshToken } =
       await generateAccessAndRefereshTokens(user._id);
-    return res
-      .status(200)
-      .cookie("accessToken", accessToken, options)
-      .cookie("refreshToken", newRefreshToken, options)
-      .json({
-        accessToken,
-        refreshToken: newRefreshToken,
-        message: "Access token refreshed",
-      });
+    return res.status(200).json({
+      accessToken,
+      refreshToken: newRefreshToken,
+      message: "Access token refreshed",
+    });
   } catch (error) {
     return res.status(401).json({ message: "Invalid refresh token", error });
   }
 };
 
-export { registerUser, loginUser, logoutUser, refreshAccessToken };
+function generateOTP() {
+  const NUMBERS = "0123456789";
+  let otp = "";
+  for (let i = 0; i < 4; i++) {
+    const randomNumberIdx = Math.round(Math.random() * NUMBERS.length);
+    otp += NUMBERS[randomNumberIdx];
+  }
+  return otp;
+}
+
+export {
+  registerUser,
+  loginUser,
+  logoutUser,
+  refreshAccessToken,
+  loginVerification,
+};

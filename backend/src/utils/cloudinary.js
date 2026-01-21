@@ -1,25 +1,34 @@
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
+import {
+  CLOUDINARY_API_KEY,
+  CLOUDINARY_API_SECRET,
+  CLOUDINARY_CLOUD_NAME,
+} from "../constant.js";
 
 cloudinary.config({
-  cloud_name: "dpcj9k91x",
-  api_key: "987221265185429",
-  api_secret: "_gEfcpDYfBN5k8sZiWKjN-CIMKo", // Click 'View API Keys' above to copy your API secret
+  cloud_name: CLOUDINARY_CLOUD_NAME,
+  api_key: CLOUDINARY_API_KEY,
+  api_secret: CLOUDINARY_API_SECRET,
+  sign_url: true,
+  secure: true,
 });
 
 const uploadOnCloudinary = async (localFilePath) => {
   try {
     if (!localFilePath) return null;
-    //upload the file on cloudinary
+
     const response = await cloudinary.uploader.upload(localFilePath, {
       resource_type: "auto",
     });
-    // file has been uploaded successfull
-    //console.log("file is uploaded on cloudinary ", response.url);
+
     fs.unlinkSync(localFilePath);
     return response;
   } catch (error) {
-    fs.unlinkSync(localFilePath); // remove the locally saved temporary file as the upload operation got failed
+    console.error("Upload error:", error);
+    // if (fs.existsSync(localFilePath)) {
+    //   fs.unlinkSync(localFilePath);
+    // }
     return null;
   }
 };
