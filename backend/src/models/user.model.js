@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import {
   ACCESS_TOKEN_EXPIRY,
@@ -7,7 +7,7 @@ import {
   REFRESH_TOKEN_SECRET,
 } from "../constant.js";
 
-const userSchema = new Schema(
+const userSchema = new mongoose.Schema(
   {
     fullname: { type: String, required: true },
     email: {

@@ -87,7 +87,7 @@ const registerUser = async (req, res) => {
       return res.status(400).json({ message: "Profile image upload failed" });
     }
 
-    const user = await User.create({
+    const user = new User({
       fullname,
       email,
       number: `${countryCode} ${mobile}`,
@@ -99,19 +99,12 @@ const registerUser = async (req, res) => {
       languages,
       oftenTravel: travelFrequency,
     });
-
-    const createdUser = await User.findById(user._id).select(
-      "-idDoc -refreshToken",
-    );
-    if (!createdUser) {
-      return res
-        .status(500)
-        .json({ message: "Something went wrong while registering the user" });
-    }
+    await user.save();
+    delete user.refreshToken;
 
     return res
       .status(201)
-      .json({ message: "User registered successfully", data: createdUser });
+      .json({ message: "User registered successfully", data: user });
   } catch (error) {
     console.log("Error in registerUser:", error);
     return res.status(500).json({
@@ -178,7 +171,7 @@ const loginVerification = async (req, res) => {
       secure: true,
     };
     delete verifyemails[email];
-    return res.json({
+    return res.cookie("refershToken", refreshToken, options).json({
       message: "User logged in successfully",
       data: user,
       accessToken,
@@ -245,6 +238,22 @@ const refreshAccessToken = async (req, res) => {
   }
 };
 
+const getUserById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findById(id).select("-refreshToken -__v");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    return res.status(200).json({ data: user });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
 function generateOTP() {
   const NUMBERS = "0123456789";
   let otp = "";
@@ -261,4 +270,5 @@ export {
   logoutUser,
   refreshAccessToken,
   loginVerification,
+  getUserById,
 };
