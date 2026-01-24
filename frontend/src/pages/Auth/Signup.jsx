@@ -72,7 +72,7 @@ const Signup = ({ onSignupSuccess }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
+    //console.log("Form submitted:", formData);
 
     setIsDisabled(true);
     const response = await axios.post(API_PATHS.AUTH.REGISTRATION, formData, {
@@ -80,7 +80,7 @@ const Signup = ({ onSignupSuccess }) => {
         "Content-Type": "multipart/form-data",
       },
     });
-    console.log(response);
+    //console.log(response);
     if (response.status === 201) {
       toast.success("Registartion successfully");
       setFormData({

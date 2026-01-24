@@ -1,7 +1,15 @@
 import logolight from "../../assets/logolight.png";
 import logodark from "../../assets/logodark.png";
-import { Link } from "react-router";
-import { TbCrown, TbLogout } from "react-icons/tb";
+import { Link, useNavigate } from "react-router";
+import {
+  TbBrandWechat,
+  TbCrown,
+  TbLogout,
+  TbPlaneDeparture,
+  TbSettings,
+  TbUserCircle,
+  TbUsers,
+} from "react-icons/tb";
 import { RiNotificationLine } from "react-icons/ri";
 import { useEffect, useState, useRef } from "react";
 import { IoMdClose, IoMdMenu } from "react-icons/io";
@@ -19,6 +27,7 @@ const Navbar = () => {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const { isAuthenticated, user, accessToken, logout } = useUserStore();
   const dropdownRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -56,6 +65,7 @@ const Navbar = () => {
       if (response.status === 200) {
         logout();
         toast.success(response.data.message);
+        navigate("/");
       }
     } catch (error) {
       toast.error(error.response.data.message);
@@ -107,44 +117,49 @@ const Navbar = () => {
                   <div className="py-1 text-primary">
                     <Link
                       to={`/profile/${user._id}`}
-                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      className="flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
                     >
+                      <TbUserCircle size={18} />
                       View Profile
                     </Link>
                     <Link
-                      to="/my-trips"
-                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      to="/myTrips"
+                      className="  flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
                     >
+                      <TbPlaneDeparture size={18} />
                       My Trips
                     </Link>
                     <Link
                       to="/chat"
-                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      className=" flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
                     >
+                      <TbBrandWechat size={18} />
                       Chat
                     </Link>
                     <Link
                       to="/my-buddies"
-                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      className="flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
                     >
+                      <TbUsers size={18} />
                       My Buddies
                     </Link>
                     <Link
                       to="/settings"
-                      className="block px-4 py-2 text-sm  hover:bg-gray-100"
+                      className="flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
                     >
+                      <TbSettings size={18} />
                       Settings
                     </Link>
                     <button
-                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-200"
+                      className="w-full flex gap-2  px-4 py-2 text-sm text-red-600 hover:bg-gray-200"
                       onClick={() => setShowLogoutModal(true)}
                     >
-                      <TbLogout />
+                      <TbLogout size={18} />
                       Logout
                     </button>
                   </div>

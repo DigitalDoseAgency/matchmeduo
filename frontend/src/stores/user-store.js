@@ -1,10 +1,12 @@
 import { create } from "zustand";
+
 const initialUser = JSON.parse(localStorage.getItem("user"));
 const useUserStore = create((set) => ({
   user: initialUser,
   accessToken: localStorage.getItem("accessToken"),
   refreshToken: localStorage.getItem("refreshToken"),
   isAuthenticated: initialUser != null,
+  isValidating: false,
   login: (user, accessToken, refreshToken) => {
     localStorage.setItem("user", JSON.stringify(user));
     localStorage.setItem("accessToken", accessToken);
@@ -33,4 +35,3 @@ const useUserStore = create((set) => ({
 }));
 
 export default useUserStore;
-// to accesstoken aapde send karyu che tyare aapde set karyu ha ha

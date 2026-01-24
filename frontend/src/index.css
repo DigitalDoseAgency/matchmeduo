@@ -45,6 +45,7 @@
   --font-urbanist: 'Urbanist', sans-serif;
   --color-basepink: #FFF6EF;
   --color-pinkborder: #F4D2B7;
+  --color-bordergray: #B9B9B9;
 }
 
 @layer base{

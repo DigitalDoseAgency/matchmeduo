@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   MdGroups,
   MdNotificationsNone,
@@ -24,6 +24,8 @@ import {
 } from "react-icons/tb";
 import { useParams } from "react-router";
 import useUserStore from "@stores/user-store";
+import axios from "axios";
+import { API_PATHS } from "@utils/config";
 
 // Profile data constants
 const PROFILE_DATA = {
@@ -121,7 +123,7 @@ const COMMUNITY_POSTS = [
 ];
 
 // Component: Travel Info Sidebar
-const TravelInfoSidebar = ({ travelInfo }) => (
+const TravelInfoSidebar = ({ travelInfo, profileData }) => (
   <div className="lg:col-span-1">
     <div className="card bg-white shadow-lg font-urbanist text-primary h-full">
       <div className="card-body">
@@ -160,7 +162,7 @@ const TravelInfoSidebar = ({ travelInfo }) => (
             <span className="text-sm font-medium"> Languages</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {travelInfo.languages.map((language, index) => (
+            {profileData.languages.map((language, index) => (
               <div key={index} className="badge text-primary badge-soft">
                 {language}
               </div>
@@ -309,6 +311,23 @@ const CommunityPostsSection = ({ posts, userProfile }) => (
 const Profile = () => {
   const { id } = useParams();
   const { user } = useUserStore();
+  const [profileData, setProfileData] = useState(user || {});
+
+  const fetchUserById = async () => {
+    try {
+      axios
+        .get(API_PATHS.USER.USER_BY_ID(id))
+        .then((res) => setProfileData(res.data.data));
+    } catch (error) {
+      console.error("Error fetching user:", error);
+    }
+  };
+  useEffect(() => {
+    if (user._id !== id) {
+      fetchUserById();
+    }
+  }, []);
+
   return (
     <>
       {/* hero section */}
@@ -316,12 +335,12 @@ const Profile = () => {
         className="h-[60vh] bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url('${PROFILE_DATA.heroImage}')` }}
       />
-      <div className="relative z-10 flex items-end pb-6 px-6 h-[20vh]">
+      <div className="relative z-10 flex items-end pb-6 px-12 h-[20vh] mx-auto max-w-7xl">
         <div className="flex items-center gap-6 w-full">
-          <div className="avatar absolute -top-1/4">
+          <div className="avatar -top-15">
             <div className="w-24 h-24 rounded-full ring ring-white ring-offset-2">
               <img
-                src={PROFILE_DATA.avatar}
+                src={profileData.profileImg}
                 alt="Profile"
                 className="object-cover"
               />
@@ -329,11 +348,11 @@ const Profile = () => {
           </div>
           <div className="flex-1 max-w-200 mx-auto">
             <div className="flex items-center gap-2 mb-2">
-              <h1 className="text-4xl">{PROFILE_DATA.name}</h1>
+              <h1 className="text-4xl">{profileData.fullname}</h1>
               {PROFILE_DATA.verified && <MdVerified fill="blue" size={24} />}
             </div>
             <p className="text-sm opacity-90 max-w-md text-primary">
-              {PROFILE_DATA.bio}
+              {profileData.bio}
             </p>
           </div>
           <div className="flex gap-3">
@@ -369,7 +388,10 @@ const Profile = () => {
 
       <div className="px-14 py-10 bg-base-300 font-urbanist">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <TravelInfoSidebar travelInfo={TRAVEL_INFO} />
+          <TravelInfoSidebar
+            travelInfo={TRAVEL_INFO}
+            profileData={profileData}
+          />
 
           <div className="lg:col-span-2 space-y-6">
             <div className="card bg-white shadow-lg ">

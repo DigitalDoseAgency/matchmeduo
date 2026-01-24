@@ -11,10 +11,11 @@ import DiscoverBuddies from "@pages/user/DiscoverBuddies.jsx";
 import Trips from "@pages/user/Trips.jsx";
 import Notifications from "@pages/user/Notifications.jsx";
 import { Toaster } from "react-hot-toast";
-import ProtectedRoute from "@components/ProtectedRoute.jsx";
 import Profile from "@pages/user/Profile.jsx";
 import NotFound from "@pages/NotFound.jsx";
 import ContactUs from "@pages/user/ContactUs.jsx";
+import TripForm from "@pages/user/TripForm.jsx";
+import MyTrips from "@pages/user/MyTrips.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -27,6 +28,9 @@ createRoot(document.getElementById("root")).render(
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/profile/:id" element={<Profile />} />
           <Route path="/contactus" element={<ContactUs />} />
+          <Route path="/trip/new" element={<TripForm />} />
+          <Route path="/myTrips" element={<MyTrips />} />
+          <Route path="/update-trip/:tripId" element={<TripForm />} />
         </Route>
         <Route path="/auth" element={<UserAuth />} />
         <Route path="/admin" element={<AppAdmin />}>
@@ -35,6 +39,7 @@ createRoot(document.getElementById("root")).render(
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
+
     <Toaster toastOptions={{ className: "", style: { fontSize: "13px" } }} />
   </StrictMode>,
 );

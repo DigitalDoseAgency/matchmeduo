@@ -1,10 +1,12 @@
 import React from "react";
 import Hero from "../../components/shared/Hero";
 import useUserStore from "@stores/user-store";
-import { MdAddCircleOutline } from "react-icons/md";
+import { useNavigate } from "react-router";
 
 const Trips = () => {
   const { isAuthenticated } = useUserStore();
+  const navigate = useNavigate();
+
   return (
     <>
       <Hero
@@ -13,7 +15,13 @@ const Trips = () => {
           "Create your perfect journey and find compatible travel companions. Get instant cost estimates and start your adventure."
         }
       >
-        <button className="btn shadow-none text-primary mb-20">
+        <button
+          className="btn shadow-none text-primary mb-20"
+          onClick={() => {
+            if (!isAuthenticated) navigate("/auth");
+            else navigate("/trip/new");
+          }}
+        >
           Create Your Trip
         </button>
       </Hero>
@@ -27,12 +35,6 @@ const Trips = () => {
             Manage your Travel Plans and find your Travel Buddy
           </p>
         </div>
-        {isAuthenticated && (
-          <button className="btn btn-accent text-white ">
-            <MdAddCircleOutline />
-            <span>Create New Trip </span>
-          </button>
-        )}
       </div>
     </>
   );
