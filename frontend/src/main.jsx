@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import AppClient from "./AppClient.jsx";
 import Dashboard from "@pages/user/Dashboard.jsx";
 import AdminDashboard from "@pages/admin/Dashboard";
+import AdminAccounts from "@pages/admin/Accounts";
 import AppAdmin from "./AppAdmin.jsx";
 import "./index.css";
 import UserAuth from "@pages/Auth/index";
@@ -16,6 +17,7 @@ import NotFound from "@pages/NotFound.jsx";
 import ContactUs from "@pages/user/ContactUs.jsx";
 import TripForm from "@pages/user/TripForm.jsx";
 import MyTrips from "@pages/user/MyTrips.jsx";
+import MyBuddies from "@pages/user/MyBuddies.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -26,15 +28,18 @@ createRoot(document.getElementById("root")).render(
           <Route path="/discover" element={<DiscoverBuddies />} />
           <Route path="/trips" element={<Trips />} />
           <Route path="/notifications" element={<Notifications />} />
-          <Route path="/profile/:id" element={<Profile />} />
+          <Route path="/users/:id" element={<Profile />} />
           <Route path="/contactus" element={<ContactUs />} />
           <Route path="/trip/new" element={<TripForm />} />
           <Route path="/myTrips" element={<MyTrips />} />
+          <Route path="/myBuddies" element={<MyBuddies />} />
           <Route path="/update-trip/:tripId" element={<TripForm />} />
+          <Route path="/mybuddies" element={<MyBuddies />} />
         </Route>
         <Route path="/auth" element={<UserAuth />} />
         <Route path="/admin" element={<AppAdmin />}>
           <Route path="" element={<AdminDashboard />} />
+          <Route path="accounts" element={<AdminAccounts />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

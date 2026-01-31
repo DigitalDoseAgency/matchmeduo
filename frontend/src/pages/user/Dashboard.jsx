@@ -17,9 +17,32 @@ import { PiMedalLight } from "react-icons/pi";
 import { GiAirplaneDeparture, GiMountainClimbing } from "react-icons/gi";
 import { IoFastFoodOutline } from "react-icons/io5";
 import { VscPreview } from "react-icons/vsc";
-import Hero from "../../components/shared/Hero";
+import Hero from "@components/shared/Hero";
+import axios from "axios";
+import { API_PATHS } from "@utils/config";
+import { useEffect, useState } from "react";
 
 const Dashboard = () => {
+  const [dashboardData, setDashboardData] = useState({
+    totalUsers: 0,
+    totalTrips: 0,
+    randomUsers: [],
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await axios.get(API_PATHS.DASHBOARD.USER_DASHBOARD);
+        setDashboardData(response.data.data);
+        setLoading(false);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    fetchData();
+  }, []);
   const perfectTripFeatures = [
     {
       id: 1,
@@ -204,6 +227,13 @@ const Dashboard = () => {
         "Yes, you can upgrade your subscription plan at any time through your account settings to access premium features.",
     },
   ];
+  if (loading) {
+    return (
+      <div className="min-h-screen flex justify-center items-center">
+        <div className=" loading loading-spinner loading-xl"></div>
+      </div>
+    );
+  }
   return (
     <>
       {/* Hero Content */}
@@ -217,7 +247,9 @@ const Dashboard = () => {
 
         <div className="grid grid-cols-3 md:gap-12 mb-20 mt-10 font-urbanist">
           <div className="flex flex-col">
-            <span className="text-3xl  italic">30k +</span>
+            <span className="text-3xl  italic">
+              {dashboardData.totalUsers}+
+            </span>
             <span className="text-gray-300">Active Users</span>
           </div>
           <div className="flex flex-col">
@@ -225,7 +257,9 @@ const Dashboard = () => {
             <span className="text-gray-300">Countries</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-3xl italic">10k +</span>
+            <span className="text-3xl italic">
+              {dashboardData.totalTrips} +
+            </span>
             <span className="text-gray-300">Trips Completed</span>
           </div>
         </div>
@@ -254,29 +288,22 @@ const Dashboard = () => {
           </div>
         </div>
         {/* Desktop view */}
-        <div className="hidden md:flex justify-evenly items-center gap-1 px-18">
-          <UserCard />
-          <UserCard />
-          <UserCard />
-          <UserCard />
+        <div className="hidden md:flex justify-center items-center gap-6">
+          {dashboardData.randomUsers.map((user) => (
+            <div key={user._id} className="w-75">
+              <UserCard user={user} className="h-full" />
+            </div>
+          ))}
         </div>
-
         {/* Mobile view - carousel */}
         <div className="md:hidden px-4">
           <div className="overflow-x-auto">
             <div className="flex gap-4 pb-4">
-              <div className="shrink-0">
-                <UserCard />
-              </div>
-              <div className="shrink-0">
-                <UserCard />
-              </div>
-              <div className="shrink-0">
-                <UserCard />
-              </div>
-              <div className="shrink-0">
-                <UserCard />
-              </div>
+              {dashboardData.randomUsers.map((user) => (
+                <div key={user._id} className="shrink-0">
+                  <UserCard user={user} />
+                </div>
+              ))}
             </div>
           </div>
         </div>

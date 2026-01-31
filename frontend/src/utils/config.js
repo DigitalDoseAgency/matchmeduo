@@ -14,5 +14,9 @@ export const API_PATHS = {
   },
   USER: {
     USER_BY_ID: (id) => `/api/v1/users/user/${id}`,
+    ALLUSERS: `/api/v1/users/allusers`,
+  },
+  DASHBOARD: {
+    USER_DASHBOARD: `/api/v1/userDashboard`,
   },
 };

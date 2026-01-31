@@ -22,21 +22,10 @@ import {
   TbReceiptRupee,
   TbWorld,
 } from "react-icons/tb";
-import { useParams } from "react-router";
+import { useParams, useNavigate } from "react-router";
 import useUserStore from "@stores/user-store";
 import axios from "axios";
 import { API_PATHS } from "@utils/config";
-
-// Profile data constants
-const PROFILE_DATA = {
-  name: "John Doe",
-  bio: "Easy-going traveler who enjoys good company, spontaneous plans, and unforgettable adventures.",
-  avatar:
-    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=387&q=80",
-  heroImage:
-    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
-  verified: true,
-};
 
 const TRAVEL_INFO = {
   upcomingTrip: "Bali Adventure",
@@ -309,38 +298,60 @@ const CommunityPostsSection = ({ posts, userProfile }) => (
 );
 
 const Profile = () => {
+  const { user, isAuthenticated } = useUserStore();
   const { id } = useParams();
-  const { user } = useUserStore();
-  const [profileData, setProfileData] = useState(user || {});
+  const [profileData, setProfileData] = useState({});
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
-  const fetchUserById = async () => {
+  useEffect(() => {
+    if (user && user._id === id) {
+      setProfileData({ ...user });
+      setLoading(false);
+    } else {
+      fetchUserById(id);
+    }
+  }, []);
+  const fetchUserById = async (id) => {
     try {
-      axios
-        .get(API_PATHS.USER.USER_BY_ID(id))
-        .then((res) => setProfileData(res.data.data));
+      axios.get(API_PATHS.USER.USER_BY_ID(id)).then((res) => {
+        setProfileData(res.data.data);
+        setLoading(false);
+      });
     } catch (error) {
       console.error("Error fetching user:", error);
     }
   };
-  useEffect(() => {
-    if (user._id !== id) {
-      fetchUserById();
+  const handleSendRequest = async () => {
+    if (!isAuthenticated) {
+      navigate("/auth");
+    } else {
+      console.log("Send Request");
     }
-  }, []);
+  };
+  if (loading) {
+    return (
+      <div className="min-h-screen flex justify-center items-center">
+        <div className=" loading loading-spinner loading-xl"></div>
+      </div>
+    );
+  }
 
   return (
     <>
       {/* hero section */}
       <div
         className="h-[60vh] bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url('${PROFILE_DATA.heroImage}')` }}
+        style={{
+          backgroundImage: `url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')`,
+        }}
       />
       <div className="relative z-10 flex items-end pb-6 px-12 h-[20vh] mx-auto max-w-7xl">
         <div className="flex items-center gap-6 w-full">
           <div className="avatar -top-15">
             <div className="w-24 h-24 rounded-full ring ring-white ring-offset-2">
               <img
-                src={profileData.profileImg}
+                src={profileData.avatar}
                 alt="Profile"
                 className="object-cover"
               />
@@ -349,14 +360,14 @@ const Profile = () => {
           <div className="flex-1 max-w-200 mx-auto">
             <div className="flex items-center gap-2 mb-2">
               <h1 className="text-4xl">{profileData.fullname}</h1>
-              {PROFILE_DATA.verified && <MdVerified fill="blue" size={24} />}
+              {profileData.verified && <MdVerified fill="blue" size={24} />}
             </div>
             <p className="text-sm opacity-90 max-w-md text-primary">
               {profileData.bio}
             </p>
           </div>
           <div className="flex gap-3">
-            {user._id === id ? (
+            {user && user._id === id ? (
               <>
                 <button className="btn  btn-primary btn-sm">
                   <TbEdit size={20} />
@@ -371,7 +382,10 @@ const Profile = () => {
               </>
             ) : (
               <>
-                <button className="btn btn-primary btn-sm">
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={handleSendRequest}
+                >
                   <MdOutlinePersonAdd size={20} /> Send request
                 </button>
                 <button className="btn btn-outline btn-primary btn-sm">
@@ -421,7 +435,7 @@ const Profile = () => {
         <GallerySection images={GALLERY_IMAGES} />
         <CommunityPostsSection
           posts={COMMUNITY_POSTS}
-          userProfile={PROFILE_DATA}
+          userProfile={profileData}
         />
       </div>
     </>

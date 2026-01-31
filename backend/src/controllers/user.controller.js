@@ -66,24 +66,24 @@ const registerUser = async (req, res) => {
     }
 
     const idDocPath = req.files?.idDoc?.[0]?.path;
-    const profileImgPath = req.files?.profileImage?.[0]?.path;
+    const avatarPath = req.files?.avatar?.[0]?.path;
 
     if (!idDocPath) {
       return res.status(400).json({ message: "ID document is required" });
     }
-    if (!profileImgPath) {
+    if (!avatarPath) {
       return res.status(400).json({ message: "Profile image is required" });
     }
 
-    const [idDoc, profileImg] = await Promise.all([
-      uploadOnCloudinary(idDocPath),
-      uploadOnCloudinary(profileImgPath),
+    const [idDoc, avatar] = await Promise.all([
+      uploadOnCloudinary(idDocPath, "UserProfileImages"),
+      uploadOnCloudinary(avatarPath, "UserProfileImages"),
     ]);
 
     if (!idDoc) {
       return res.status(400).json({ message: "ID document upload failed" });
     }
-    if (!profileImg) {
+    if (!avatar) {
       return res.status(400).json({ message: "Profile image upload failed" });
     }
 
@@ -95,7 +95,7 @@ const registerUser = async (req, res) => {
       idType,
       idDoc: idDoc.url,
       bio,
-      profileImg: profileImg.url,
+      avatar: avatar.url,
       languages,
       oftenTravel: travelFrequency,
     });
@@ -130,9 +130,9 @@ const loginUser = async (req, res) => {
       {
         from: APP_EMAIL,
         to: user.email,
-        subject: "Login Verification",
+        subject: "Login Verification OTP",
+        text: `Your OTP is ${otp}. It is valid for 15 minutes.`,
         secure: true,
-        raw: `Your OTP is ${otp}`,
       },
       (error, info) => {
         if (error) {
@@ -249,7 +249,7 @@ const getUserById = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       message: "Internal server error",
-      error: error.message,
+      error,
     });
   }
 };
@@ -263,6 +263,17 @@ function generateOTP() {
   }
   return otp;
 }
+const getAllUser = async (req, res) => {
+  try {
+    const users = await User.find().select("-refreshToken -__v");
+    return res.json({ data: users });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error,
+    });
+  }
+};
 
 export {
   registerUser,
@@ -271,4 +282,5 @@ export {
   refreshAccessToken,
   loginVerification,
   getUserById,
+  getAllUser,
 };

@@ -4,11 +4,11 @@ import Footer from "./components/User/Footer";
 
 const AppClient = () => {
   return (
-    <div>
+    <>
       <Navbar />
       <Outlet />
       <Footer />
-    </div>
+    </>
   );
 };
 

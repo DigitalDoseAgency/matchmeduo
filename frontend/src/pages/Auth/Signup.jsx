@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { FaPhone, FaUser, FaEnvelope } from "react-icons/fa6";
-import { TbWorld } from "react-icons/tb";
+import { TbUserCircle, TbWorld } from "react-icons/tb";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { API_PATHS } from "../../utils/config";
@@ -18,7 +18,7 @@ const Signup = ({ onSignupSuccess }) => {
     country: "",
     idType: "",
     idDoc: null,
-    profileImage: null,
+    avatar: null,
     bio: "",
     languages: [],
     travelFrequency: "frequently",
@@ -27,7 +27,7 @@ const Signup = ({ onSignupSuccess }) => {
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    if (field === "profileImage" && value) {
+    if (field === "avatar" && value) {
       const previewUrl = URL.createObjectURL(value);
       setProfilePreview(previewUrl);
     }
@@ -75,31 +75,35 @@ const Signup = ({ onSignupSuccess }) => {
     //console.log("Form submitted:", formData);
 
     setIsDisabled(true);
-    const response = await axios.post(API_PATHS.AUTH.REGISTRATION, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    //console.log(response);
-    if (response.status === 201) {
-      toast.success("Registartion successfully");
-      setFormData({
-        fullname: "",
-        email: "",
-        mobile: "",
-        countryCode: "+91",
-        country: "",
-        idType: "",
-        idDoc: null,
-        profileImage: null,
-        bio: "",
-        languages: [],
-        travelFrequency: "frequently",
+    try {
+      const response = await axios.post(API_PATHS.AUTH.REGISTRATION, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
       });
-      onSignupSuccess();
-    } else {
+      //console.log(response);
+      if (response.status === 201) {
+        toast.success("Registartion successfully");
+        setFormData({
+          fullname: "",
+          email: "",
+          mobile: "",
+          countryCode: "+91",
+          country: "",
+          idType: "",
+          idDoc: null,
+          avatar: null,
+          bio: "",
+          languages: [],
+          travelFrequency: "frequently",
+        });
+        onSignupSuccess();
+      }
+    } catch (error) {
+      console.error("Error during registration:", error);
       toast.error(
-        `Signup failed. Please try again. Error: ${response.message}`,
+        error.response?.data?.message ||
+          "Registration failed. Please try again.",
       );
     }
 
@@ -329,18 +333,19 @@ const Signup = ({ onSignupSuccess }) => {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-3xl">📷</span>
+                <span className=" flex justify-center items-center h-full">
+                  {" "}
+                  <TbUserCircle className="text-bordergray" size={48} />
+                </span>
               )}
             </div>
           </div>
           <input
             type="file"
             accept="image/*"
-            name="profileImage"
-            // value={formData.profileImage}
-            onChange={(e) =>
-              handleInputChange("profileImage", e.target.files[0])
-            }
+            name="avatar"
+            // value={formData.avatar}
+            onChange={(e) => handleInputChange("avatar", e.target.files[0])}
             className="file-input file-input-xs bg-white/20 border-none text-primary"
           />
         </div>

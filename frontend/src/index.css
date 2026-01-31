@@ -39,7 +39,7 @@
   --noise: 1;
 }
 
-@theme{
+@theme {
   --font-poppins: 'Poppins', sans-serif;
   --font-playfair: 'Playfair Display', serif;
   --font-urbanist: 'Urbanist', sans-serif;
@@ -48,15 +48,24 @@
   --color-bordergray: #B9B9B9;
 }
 
-@layer base{
-    html{
-        font-family: var(--font-poppins);
-        max-width:100% !important;
-        overflow-x: hidden !important;
-    }
-    body{
-        max-width:100% !important;
-        overflow-x: hidden !important;
-    }
+@layer base {
+  html {
+    font-family: var(--font-poppins);
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  body {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
 }
+/* *::-webkit-scrollbar{
+   display: none;
+   scrollbar-width: none;
+   width: 0;
+   height: 0;
+   background: transparent;
+} */
+
 

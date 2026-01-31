@@ -76,7 +76,7 @@ const Navbar = () => {
   return (
     <div
       className={`fixed top-0 left-0 w-full duration-200 ${
-        isScrolled ? "bg-white" : "bg-transparent"
+        isScrolled ? "bg-white" : "bg-primary/70"
       } ${isOpen ? "bg-white" : ""} z-100`}
     >
       <nav
@@ -105,7 +105,7 @@ const Navbar = () => {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-                className="flex items-center space-x-1 hover:text-accent transition-colors"
+                className="flex items-center space-x-1  transition-colors"
               >
                 <span>Profile</span>
                 <FaChevronDown
@@ -116,7 +116,7 @@ const Navbar = () => {
                 <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50">
                   <div className="py-1 text-primary">
                     <Link
-                      to={`/profile/${user._id}`}
+                      to={`/users/${user._id}`}
                       className="flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
                     >
@@ -140,7 +140,7 @@ const Navbar = () => {
                       Chat
                     </Link>
                     <Link
-                      to="/my-buddies"
+                      to="/mybuddies"
                       className="flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
                     >

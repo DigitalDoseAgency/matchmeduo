@@ -14,11 +14,12 @@ cloudinary.config({
   secure: true,
 });
 
-const uploadOnCloudinary = async (localFilePath) => {
+const uploadOnCloudinary = async (localFilePath, folderName) => {
   try {
     if (!localFilePath) return null;
 
     const response = await cloudinary.uploader.upload(localFilePath, {
+      folder: folderName,
       resource_type: "auto",
     });
 
