@@ -8,6 +8,7 @@ import {
   MdOutlinePersonAdd,
   MdSettings,
   MdVerified,
+  MdPerson,
 } from "react-icons/md";
 import CommunityPost from "../../components/shared/CommunityPost";
 import {
@@ -55,60 +56,27 @@ const TRIP_DATA = {
   community: "Singaporean",
 };
 
-const GALLERY_IMAGES = [
-  {
-    src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Sunset beach",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Tropical beach",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Beach walk",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Mountain lake",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Beach celebration",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1464822759844-d150baec013a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Mountain landscape",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1544198365-f5d60b6d8190?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Airplane view",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    alt: "Group hiking",
-  },
-];
+const GALLERY_IMAGES = [];
 
 const COMMUNITY_POSTS = [
-  {
-    content:
-      "Just completed an amazing trek in the Himalayas with my travel buddy from MatchMeDuo! Best decision ever 🏔️✨",
-    image:
-      "https://images.unsplash.com/photo-1464822759844-d150baec013a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    content:
-      "Found the perfect travel companion for my Tokyo trip! We split costs and had an incredible cultural experience together 🗾",
-    image:
-      "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    content:
-      "Shoutout to MatchMeDuo for helping me find someone who loves photography as much as I do! Our safari was unforgettable 📸🦁",
-    image:
-      "https://images.unsplash.com/photo-1549366021-9f761d040a94?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-  },
+  // {
+  //   content:
+  //     "Just completed an amazing trek in the Himalayas with my travel buddy from MatchMeDuo! Best decision ever 🏔️✨",
+  //   image:
+  //     "https://images.unsplash.com/photo-1464822759844-d150baec013a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+  // },
+  // {
+  //   content:
+  //     "Found the perfect travel companion for my Tokyo trip! We split costs and had an incredible cultural experience together 🗾",
+  //   image:
+  //     "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+  // },
+  // {
+  //   content:
+  //     "Shoutout to MatchMeDuo for helping me find someone who loves photography as much as I do! Our safari was unforgettable 📸🦁",
+  //   image:
+  //     "https://images.unsplash.com/photo-1549366021-9f761d040a94?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+  // },
 ];
 
 // Component: Travel Info Sidebar
@@ -253,17 +221,26 @@ const GallerySection = ({ images }) => (
     <div className="card bg-white shadow-lg">
       <div className="card-body">
         <h2 className="card-title text-xl mb-6">Gallery</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          {images.map((image, index) => (
-            <div key={index} className="aspect-4/3 rounded-lg overflow-hidden">
-              <img
-                src={image.src}
-                alt={image.alt}
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-          ))}
-        </div>
+        {images.length === 0 ? (
+          <div className="border border-bordergray rounded-2xl p-3 w-full text-center">
+            <p>Looks like this traveler hasn’t shared any memories yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            {images.map((image, index) => (
+              <div
+                key={index}
+                className="aspect-4/3 rounded-lg overflow-hidden"
+              >
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   </div>
@@ -275,23 +252,29 @@ const CommunityPostsSection = ({ posts, userProfile }) => (
     <div className="card bg-white shadow-lg">
       <div className="card-body">
         <h2 className="card-title text-xl mb-6">Community Posts</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
-          {posts.map((post, index) => (
-            <CommunityPost
-              key={index}
-              user={{
-                name: userProfile.name,
-                avatar: userProfile.avatar,
-                location: "@bobur_mavlonov",
-                verified: userProfile.verified,
-              }}
-              content={post.content}
-              image={post.image}
-              likes={1200}
-              isFollowing={false}
-            />
-          ))}
-        </div>
+        {posts.length === 0 ? (
+          <div className="border border-bordergray rounded-2xl p-3 w-full text-center">
+            <p>Looks like this traveler hasn’t posted anything.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+            {posts.map((post, index) => (
+              <CommunityPost
+                key={index}
+                user={{
+                  name: userProfile.name,
+                  avatar: userProfile.avatar,
+                  location: "@bobur_mavlonov",
+                  verified: userProfile.verified,
+                }}
+                content={post.content}
+                image={post.image}
+                likes={1200}
+                isFollowing={false}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   </div>
@@ -341,17 +324,24 @@ const Profile = () => {
     <>
       {/* hero section */}
       <div
-        className="h-[60vh] bg-cover bg-center bg-no-repeat"
+        className="h-[60vh] bg-cover bg-center bg-no-repeat flex items-center justify-center"
         style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')`,
+          backgroundImage: profileData.coverImage
+            ? `url(${profileData.coverImage})`
+            : "none",
+          backgroundColor: profileData.coverImage ? "transparent" : "#f3f4f6",
         }}
-      />
+      >
+        {!profileData.coverImage && (
+          <MdPerson size={120} className="text-gray-400" />
+        )}
+      </div>
       <div className="relative z-10 flex items-end pb-6 px-12 h-[20vh] mx-auto max-w-7xl">
         <div className="flex items-center gap-6 w-full">
           <div className="avatar -top-15">
             <div className="w-24 h-24 rounded-full ring ring-white ring-offset-2">
               <img
-                src={profileData.avatar}
+                src={profileData.profilephoto}
                 alt="Profile"
                 className="object-cover"
               />
@@ -359,11 +349,13 @@ const Profile = () => {
           </div>
           <div className="flex-1 max-w-200 mx-auto">
             <div className="flex items-center gap-2 mb-2">
-              <h1 className="text-4xl">{profileData.fullname}</h1>
+              <h1 className="text-4xl">
+                {profileData.firstname + " " + profileData.lastname}
+              </h1>
               {profileData.verified && <MdVerified fill="blue" size={24} />}
             </div>
             <p className="text-sm opacity-90 max-w-md text-primary">
-              {profileData.bio}
+              {profileData.shortbio}
             </p>
           </div>
           <div className="flex gap-3">

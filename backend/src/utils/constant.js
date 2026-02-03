@@ -12,3 +12,6 @@ export const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY;
 export const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET;
 export const APP_OAUTH_ID = process.env.APP_OAUTH_ID;
 export const APP_OAUTH_SECRET = process.env.APP_OAUTH_SECRET;
+export const TWILIO_SID = process.env.TWILIO_SID;
+export const TWILIO_TOKEN = process.env.TWILIO_TOKEN;
+export const TWILIO_PHONE_NUMBER = process.env.TWILIO_PHONE_NUMBER;

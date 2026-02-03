@@ -1,9 +1,10 @@
-import React, { useState } from "react";
-import { FaPhone, FaUser, FaEnvelope } from "react-icons/fa6";
+import React, { useState, useEffect } from "react";
+import { FaPhone, FaUser, FaEnvelope, FaLock } from "react-icons/fa6";
 import { TbUserCircle, TbWorld } from "react-icons/tb";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { API_PATHS } from "../../utils/config";
+import { API_PATHS } from "@utils/config";
+import countryCodes from "@assets/countrycodes.json";
 
 const Signup = ({ onSignupSuccess }) => {
   const [step, setStep] = useState(1);
@@ -11,14 +12,20 @@ const Signup = ({ onSignupSuccess }) => {
 
   const [isDisabled, setIsDisabled] = useState(false);
   const [formData, setFormData] = useState({
-    fullname: "",
+    firstname: "",
+    lastname: "",
     email: "",
+    password: "",
+    confirmPassword: "",
+    age: "",
+    gender: "",
     mobile: "",
-    countryCode: "+91",
+    countryCode: "",
     country: "",
     idType: "",
     idDoc: null,
-    avatar: null,
+    passport: null,
+    profilePhoto: null,
     bio: "",
     languages: [],
     travelFrequency: "frequently",
@@ -27,7 +34,21 @@ const Signup = ({ onSignupSuccess }) => {
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    if (field === "avatar" && value) {
+
+    if (field === "countryCode") {
+      const selectedCountry = countryCodes.find(
+        (country) => country.dial_code === value,
+      );
+      if (selectedCountry) {
+        setFormData((prev) => ({
+          ...prev,
+          [field]: value,
+          country: selectedCountry.name,
+        }));
+      }
+    }
+
+    if (field === "profilePhoto" && value) {
       const previewUrl = URL.createObjectURL(value);
       setProfilePreview(previewUrl);
     }
@@ -46,10 +67,23 @@ const Signup = ({ onSignupSuccess }) => {
 
   const validateStep1 = () => {
     const newErrors = {};
-    if (!formData.fullname || "") newErrors.fullname = "Name is required";
+    if (!formData.firstname || "")
+      newErrors.firstname = "First name is required";
+    if (!formData.lastname || "") newErrors.lastname = "Last name is required";
     if (!formData.email || "") newErrors.email = "Email is required";
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = "Invalid email";
+    if (!formData.password) newErrors.password = "Password is required";
+    else if (formData.password.length < 6)
+      newErrors.password = "Password must be at least 6 characters";
+    if (!formData.confirmPassword)
+      newErrors.confirmPassword = "Confirm password is required";
+    else if (formData.password !== formData.confirmPassword)
+      newErrors.confirmPassword = "Passwords do not match";
+    if (!formData.age) newErrors.age = "Age is required";
+    else if (formData.age < 18 || formData.age > 100)
+      newErrors.age = "Age must be between 18 and 100";
+    if (!formData.gender) newErrors.gender = "Gender is required";
     if (formData.mobile.length !== 10)
       newErrors.mobile = "Mobile number must be 10 digits";
 
@@ -59,7 +93,40 @@ const Signup = ({ onSignupSuccess }) => {
 
   const handleNext = () => {
     if (validateStep1()) {
+      // Auto-set country based on selected country code if not already set
+      if (formData.countryCode && !formData.country) {
+        const selectedCountry = countryCodes.find(
+          (country) => country.code === formData.countryCode,
+        );
+        if (selectedCountry) {
+          setFormData((prev) => ({
+            ...prev,
+            country: selectedCountry.country,
+          }));
+        }
+      }
       setStep(2);
+    }
+  };
+
+  const validateStep2 = () => {
+    const newErrors = {};
+    if (!formData.country) newErrors.country = "Country is required";
+
+    if (formData.country === "India") {
+      if (!formData.idType) newErrors.idType = "ID type is required for India";
+      if (!formData.idDoc) newErrors.idDoc = "ID document is required";
+    }
+
+    if (!formData.passport) newErrors.passport = "Passport is required";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleStep2Next = () => {
+    if (validateStep2()) {
+      setStep(3);
     }
   };
 
@@ -83,16 +150,21 @@ const Signup = ({ onSignupSuccess }) => {
       });
       //console.log(response);
       if (response.status === 201) {
-        toast.success("Registartion successfully");
+        toast.success(response.data.message);
         setFormData({
-          fullname: "",
+          firstname: "",
+          lastname: "",
           email: "",
+          password: "",
+          confirmPassword: "",
+          age: "",
+          gender: "",
           mobile: "",
-          countryCode: "+91",
+          countryCode: "",
           country: "",
           idType: "",
           idDoc: null,
-          avatar: null,
+          profilePhoto: null,
           bio: "",
           languages: [],
           travelFrequency: "frequently",
@@ -100,7 +172,8 @@ const Signup = ({ onSignupSuccess }) => {
         onSignupSuccess();
       }
     } catch (error) {
-      console.error("Error during registration:", error);
+      // console.error("Error during registration:", error);
+      setIsDisabled(false);
       toast.error(
         error.response?.data?.message ||
           "Registration failed. Please try again.",
@@ -117,25 +190,50 @@ const Signup = ({ onSignupSuccess }) => {
         handleNext();
       }}
     >
-      <div className="form-control w-full mb-4">
-        <label className="label">
-          <span className="label-text text-primary pb-1">Full Name</span>
-        </label>
-        <div className="relative text-info">
-          <span className="absolute inset-y-0 left-3 flex items-center">
-            <FaUser />
-          </span>
-          <input
-            type="text"
-            placeholder="Enter your full name"
-            value={formData.fullname}
-            onChange={(e) => handleInputChange("fullname", e.target.value)}
-            className="w-full pl-10 text-primary border border-white/30 bg-white/50 input transition-all placeholder:text-info"
-          />
+      <div className="flex gap-4 mb-4">
+        <div className="form-control w-full">
+          <label className="label">
+            <span className="label-text text-primary pb-1">First Name</span>
+          </label>
+          <div className="relative text-info">
+            <span className="absolute inset-y-0 left-3 flex items-center">
+              <FaUser />
+            </span>
+            <input
+              type="text"
+              placeholder="Enter first name"
+              value={formData.firstname}
+              onChange={(e) => handleInputChange("firstname", e.target.value)}
+              className="w-full pl-10 text-primary border border-white/30 bg-white/50 input transition-all placeholder:text-info"
+            />
+          </div>
+          {errors.firstname && (
+            <span className="text-red-500 text-sm mt-1">
+              {errors.firstname}
+            </span>
+          )}
         </div>
-        {errors.name && (
-          <span className="text-red-500 text-sm mt-1">{errors.name}</span>
-        )}
+
+        <div className="form-control w-full">
+          <label className="label">
+            <span className="label-text text-primary pb-1">Last Name</span>
+          </label>
+          <div className="relative text-info">
+            <span className="absolute inset-y-0 left-3 flex items-center">
+              <FaUser />
+            </span>
+            <input
+              type="text"
+              placeholder="Enter last name"
+              value={formData.lastname}
+              onChange={(e) => handleInputChange("lastname", e.target.value)}
+              className="w-full pl-10 text-primary border border-white/30 bg-white/50 input transition-all placeholder:text-info"
+            />
+          </div>
+          {errors.lastname && (
+            <span className="text-red-500 text-sm mt-1">{errors.lastname}</span>
+          )}
+        </div>
       </div>
 
       <div className="form-control w-full mb-4">
@@ -159,6 +257,97 @@ const Signup = ({ onSignupSuccess }) => {
         )}
       </div>
 
+      <div className="flex gap-4 mb-4">
+        <div className="form-control w-full">
+          <label className="label">
+            <span className="label-text text-primary pb-1">Password</span>
+          </label>
+          <div className="relative text-info">
+            <span className="absolute inset-y-0 left-3 flex items-center">
+              <FaLock />
+            </span>
+            <input
+              type="password"
+              placeholder="Enter password"
+              value={formData.password}
+              onChange={(e) => handleInputChange("password", e.target.value)}
+              className="w-full pl-10 text-primary border border-white/30 bg-white/50 input transition-all placeholder:text-info"
+            />
+          </div>
+          {errors.password && (
+            <span className="text-red-500 text-sm mt-1">{errors.password}</span>
+          )}
+        </div>
+
+        <div className="form-control w-full">
+          <label className="label">
+            <span className="label-text text-primary pb-1">
+              Confirm Password
+            </span>
+          </label>
+          <div className="relative text-info">
+            <span className="absolute inset-y-0 left-3 flex items-center">
+              <FaLock />
+            </span>
+            <input
+              type="password"
+              placeholder="Confirm password"
+              value={formData.confirmPassword}
+              onChange={(e) =>
+                handleInputChange("confirmPassword", e.target.value)
+              }
+              className="w-full pl-10 text-primary border border-white/30 bg-white/50 input transition-all placeholder:text-info"
+            />
+          </div>
+          {errors.confirmPassword && (
+            <span className="text-red-500 text-sm mt-1">
+              {errors.confirmPassword}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex gap-4 mb-4">
+        <div className="form-control w-full">
+          <label className="label">
+            <span className="label-text text-primary pb-1">Age</span>
+          </label>
+          <input
+            type="number"
+            placeholder="Enter your age"
+            min="18"
+            max="100"
+            value={formData.age}
+            onChange={(e) => handleInputChange("age", e.target.value)}
+            className="w-full text-primary border border-white/30 bg-white/50 input transition-all placeholder:text-info"
+          />
+          {errors.age && (
+            <span className="text-red-500 text-sm mt-1">{errors.age}</span>
+          )}
+        </div>
+
+        <div className="form-control w-full">
+          <label className="label">
+            <span className="label-text text-primary pb-1">Gender</span>
+          </label>
+          <select
+            value={formData.gender}
+            onChange={(e) => handleInputChange("gender", e.target.value)}
+            className="select border border-white/30 bg-white/50 text-primary w-full"
+          >
+            <option value="" hidden>
+              Select gender
+            </option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+          {errors.gender && (
+            <span className="text-red-500 text-sm mt-1">{errors.gender}</span>
+          )}
+        </div>
+      </div>
+
       <div className="form-control w-full mb-6">
         <label className="label">
           <span className="label-text text-primary pb-1">Mobile Number</span>
@@ -167,11 +356,13 @@ const Signup = ({ onSignupSuccess }) => {
           <select
             value={formData.countryCode}
             onChange={(e) => handleInputChange("countryCode", e.target.value)}
-            className="select border border-white/30 bg-white/50 text-primary w-20"
+            className="select border border-white/30 bg-white/50 text-primary w-32"
           >
-            <option value="+91">+91</option>
-            <option value="+1">+1</option>
-            <option value="+44">+44</option>
+            {countryCodes.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.iso} {country.code}
+              </option>
+            ))}
           </select>
           <div className="relative text-info flex-1">
             <span className="absolute inset-y-0 left-3 flex items-center">
@@ -204,15 +395,10 @@ const Signup = ({ onSignupSuccess }) => {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        setStep(3);
+        handleStep2Next();
       }}
       encType="multipart/form-data"
     >
-      {/* <div className="text-center mb-6">
-        <h3 className="text-primary text-lg mb-2">KYC Verification</h3>
-        <p className="text-info text-sm">Upload your identity documents</p>
-      </div> */}
-
       <div className="form-control w-full mb-4">
         <label className="label">
           <span className="label-text text-primary pb-1">
@@ -231,15 +417,19 @@ const Signup = ({ onSignupSuccess }) => {
             <option value="" hidden>
               Choose your country
             </option>
-            <option value="India">India</option>
-            <option value="USA">USA</option>
-            <option value="UK">UK</option>
-            <option value="Canada">Canada</option>
+            {countryCodes.map((country) => (
+              <option key={country.code} value={country.country}>
+                {country.country}
+              </option>
+            ))}
           </select>
         </div>
+        {errors.country && (
+          <span className="text-red-500 text-sm mt-1">{errors.country}</span>
+        )}
       </div>
 
-      {formData.country === "India" ? (
+      {formData.country === "India" && (
         <>
           <div className="form-control w-full mb-4">
             <label className="label">
@@ -252,12 +442,17 @@ const Signup = ({ onSignupSuccess }) => {
               onChange={(e) => handleInputChange("idType", e.target.value)}
               className="select border border-white/30 bg-white/50 text-primary w-full"
             >
-              <option value="">Choose ID type</option>
-              <option value="Aadhaar">Aadhaar Card</option>
-              <option value="PAN">PAN Card</option>
-              <option value="Voter ID">Voter ID</option>
-              <option value="Driving License">Driving License</option>
+              <option value="" hidden>
+                Choose ID type
+              </option>
+              <option value="aadhaar">Aadhaar Card</option>
+              <option value="pan">PAN Card</option>
+              <option value="voter_id">Voter ID</option>
+              <option value="driving_license">Driving License</option>
             </select>
+            {errors.idType && (
+              <span className="text-red-500 text-sm mt-1">{errors.idType}</span>
+            )}
           </div>
 
           <div className="form-control w-full mb-6">
@@ -270,29 +465,30 @@ const Signup = ({ onSignupSuccess }) => {
               type="file"
               name="idDoc"
               accept="image/*,.pdf"
-              // value={formData.idDoc}
               onChange={(e) => handleInputChange("idDoc", e.target.files[0])}
               className="file-input border border-white/30 bg-white/50 text-primary w-full"
             />
+            {errors.idDoc && (
+              <span className="text-red-500 text-sm mt-1">{errors.idDoc}</span>
+            )}
           </div>
         </>
-      ) : (
-        <div className="form-control w-full mb-6">
-          <label className="label">
-            <span className="label-text text-primary pb-1">
-              Upload Passport
-            </span>
-          </label>
-          <input
-            type="file"
-            name="idDoc"
-            // value={formData.idDoc}
-            accept="image/*,.pdf"
-            onChange={(e) => handleInputChange("idDoc", e.target.files[0])}
-            className="file-input border border-white/30 bg-white/50 text-primary w-full"
-          />
-        </div>
       )}
+      <div className="form-control w-full mb-6">
+        <label className="label">
+          <span className="label-text text-primary pb-1">Upload Passport</span>
+        </label>
+        <input
+          type="file"
+          name="passport"
+          accept="image/*,.pdf"
+          onChange={(e) => handleInputChange("passport", e.target.files[0])}
+          className="file-input border border-white/30 bg-white/50 text-primary w-full"
+        />
+        {errors.passport && (
+          <span className="text-red-500 text-sm mt-1">{errors.passport}</span>
+        )}
+      </div>
 
       <div className="flex gap-3">
         <button
@@ -343,9 +539,10 @@ const Signup = ({ onSignupSuccess }) => {
           <input
             type="file"
             accept="image/*"
-            name="avatar"
-            // value={formData.avatar}
-            onChange={(e) => handleInputChange("avatar", e.target.files[0])}
+            name="profilePhoto"
+            onChange={(e) =>
+              handleInputChange("profilePhoto", e.target.files[0])
+            }
             className="file-input file-input-xs bg-white/20 border-none text-primary"
           />
         </div>

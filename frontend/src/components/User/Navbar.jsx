@@ -24,6 +24,7 @@ const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [isMobileProfileOpen, setIsMobileProfileOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const { isAuthenticated, user, accessToken, logout } = useUserStore();
   const dropdownRef = useRef(null);
@@ -208,13 +209,74 @@ const Navbar = () => {
                   Notifications
                 </Link>
                 {isAuthenticated && (
-                  <Link
-                    to="/profile"
-                    onClick={closeMenu}
-                    className="p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
-                  >
-                    Profile
-                  </Link>
+                  <>
+                    <button
+                      onClick={() => setIsMobileProfileOpen(!isMobileProfileOpen)}
+                      className="flex items-center justify-between p-2 hover:bg-accent hover:text-white rounded-sm transition-colors w-full"
+                    >
+                      <span className="flex items-center gap-2">
+                        <TbUserCircle size={18} />
+                        Profile
+                      </span>
+                      <FaChevronDown
+                        className={`text-xs transition-transform ${isMobileProfileOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                    {isMobileProfileOpen && (
+                      <div className="ml-4 border-l-2 border-gray-200 pl-4 space-y-1">
+                        <Link
+                          to={`/users/${user._id}`}
+                          onClick={closeMenu}
+                          className="flex gap-2 p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
+                        >
+                          <TbUserCircle size={18} />
+                          View Profile
+                        </Link>
+                        <Link
+                          to="/myTrips"
+                          onClick={closeMenu}
+                          className="flex gap-2 p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
+                        >
+                          <TbPlaneDeparture size={18} />
+                          My Trips
+                        </Link>
+                        <Link
+                          to="/chat"
+                          onClick={closeMenu}
+                          className="flex gap-2 p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
+                        >
+                          <TbBrandWechat size={18} />
+                          Chat
+                        </Link>
+                        <Link
+                          to="/mybuddies"
+                          onClick={closeMenu}
+                          className="flex gap-2 p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
+                        >
+                          <TbUsers size={18} />
+                          My Buddies
+                        </Link>
+                        <Link
+                          to="/settings"
+                          onClick={closeMenu}
+                          className="flex gap-2 p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
+                        >
+                          <TbSettings size={18} />
+                          Settings
+                        </Link>
+                        <button
+                          className="w-full flex gap-2 p-2 text-red-600 hover:bg-red-100 rounded-sm transition-colors"
+                          onClick={() => {
+                            setShowLogoutModal(true);
+                            closeMenu();
+                          }}
+                        >
+                          <TbLogout size={18} />
+                          Logout
+                        </button>
+                      </div>
+                    )}
+                  </>
                 )}
                 <div className="pt-4 space-y-2">
                   {!isAuthenticated && (
@@ -242,18 +304,38 @@ const Navbar = () => {
       </nav>
 
       {/* Logout Confirmation Modal */}
-
-      <Model
-        title="Are you sure want to logout"
-        isOpen={showLogoutModal}
-        onClose={() => setShowLogoutModal(false)}
-      >
-        <p>You'll need to sign in again to access your account.</p>
-        <button className="btn">cancel</button>
-        <button className="btn btn-primary justify-end" onClick={handleLogout}>
-          Logout
-        </button>
-      </Model>
+      {showLogoutModal && (
+        <div className="fixed inset-0 bg-transparent backdrop-brightness-40 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div className="p-6">
+              <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+                <TbLogout className="w-6 h-6 text-red-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 text-center mb-2">
+                Confirm Logout
+              </h3>
+              <p className="text-gray-600 text-center mb-6">
+                Are you sure you want to logout? You'll need to sign in again to
+                access your account.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <button
+                  onClick={() => setShowLogoutModal(false)}
+                  className="flex-1 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleLogout}
+                  className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+                >
+                  Logout
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

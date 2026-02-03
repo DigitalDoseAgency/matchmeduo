@@ -1,27 +1,30 @@
 import { create } from "zustand";
 
+const getCookie = (name) => {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(";").shift();
+  return null;
+};
+
 const initialUser = JSON.parse(localStorage.getItem("user"));
 const useUserStore = create((set) => ({
   user: initialUser,
-  accessToken: localStorage.getItem("accessToken"),
-  refreshToken: localStorage.getItem("refreshToken"),
+  accessToken: getCookie("accessToken"),
+  refreshToken: getCookie("refreshToken"),
   isAuthenticated: initialUser != null,
   isValidating: false,
-  login: (user, accessToken, refreshToken) => {
+  login: (user) => {
     localStorage.setItem("user", JSON.stringify(user));
-    localStorage.setItem("accessToken", accessToken);
-    localStorage.setItem("refreshToken", refreshToken);
     set({
       user,
-      accessToken,
-      refreshToken,
+      accessToken: getCookie("accessToken"),
+      refreshToken: getCookie("refreshToken"),
       isAuthenticated: true,
     });
   },
   logout: () => {
     localStorage.removeItem("user");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
     set({
       user: null,
       accessToken: null,

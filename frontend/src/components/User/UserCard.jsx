@@ -10,7 +10,7 @@ const UserCard = ({ user }) => {
     <div className="bg-white border border-secondary rounded-2xl shadow-sm w-full max-w-sm mx-auto h-105 flex flex-col overflow-hidden">
       <div className="p-4 shrink-0">
         <img
-          src="https://i.pravatar.cc/300?u=john"
+          src={user.profilephoto}
           alt="Profile"
           className="w-full h-48 object-cover  rounded-xl"
         />
@@ -18,12 +18,8 @@ const UserCard = ({ user }) => {
 
       <div className="px-4 pb-4 flex-1 flex flex-col">
         <div className="flex items-center gap-2 mb-1 shrink-0">
-          <img
-            src={user.avatar}
-            className="avatar w-8 h-8 rounded-full shrink-0"
-          />
           <h3 className="font-bold text-lg text-gray-800 truncate">
-            {user.fullname}
+            {user.firstname + " " + user.lastname}
           </h3>
           <MdVerified className="text-blue-500 w-5 h-5 shrink-0" />
         </div>
@@ -31,7 +27,7 @@ const UserCard = ({ user }) => {
         <p className="text-gray-600 text-sm mb-3 shrink-0">{user.country}</p>
 
         <p className="text-accent text-sm  mb-4 flex-1">
-          {user.bio.slice(0, 50)}...
+          {user.shortbio.slice(0, 50)}...
         </p>
 
         <div className="flex gap-2 shrink-0">

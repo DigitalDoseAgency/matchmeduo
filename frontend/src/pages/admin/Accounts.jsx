@@ -48,7 +48,7 @@ const Accounts = () => {
           <h1 className="text-2xl font-bold text-gray-800">Accounts</h1>
           <div className="flex items-center gap-2 mt-2">
             <span className="text-sm text-gray-600">Active Users</span>
-            <span className="badge badge-primary">8</span>
+            <span className="badge badge-primary">{users.length}</span>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -204,7 +204,9 @@ const Accounts = () => {
               {users.map((user) => (
                 <tr key={user._id} className="hover:bg-gray-50">
                   <td className="text-sm text-gray-600">{user._id}</td>
-                  <td className="text-sm font-medium">{user.fullname}</td>
+                  <td className="text-sm font-medium">
+                    {user.firstname + " " + user.lastname}
+                  </td>
                   <td className="text-sm text-gray-600">{user.email}</td>
                   <td className="text-sm text-gray-600">{user.number}</td>
                   <td>

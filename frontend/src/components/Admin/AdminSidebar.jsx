@@ -21,7 +21,11 @@ const AdminSidebar = () => {
   const menuItems = [
     { path: "/admin", label: "Overview", icon: MdDashboard },
     { path: "/admin/accounts", label: "Accounts", icon: MdPeople },
-    { path: "#", label: "KYC verification", icon: MdVerifiedUser },
+    {
+      path: "/admin/kycverification",
+      label: "KYC verification",
+      icon: MdVerifiedUser,
+    },
     { path: "#", label: "Community", icon: MdGroup },
     { path: "#", label: "B2B", icon: MdBusiness },
     { path: "#", label: "Website CMS", icon: MdWeb },

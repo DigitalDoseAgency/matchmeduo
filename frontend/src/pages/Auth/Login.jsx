@@ -2,13 +2,17 @@ import axios, { AxiosError } from "axios";
 import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { MdOutlineEmail } from "react-icons/md";
+import { FiPhone, FiLock } from "react-icons/fi";
 import useUserStore from "../../stores/user-store";
 import { useNavigate } from "react-router";
 import { API_PATHS } from "../../utils/config";
 
 const Login = () => {
+  const [loginMethod, setLoginMethod] = useState("email"); // "email" or "mobile"
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [mobile, setMobile] = useState("");
   const [emailError, setEmailError] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -21,18 +25,39 @@ const Login = () => {
     setEmailError("");
   };
 
-  const handleSendOtp = async (e) => {
+  const handlePasswordLogin = async (e) => {
     e.preventDefault();
     if (!/\S+@\S+\.\S+/.test(email)) {
       setEmailError("Please enter a valid email address");
       return;
     }
     setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setIsLoading(false);
     try {
-      const response = await axios.post(API_PATHS.AUTH.LOGIN, { email });
+      const response = await axios.post(API_PATHS.AUTH.LOGIN, {
+        email,
+        password,
+      });
+      if (response.status === 200) {
+        const { data } = response.data;
+        login(data);
+        toast.success(response.data.message);
+        navigate("/");
+      }
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("Something went wrong");
+      }
+    }
+    setIsLoading(false);
+  };
 
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const response = await axios.post(API_PATHS.AUTH.LOGIN, { mobile });
       if (response.status === 200) {
         toast.success(response.data.message);
         setOtpSent(true);
@@ -43,16 +68,14 @@ const Login = () => {
       } else {
         toast.error("Something went wrong");
       }
-      console.error(error);
     }
-
-    // toast.error(response.data.message);
+    setIsLoading(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const response = await axios.post(API_PATHS.AUTH.LOGIN_VERIFY, {
-      email,
+      mobile,
       otp: otp.join(""),
     });
     if (response.status === 200) {
@@ -86,8 +109,8 @@ const Login = () => {
 
   return (
     <div className="flex-1 flex flex-col">
-      {!otpSent ? (
-        <form onSubmit={handleSendOtp} className="flex-1 flex flex-col">
+      {loginMethod === "email" ? (
+        <form onSubmit={handlePasswordLogin} className="flex-1 flex flex-col">
           <div className="form-control w-full mb-4">
             <label className="label">
               <span className="label-text text-primary pb-1">Email</span>
@@ -101,12 +124,80 @@ const Login = () => {
                 placeholder="Enter your email"
                 value={email}
                 onChange={handleEmailChange}
-                className="w-full pl-10  border border-primary bg-base-300 tracking-wider  input transition-all placeholder:text-info"
+                className="w-full pl-10 border border-primary bg-base-300 tracking-wider input transition-all placeholder:text-info"
               />
             </div>
             {emailError && (
               <span className="text-red-500 text-sm mt-1">{emailError}</span>
             )}
+          </div>
+
+          <div className="form-control w-full mb-4">
+            <label className="label">
+              <span className="label-text text-primary pb-1">Password</span>
+            </label>
+            <div className="relative">
+              <span className="absolute inset-y-0 left-3 flex items-center text-primary z-10">
+                <FiLock />
+              </span>
+              <input
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full pl-10 border border-primary bg-base-300 tracking-wider input transition-all placeholder:text-info"
+              />
+            </div>
+          </div>
+
+          <div className="text-center mb-4">
+            <button
+              type="button"
+              onClick={() => setLoginMethod("mobile")}
+              className="text-primary hover:underline text-sm"
+            >
+              Login with Number
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="btn border border-primary bg-accent hover:bg-primary text-white h-14 tracking-wider"
+          >
+            {isLoading ? "Logging in..." : "Login"}
+          </button>
+        </form>
+      ) : !otpSent ? (
+        <form onSubmit={handleSendOtp} className="flex-1 flex flex-col">
+          <div className="form-control w-full mb-4">
+            <label className="label">
+              <span className="label-text text-primary pb-1">
+                Mobile Number
+              </span>
+            </label>
+            <div className="relative">
+              <span className="absolute inset-y-0 left-3 flex items-center text-primary z-10">
+                <FiPhone />
+              </span>
+              <input
+                type="tel"
+                placeholder="Enter your mobile number"
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value)}
+                className="w-full pl-10 border border-primary bg-base-300 tracking-wider input transition-all placeholder:text-info"
+              />
+            </div>
+          </div>
+
+          <div className="text-center mb-4">
+            <button
+              type="button"
+              onClick={() => setLoginMethod("email")}
+              className="text-primary hover:underline text-sm"
+            >
+              Login with Email
+            </button>
           </div>
 
           <button
@@ -121,17 +212,19 @@ const Login = () => {
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
           <div className="form-control w-full mb-4">
             <label className="label">
-              <span className="label-text text-primary pb-1">Email</span>
+              <span className="label-text text-primary pb-1">
+                Mobile Number
+              </span>
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 left-3 flex items-center text-primary z-10">
-                <MdOutlineEmail />
+                <FiPhone />
               </span>
               <input
-                type="email"
-                value={email}
+                type="tel"
+                value={mobile}
                 disabled
-                className="w-full pl-10  border border-primary bg-base-300 tracking-wider  input transition-all opacity-60"
+                className="w-full pl-10 border border-primary bg-base-300 tracking-wider input transition-all opacity-60"
               />
             </div>
           </div>
@@ -139,7 +232,7 @@ const Login = () => {
           <div className="form-control w-full mb-6">
             <label className="label">
               <span className="label-text text-primary">
-                Enter OTP sent to your email
+                Enter OTP sent to your mobile
               </span>
             </label>
             <div className="flex justify-center gap-12 pt-4">
@@ -151,7 +244,7 @@ const Login = () => {
                   value={digit}
                   onChange={(e) => handleOtpChange(i, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(i, e)}
-                  className="w-14 h-14 text-center border  bg-base-300 rounded-xl text-xl font-semibold text-primary transition-all"
+                  className="w-14 h-14 text-center border bg-base-300 rounded-xl text-xl font-semibold text-primary transition-all"
                   maxLength="1"
                 />
               ))}

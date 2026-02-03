@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
-import { ACCESS_TOKEN_SECRET } from "../constant.js";
+import { ACCESS_TOKEN_SECRET } from "../utils/constant.js";
 
 export const verifyJWT = async (req, res, next) => {
   try {

@@ -18,6 +18,8 @@ import ContactUs from "@pages/user/ContactUs.jsx";
 import TripForm from "@pages/user/TripForm.jsx";
 import MyTrips from "@pages/user/MyTrips.jsx";
 import MyBuddies from "@pages/user/MyBuddies.jsx";
+import KYCVerification from "@pages/admin/KYCVerification.jsx";
+import KYCProfile from "@pages/admin/KYCProfile.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -40,6 +42,8 @@ createRoot(document.getElementById("root")).render(
         <Route path="/admin" element={<AppAdmin />}>
           <Route path="" element={<AdminDashboard />} />
           <Route path="accounts" element={<AdminAccounts />} />
+          <Route path="kycverification" element={<KYCVerification />} />
+          <Route path="kycprofile/:id" element={<KYCProfile />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
