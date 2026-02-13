@@ -27,8 +27,8 @@ router.route("/login").post(loginUser);
 router.route("/login-verification").post(loginVerification);
 router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/refresh-token").post(refreshAccessToken);
-router.route("/user/:id").get(getUserById);
 router.route("/allUsers").get(getAllUser);
+router.route("/user/:id").get(getUserById);
 router.route("/updateVerified/:id").put(updateVerificationStatus);
 
 export default router;

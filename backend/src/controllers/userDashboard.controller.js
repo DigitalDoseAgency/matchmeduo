@@ -6,7 +6,9 @@ const dashboardData = async (req, res) => {
     const [totalUsers, randomUsers, totalTrips] = await Promise.all([
       User.countDocuments(),
       User.aggregate([{ $sample: { size: 4 } }]),
-      Trip.countDocuments(),
+      Trip.countDocuments({
+        departureDate: { $lte: new Date() },
+      }),
     ]);
 
     res.json({

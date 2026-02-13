@@ -10,17 +10,16 @@ const tripSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    startCity: {
+    destinationCountry: {
       type: String,
       required: true,
     },
-    destinationCountry: {
+    destinationState: {
       type: String,
       required: true,
     },
     destinationCity: {
       type: String,
-      required: true,
     },
     departureDate: {
       type: Date,
@@ -58,6 +57,11 @@ const tripSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
+    },
+    travelbuddy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
     },
   },
   {

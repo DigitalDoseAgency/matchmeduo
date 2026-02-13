@@ -28,6 +28,7 @@ const userSchema = new mongoose.Schema(
       enum: ["male", "female", "other"],
     },
     country: { type: String, required: true },
+    states: { type: String },
     idType: {
       type: String,
       required: function () {

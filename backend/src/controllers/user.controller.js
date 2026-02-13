@@ -46,6 +46,7 @@ const registerUser = async (req, res) => {
       gender,
       country,
       idType,
+      states,
       bio,
       languages,
       travelFrequency,
@@ -111,6 +112,7 @@ const registerUser = async (req, res) => {
     if (country === "India") {
       userData.idType = idType;
       userData.idDoc = idDocpath;
+      userData.states = states;
     }
 
     const user = new User(userData);

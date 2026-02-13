@@ -1,4 +1,5 @@
 import { Trip } from "../models/trip.model.js";
+import { TripRequest } from "../models/tripRequest.model.js";
 
 const createTrip = async (req, res) => {
   try {
@@ -14,16 +15,20 @@ const createTrip = async (req, res) => {
   }
 };
 
-const getTrips = async (req, res) => {
+const getAllTrips = async (req, res) => {
   try {
-    const trips = await Trip.find({ userId: req.user._id });
-    res.status(200).json({ trips });
+    const trips = await Trip.find().populate(
+      "userId",
+      "firstname lastname country",
+    );
+    res.json({ data: trips });
   } catch (error) {
     res
       .status(500)
-      .json({ message: "Error fetching trips", error: error.message });
+      .json({ message: "Error fetching all trips", error: error.message });
   }
 };
+
 const getTripById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -31,7 +36,7 @@ const getTripById = async (req, res) => {
     if (!trip) {
       return res.status(404).json({ message: "Trip not found" });
     }
-    res.status(200).json({ trip });
+    res.json({ trip });
   } catch (error) {
     res
       .status(500)
@@ -48,11 +53,27 @@ const updateTrip = async (req, res) => {
     if (!trip) {
       return res.status(404).json({ message: "Trip not found" });
     }
-    res.status(200).json({ message: "Trip updated successfully", trip });
+    res.json({ message: "Trip updated successfully", trip });
   } catch (error) {
     res
       .status(400)
       .json({ message: "Error updating trip", error: error.message });
+  }
+};
+const addTravelBuddy = async (req, res) => {
+  try {
+    const { tripId, userId } = req.body;
+    const trip = await Trip.updateOne(
+      { _id: tripId },
+      { $set: { travelbuddy: userId } },
+    );
+    if (!trip) {
+      return res.status(404).json({ message: "Trip not found" });
+    }
+    res.json({ message: "Travel Buddy added successfully" });
+  } catch (error) {
+    console.log(error);
+    res.status(400).json({ message: "Error adding travel buddy", error });
   }
 };
 const deleteTrip = async (req, res) => {
@@ -62,11 +83,58 @@ const deleteTrip = async (req, res) => {
     if (!trip) {
       return res.status(404).json({ message: "Trip not found" });
     }
-    res.status(200).json({ message: "Trip deleted successfully" });
+    res.json({ message: "Trip deleted successfully" });
   } catch (error) {
     res
       .status(500)
       .json({ message: "Error deleting trip", error: error.message });
   }
 };
-export { createTrip, getTrips, getTripById, updateTrip, deleteTrip };
+
+const getTripsByUserId = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const trips = await Trip.find({ userId: id });
+    res.status(200).json({ data: trips });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error fetching trip", error: error.message });
+  }
+};
+
+const getTripwithTripRequests = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const trips = await Trip.find({ userId })
+      .populate("travelbuddy", "firstname  lastname")
+      .lean();
+
+    const tripsWithRequests = await Promise.all(
+      trips.map(async (trip) => {
+        const tripRequests = await TripRequest.find({
+          tripId: trip._id,
+        }).populate("requesterId", "firstname lastname country profilephoto");
+        return { ...trip, tripRequests };
+      }),
+    );
+
+    res.status(200).json({ data: tripsWithRequests });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching trips with requests",
+      error: error.message,
+    });
+  }
+};
+
+export {
+  createTrip,
+  getAllTrips,
+  getTripById,
+  updateTrip,
+  addTravelBuddy,
+  deleteTrip,
+  getTripsByUserId,
+  getTripwithTripRequests,
+};
