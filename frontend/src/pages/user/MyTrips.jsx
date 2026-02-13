@@ -13,6 +13,7 @@ const MyTrips = () => {
   const [activeTab, setActiveTab] = useState("upcoming");
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const renderTabContent = () => {
     switch (activeTab) {
       case "upcoming":
@@ -46,20 +47,17 @@ const MyTrips = () => {
 
   const fetchTrips = async () => {
     try {
-      axios
-        .get(API_PATHS.TRIP.LIST, {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        })
-        .then((response) => {
-          setTrips(response.data.trips);
-          setLoading(false);
-        });
-      // console.log(response.data);
-      //setTrips(response.data);
+      const response = await axios.get(API_PATHS.TRIP.GET_TRIP_WITHREQUEST, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+      setTrips(response.data.data);
+
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching trips:", error);
+      setLoading(false);
     }
   };
 
@@ -67,7 +65,11 @@ const MyTrips = () => {
     fetchTrips();
   }, []);
   if (loading) {
-    return <div className="loading loading-spinner loading-xl"></div>;
+    return (
+      <div className="min-h-screen flex justify-center items-center">
+        <div className=" loading loading-spinner loading-xl"></div>
+      </div>
+    );
   }
   return (
     <>

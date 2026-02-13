@@ -18,7 +18,6 @@ import useUserStore from "../../stores/user-store.js";
 import axios from "axios";
 import { API_PATHS } from "../../utils/config";
 import toast from "react-hot-toast";
-import Model from "../shared/Model.jsx";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -117,7 +116,7 @@ const Navbar = () => {
                 <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50">
                   <div className="py-1 text-primary">
                     <Link
-                      to={`/users/${user._id}`}
+                      to={`/myprofile`}
                       className="flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
                     >
@@ -211,7 +210,9 @@ const Navbar = () => {
                 {isAuthenticated && (
                   <>
                     <button
-                      onClick={() => setIsMobileProfileOpen(!isMobileProfileOpen)}
+                      onClick={() =>
+                        setIsMobileProfileOpen(!isMobileProfileOpen)
+                      }
                       className="flex items-center justify-between p-2 hover:bg-accent hover:text-white rounded-sm transition-colors w-full"
                     >
                       <span className="flex items-center gap-2">
@@ -225,7 +226,7 @@ const Navbar = () => {
                     {isMobileProfileOpen && (
                       <div className="ml-4 border-l-2 border-gray-200 pl-4 space-y-1">
                         <Link
-                          to={`/users/${user._id}`}
+                          to={`/myprofile`}
                           onClick={closeMenu}
                           className="flex gap-2 p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
                         >

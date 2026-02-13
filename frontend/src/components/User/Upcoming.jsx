@@ -44,6 +44,7 @@ const Upcoming = ({ trips }) => {
             trip={trip}
             onEdit={handleEdit}
             onDelete={handleDelete}
+            tripRequest
           />
         ))
       ) : (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { FaPhone, FaUser, FaEnvelope, FaLock } from "react-icons/fa6";
 import { TbUserCircle, TbWorld } from "react-icons/tb";
 import axios from "axios";
@@ -22,6 +22,7 @@ const Signup = ({ onSignupSuccess }) => {
     mobile: "",
     countryCode: "",
     country: "",
+    state: "",
     idType: "",
     idDoc: null,
     passport: null,
@@ -162,6 +163,7 @@ const Signup = ({ onSignupSuccess }) => {
           mobile: "",
           countryCode: "",
           country: "",
+          state: "",
           idType: "",
           idDoc: null,
           profilePhoto: null,
@@ -333,7 +335,7 @@ const Signup = ({ onSignupSuccess }) => {
           <select
             value={formData.gender}
             onChange={(e) => handleInputChange("gender", e.target.value)}
-            className="select border border-white/30 bg-white/50 text-primary w-full"
+            className="select border border-white/30 bg-white text-primary w-full"
           >
             <option value="" hidden>
               Select gender
@@ -356,10 +358,10 @@ const Signup = ({ onSignupSuccess }) => {
           <select
             value={formData.countryCode}
             onChange={(e) => handleInputChange("countryCode", e.target.value)}
-            className="select border border-white/30 bg-white/50 text-primary w-32"
+            className="select border border-white/30 bg-white text-primary w-32"
           >
             {countryCodes.map((country) => (
-              <option key={country.code} value={country.code}>
+              <option key={country.iso} value={country.code}>
                 {country.iso} {country.code}
               </option>
             ))}
@@ -399,38 +401,68 @@ const Signup = ({ onSignupSuccess }) => {
       }}
       encType="multipart/form-data"
     >
-      <div className="form-control w-full mb-4">
-        <label className="label">
-          <span className="label-text text-primary pb-1">
-            Select your Country
-          </span>
-        </label>
-        <div className="relative text-info">
-          <span className="absolute inset-y-0 left-3 flex items-center z-10">
-            <TbWorld />
-          </span>
-          <select
-            value={formData.country}
-            onChange={(e) => handleInputChange("country", e.target.value)}
-            className="select border border-white/30 bg-white/50 text-primary w-full pl-10"
-          >
-            <option value="" hidden>
-              Choose your country
-            </option>
-            {countryCodes.map((country) => (
-              <option key={country.code} value={country.country}>
-                {country.country}
+      <div className="flex gap-4 mb-4">
+        <div className="form-control w-full">
+          <label className="label">
+            <span className="label-text text-primary pb-1">
+              Select your Country
+            </span>
+          </label>
+          <div className="relative text-info">
+            <span className="absolute inset-y-0 left-3 flex items-center z-10">
+              <TbWorld />
+            </span>
+            <select
+              value={formData.country}
+              onChange={(e) => handleInputChange("country", e.target.value)}
+              className="select border border-white/30 bg-white text-primary w-full pl-10"
+            >
+              <option value="" hidden>
+                Choose your country
               </option>
-            ))}
-          </select>
+              {countryCodes.map((country) => (
+                <option key={country.iso} value={country.country}>
+                  {country.country}
+                </option>
+              ))}
+            </select>
+          </div>
+          {errors.country && (
+            <span className="text-red-500 text-sm mt-1">{errors.country}</span>
+          )}
         </div>
-        {errors.country && (
-          <span className="text-red-500 text-sm mt-1">{errors.country}</span>
+
+        {formData.country === "India" && (
+          <div className="form-control w-full">
+            <label className="label">
+              <span className="label-text text-primary pb-1">Select State</span>
+            </label>
+            <select
+              value={formData.state}
+              onChange={(e) => handleInputChange("state", e.target.value)}
+              className="select border border-white/30 bg-white text-primary w-full"
+            >
+              <option value="" hidden>
+                Choose your state
+              </option>
+              {countryCodes
+                .find((c) => c.country === "India")
+                ?.states.map((state) => (
+                  <option key={state} value={state}>
+                    {state}
+                  </option>
+                ))}
+            </select>
+            {errors.state && (
+              <span className="text-red-500 text-sm mt-1">{errors.state}</span>
+            )}
+          </div>
         )}
       </div>
 
       {formData.country === "India" && (
         <>
+
           <div className="form-control w-full mb-4">
             <label className="label">
               <span className="label-text text-primary pb-1">
@@ -440,7 +472,7 @@ const Signup = ({ onSignupSuccess }) => {
             <select
               value={formData.idType}
               onChange={(e) => handleInputChange("idType", e.target.value)}
-              className="select border border-white/30 bg-white/50 text-primary w-full"
+              className="select border border-white/30 bg-white text-primary w-full"
             >
               <option value="" hidden>
                 Choose ID type

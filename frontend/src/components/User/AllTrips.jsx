@@ -44,6 +44,9 @@ const AllTrips = ({ trips }) => {
             onEdit={new Date(trip.departureDate) > new Date() && handleEdit}
             onDelete={new Date(trip.departureDate) > new Date() && handleDelete}
             onCompleted={new Date(trip.departureDate) < new Date() && true}
+            tripRequest={
+              new Date(trip.departureDate) > new Date() && handleDelete
+            }
           />
         ))
       ) : (

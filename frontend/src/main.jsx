@@ -12,7 +12,7 @@ import DiscoverBuddies from "@pages/user/DiscoverBuddies.jsx";
 import Trips from "@pages/user/Trips.jsx";
 import Notifications from "@pages/user/Notifications.jsx";
 import { Toaster } from "react-hot-toast";
-import Profile from "@pages/user/Profile.jsx";
+import MyProfile from "@pages/user/MyProfile.jsx";
 import NotFound from "@pages/NotFound.jsx";
 import ContactUs from "@pages/user/ContactUs.jsx";
 import TripForm from "@pages/user/TripForm.jsx";
@@ -20,6 +20,7 @@ import MyTrips from "@pages/user/MyTrips.jsx";
 import MyBuddies from "@pages/user/MyBuddies.jsx";
 import KYCVerification from "@pages/admin/KYCVerification.jsx";
 import KYCProfile from "@pages/admin/KYCProfile.jsx";
+import UserProfile from "@pages/user/UserProfile.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -30,14 +31,16 @@ createRoot(document.getElementById("root")).render(
           <Route path="/discover" element={<DiscoverBuddies />} />
           <Route path="/trips" element={<Trips />} />
           <Route path="/notifications" element={<Notifications />} />
-          <Route path="/users/:id" element={<Profile />} />
+          <Route path="/myprofile" element={<MyProfile />} />
           <Route path="/contactus" element={<ContactUs />} />
           <Route path="/trip/new" element={<TripForm />} />
           <Route path="/myTrips" element={<MyTrips />} />
           <Route path="/myBuddies" element={<MyBuddies />} />
           <Route path="/update-trip/:tripId" element={<TripForm />} />
           <Route path="/mybuddies" element={<MyBuddies />} />
+          <Route path="/users/:id" element={<UserProfile />} />
         </Route>
+
         <Route path="/auth" element={<UserAuth />} />
         <Route path="/admin" element={<AppAdmin />}>
           <Route path="" element={<AdminDashboard />} />

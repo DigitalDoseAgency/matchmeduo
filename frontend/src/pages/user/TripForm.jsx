@@ -3,7 +3,8 @@ import Hero from "@components/shared/Hero";
 import React, { useState, useEffect } from "react";
 import { API_PATHS } from "@utils/config";
 import useUserStore from "@stores/user-store";
-import countriesCitiesData from "@assets/countries_cities.json";
+import countriesCitiesData from "@assets/countrycodes.json";
+import indiaCitiesData from "@assets/india-cities.json";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router";
 
@@ -15,8 +16,8 @@ const TripForm = () => {
   const [formData, setFormData] = useState({
     tripName: "",
     startCountry: "",
-    startCity: "",
     destinationCountry: "",
+    destinationState: "",
     destinationCity: "",
     departureDate: "",
     returnDate: "",
@@ -25,11 +26,11 @@ const TripForm = () => {
     travelBuddyCommunity: "",
     userBudget: "",
     buddyBudget: "",
-    budgetRange: 50000,
+    budgetRange: 30000,
   });
 
-  const [countries] = useState(Object.keys(countriesCitiesData));
-  const [startCities, setStartCities] = useState([]);
+  const [countries] = useState(countriesCitiesData.map((item) => item.country));
+  const [destStates, setDestStates] = useState([]);
   const [destCities, setDestCities] = useState([]);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -50,8 +51,8 @@ const TripForm = () => {
       setFormData({
         tripName: tripData.tripName || "",
         startCountry: tripData.startCountry || "",
-        startCity: tripData.startCity || "",
         destinationCountry: tripData.destinationCountry || "",
+        destinationState: tripData.destinationState || "",
         destinationCity: tripData.destinationCity || "",
         departureDate: tripData.departureDate?.split("T")[0] || "",
         returnDate: tripData.returnDate?.split("T")[0] || "",
@@ -63,12 +64,20 @@ const TripForm = () => {
         budgetRange: tripData.budgetRange || 50000,
       });
 
-      // Set cities based on countries
-      if (tripData.startCountry) {
-        setStartCities(countriesCitiesData[tripData.startCountry] || []);
-      }
+      // Set states based on country
       if (tripData.destinationCountry) {
-        setDestCities(countriesCitiesData[tripData.destinationCountry] || []);
+        const countryData = countriesCitiesData.find(
+          (c) => c.country === tripData.destinationCountry,
+        );
+        setDestStates(countryData?.states || []);
+
+        // Set cities for India
+        if (
+          tripData.destinationCountry === "India" &&
+          tripData.destinationState
+        ) {
+          setDestCities(indiaCitiesData[tripData.destinationState] || []);
+        }
       }
     } catch (error) {
       toast.error("Failed to fetch trip data");
@@ -83,14 +92,26 @@ const TripForm = () => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
 
-    // Update cities when country changes
-    if (name === "startCountry") {
-      setStartCities(countriesCitiesData[value] || []);
-      setFormData((prev) => ({ ...prev, startCity: "" })); // Reset city
-    }
+    // Update states when country changes
     if (name === "destinationCountry") {
-      setDestCities(countriesCitiesData[value] || []);
-      setFormData((prev) => ({ ...prev, destinationCity: "" })); // Reset city
+      const countryData = countriesCitiesData.find((c) => c.country === value);
+      setDestStates(countryData?.states || []);
+      setFormData((prev) => ({
+        ...prev,
+        destinationState: "",
+        destinationCity: "",
+      }));
+      setDestCities([]);
+    }
+
+    // Update cities when state changes (for India)
+    if (
+      name === "destinationState" &&
+      formData.destinationCountry === "India"
+    ) {
+      const stateCities = indiaCitiesData[value] || [];
+      setDestCities(stateCities);
+      setFormData((prev) => ({ ...prev, destinationCity: "" }));
     }
   };
 
@@ -99,10 +120,11 @@ const TripForm = () => {
     if (!formData.tripName) newErrors.tripName = "Trip name is required";
     if (!formData.startCountry)
       newErrors.startCountry = "Start country is required";
-    if (!formData.startCity) newErrors.startCity = "Start city is required";
     if (!formData.destinationCountry)
       newErrors.destinationCountry = "Destination country is required";
-    if (!formData.destinationCity)
+    if (!formData.destinationState)
+      newErrors.destinationState = "Destination state is required";
+    if (formData.destinationCountry === "India" && !formData.destinationCity)
       newErrors.destinationCity = "Destination city is required";
     if (!formData.departureDate)
       newErrors.departureDate = "Departure date is required";
@@ -210,61 +232,28 @@ const TripForm = () => {
             {/* Start Location */}
             <div>
               <label className="block text-sm font-medium text-primary mb-2">
-                Start Location
+                Start Country
               </label>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs text-primary mb-1">
-                    Country
-                  </label>
-                  <select
-                    name="startCountry"
-                    value={formData.startCountry}
-                    onChange={handleInputChange}
-                    className="select select-bordered w-full"
-                  >
-                    <option value="" hidden>
-                      Select country
-                    </option>
-                    {countries.map((country) => (
-                      <option key={country} value={country}>
-                        {country}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.startCountry && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.startCountry}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label className="block text-xs text-primary mb-1">
-                    City
-                  </label>
-                  <select
-                    name="startCity"
-                    value={formData.startCity}
-                    onChange={handleInputChange}
-                    className="select select-bordered w-full"
-                    disabled={!formData.startCountry}
-                  >
-                    <option value="" hidden>
-                      {formData.startCountry
-                        ? "Select city"
-                        : "Select country first"}
-                    </option>
-                    {startCities.map((city) => (
-                      <option value={city}>{city}</option>
-                    ))}
-                  </select>
-                  {errors.startCity && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.startCity}
-                    </p>
-                  )}
-                </div>
-              </div>
+              <select
+                name="startCountry"
+                value={formData.startCountry}
+                onChange={handleInputChange}
+                className="select select-bordered w-full"
+              >
+                <option value="" hidden>
+                  Select country
+                </option>
+                {countries.map((country) => (
+                  <option key={country} value={country}>
+                    {country}
+                  </option>
+                ))}
+              </select>
+              {errors.startCountry && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.startCountry}
+                </p>
+              )}
             </div>
 
             {/* Destination */}
@@ -272,7 +261,7 @@ const TripForm = () => {
               <label className="block text-sm font-medium text-primary mb-2">
                 Destination
               </label>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs text-primary mb-1">
                     Country
@@ -300,30 +289,62 @@ const TripForm = () => {
                 </div>
                 <div>
                   <label className="block text-xs text-primary mb-1">
-                    City
+                    State
                   </label>
                   <select
-                    name="destinationCity"
-                    value={formData.destinationCity}
+                    name="destinationState"
+                    value={formData.destinationState}
                     onChange={handleInputChange}
                     className="select select-bordered w-full"
                     disabled={!formData.destinationCountry}
                   >
                     <option value="" hidden>
                       {formData.destinationCountry
-                        ? "Select city"
+                        ? "Select state"
                         : "Select country first"}
                     </option>
-                    {destCities.map((city) => (
-                      <option value={city}>{city}</option>
+                    {destStates.map((state) => (
+                      <option key={state} value={state}>
+                        {state}
+                      </option>
                     ))}
                   </select>
-                  {errors.destinationCity && (
+                  {errors.destinationState && (
                     <p className="text-red-500 text-sm mt-1">
-                      {errors.destinationCity}
+                      {errors.destinationState}
                     </p>
                   )}
                 </div>
+                {formData.destinationCountry === "India" && (
+                  <div>
+                    <label className="block text-xs text-primary mb-1">
+                      City
+                    </label>
+                    <select
+                      name="destinationCity"
+                      value={formData.destinationCity}
+                      onChange={handleInputChange}
+                      className="select select-bordered w-full"
+                      disabled={!formData.destinationState}
+                    >
+                      <option value="" hidden>
+                        {formData.destinationState
+                          ? "Select city"
+                          : "Select state first"}
+                      </option>
+                      {destCities.map((city) => (
+                        <option key={city} value={city}>
+                          {city}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.destinationCity && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.destinationCity}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -343,7 +364,7 @@ const TripForm = () => {
                     value={formData.departureDate}
                     onChange={handleInputChange}
                     min={
-                      new Date(new Date().setDate(new Date().getDate() + 1))
+                      new Date(new Date().setDate(new Date().getDate() + 14))
                         .toISOString()
                         .split("T")[0]
                     }
@@ -366,7 +387,7 @@ const TripForm = () => {
                     onChange={handleInputChange}
                     min={
                       formData.departureDate ||
-                      new Date(new Date().setDate(new Date().getDate() + 1))
+                      new Date(new Date().setDate(new Date().getDate() + 14))
                         .toISOString()
                         .split("T")[0]
                     }
@@ -454,6 +475,11 @@ const TripForm = () => {
                       Culture Enthusiasts
                     </option>
                     <option value="Food Lovers">Food Lovers</option>
+                    <option value="Beach Lovers">Beach Lovers</option>
+                    <option value="Culture Enthusiasts">
+                      Culture Enthusiasts
+                    </option>
+                    <option value="Party Lovers">Party Lovers</option>
                   </select>
                   {errors.travelBuddyCommunity && (
                     <p className="text-red-500 text-sm mt-1">
@@ -531,26 +557,39 @@ const TripForm = () => {
               </div>
             </div>
             {/* Budget Range */}
-            <div>
-              <label className="block text-sm font-medium text-primary mb-2">
-                Budget Range (per person)
+            <div className=" p-6 rounded-2xl border border-bordergray">
+              <label className="block text-sm font-semibold text-primary mb-4 flex items-center gap-2">
+                Budget Range
               </label>
-              <div className="px-2">
-                <input
-                  type="range"
-                  name="budgetRange"
-                  min="10000"
-                  max="100000"
-                  value={formData.budgetRange}
-                  onChange={handleInputChange}
-                  className="range range-primary w-full"
-                />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>Rs 10,000</span>
-                  <span className="font-medium">
-                    Rs {formData.budgetRange.toLocaleString()}
-                  </span>
-                  <span>Rs 100,000</span>
+              <div className="space-y-4">
+                <div className="relative">
+                  <input
+                    type="range"
+                    name="budgetRange"
+                    min="0"
+                    max="100000"
+                    step="1000"
+                    value={formData.budgetRange}
+                    onChange={handleInputChange}
+                    className="w-full range range-xs range-primary"
+                  />
+                  <div className="flex justify-between text-xs text-gray-400 mt-2 px-1">
+                    <span>₹0</span>
+                    <span>₹25K</span>
+                    <span>₹50K</span>
+                    <span>₹75K</span>
+                    <span>₹1L</span>
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl p-3 shadow-sm border border-bordergray">
+                  <div className="text-center">
+                    <p className="text-xs text-gray-500 mb-1">
+                      Selected Budget
+                    </p>
+                    <p className="text-3xl font-bold text-primary">
+                      ₹{formData.budgetRange.toLocaleString()}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

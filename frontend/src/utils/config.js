@@ -10,10 +10,13 @@ export const API_PATHS = {
   },
   TRIP: {
     CREATE: `/api/v1/trips`,
-    LIST: `/api/v1/trips`,
     GET_BY_ID: (id) => `/api/v1/trips/${id}`,
     UPDATE: `/api/v1/trips`,
     DELETE: (id) => `/api/v1/trips/${id}`,
+    ALLTRIP: `/api/v1/trips/all`,
+    SPECIFIC_USER_TRIP: (id) => `/api/v1/trips/user/${id}`,
+    GET_TRIP_WITHREQUEST: `/api/v1/trips/tripwithrequests`,
+    UPDATE_BUDDY: `/api/v1/trips`,
   },
   USER: {
     USER_BY_ID: (id) => `/api/v1/users/user/${id}`,
@@ -22,6 +25,11 @@ export const API_PATHS = {
   },
   DASHBOARD: {
     USER_DASHBOARD: `/api/v1/userDashboard`,
+  },
+  TRIP_REQUEST: {
+    CREATE: `/api/v1/tripRequests`,
+    GET_BY_TRIP: (tripId) => `/api/v1/tripRequests/${tripId}`,
+    UPDATE_STATUS: `/api/v1/tripRequests`,
   },
 };
 export const getStatusColor = (status) => {
