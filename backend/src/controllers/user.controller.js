@@ -160,13 +160,15 @@ const loginUser = async (req, res) => {
       delete userResponse.password;
       delete userResponse.refreshToken;
 
-      const options = { httpOnly: true, secure: true };
+      const options = { secure: true };
       return res
         .cookie("refreshToken", refreshToken, options)
         .cookie("accessToken", accessToken, options)
         .json({
           message: "User logged in successfully",
           data: userResponse,
+          accessToken,
+          refreshToken,
         });
     }
 
@@ -234,13 +236,18 @@ const loginVerification = async (req, res) => {
       delete userResponse.password;
       delete userResponse.refreshToken;
 
-      const options = { httpOnly: true, secure: true };
+      const options = { secure: true };
       delete verifynumberotp[mobile];
 
       return res
         .cookie("refreshToken", refreshToken, options)
         .cookie("accessToken", accessToken, options)
-        .json({ message: "User logged in successfully", data: userResponse });
+        .json({
+          message: "User logged in successfully",
+          data: userResponse,
+          accessToken,
+          refreshToken,
+        });
     } else {
       return res.status(400).json({ message: "Invalid or expired OTP" });
     }
@@ -336,6 +343,28 @@ const getAllUser = async (req, res) => {
     });
   }
 };
+const getFollowingFollowers = async (req, res) => {
+  try {
+    const id = req.user._id;
+    const user = await User.findById(id)
+      .populate("followers", "firstname lastname profilephoto")
+      .populate("following", "firstname lastname profilephoto");
+    
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json({ 
+      followers: user.followers,
+      followings: user.following 
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error,
+    });
+  }
+};
 
 const updateVerificationStatus = async (req, res) => {
   try {
@@ -390,10 +419,11 @@ const updateVerificationStatus = async (req, res) => {
 export {
   registerUser,
   loginUser,
+  loginVerification,
   logoutUser,
   refreshAccessToken,
-  loginVerification,
   getUserById,
   getAllUser,
+  getFollowingFollowers,
   updateVerificationStatus,
 };
