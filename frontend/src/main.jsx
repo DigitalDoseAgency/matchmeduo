@@ -21,6 +21,7 @@ import MyBuddies from "@pages/user/MyBuddies.jsx";
 import KYCVerification from "@pages/admin/KYCVerification.jsx";
 import KYCProfile from "@pages/admin/KYCProfile.jsx";
 import UserProfile from "@pages/user/UserProfile.jsx";
+import Chat from "@pages/user/Chat.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -40,6 +41,7 @@ createRoot(document.getElementById("root")).render(
           <Route path="/mybuddies" element={<MyBuddies />} />
           <Route path="/users/:id" element={<UserProfile />} />
         </Route>
+        <Route path="/chat" element={<Chat />} />
 
         <Route path="/auth" element={<UserAuth />} />
         <Route path="/admin" element={<AppAdmin />}>

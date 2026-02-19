@@ -2,22 +2,37 @@ import { create } from "zustand";
 
 const getCookie = (name) => {
   const value = `; ${document.cookie}`;
+  // console.log("All cookies:", document.cookie);
   const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop().split(";").shift();
+  if (parts.length === 2) {
+    const token = parts.pop().split(";").shift();
+    //console.log(`getCookie(${name}):`, token);
+    return token;
+  }
+  // console.log(`getCookie(${name}): null`);
   return null;
 };
 
 window.onload = () => {
-  if (getCookie("accessToken") == null) {
+  if (getCookie("accessToken") === null) {
     localStorage.removeItem("user");
   }
 };
 
 const initialUser = JSON.parse(localStorage.getItem("user"));
+const initialAccessToken = getCookie("accessToken");
+const initialRefreshToken = getCookie("refreshToken");
+
+// console.log("Store initialization:", {
+//   initialUser,
+//   initialAccessToken,
+//   initialRefreshToken,
+// });
+
 const useUserStore = create((set) => ({
   user: initialUser,
-  accessToken: getCookie("accessToken"),
-  refreshToken: getCookie("refreshToken"),
+  accessToken: initialAccessToken,
+  refreshToken: initialRefreshToken,
   isAuthenticated: initialUser != null,
   isValidating: false,
   login: (user) => {
