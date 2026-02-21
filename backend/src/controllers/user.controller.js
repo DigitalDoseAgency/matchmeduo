@@ -349,14 +349,14 @@ const getFollowingFollowers = async (req, res) => {
     const user = await User.findById(id)
       .populate("followers", "firstname lastname profilephoto")
       .populate("following", "firstname lastname profilephoto");
-    
+
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    res.json({ 
+    res.json({
       followers: user.followers,
-      followings: user.following 
+      followings: user.following,
     });
   } catch (error) {
     return res.status(500).json({
@@ -368,15 +368,30 @@ const getFollowingFollowers = async (req, res) => {
 
 const updateVerificationStatus = async (req, res) => {
   try {
-    const { id } = req.params;
-    const { status } = req.body;
+    const { status, id } = req.body;
 
     if (!status || !["verified", "rejected"].includes(status)) {
       return res
         .status(400)
         .json({ message: "Status must be 'verified' or 'rejected'" });
     }
-
+    const exisitngUser = await User.findById(id);
+    if (
+      exisitngUser.idDocVerified === "pending" ||
+      exisitngUser.passportVerified === "pending"
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Document Verification is pending" });
+    }
+    if (
+      exisitngUser.idDocVerified === "rejected" ||
+      exisitngUser.passportVerified === "rejected"
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Document Verification is rejected" });
+    }
     const user = await User.findByIdAndUpdate(
       id,
       { verified: status },
@@ -416,6 +431,74 @@ const updateVerificationStatus = async (req, res) => {
   }
 };
 
+const updateIdDocverificationStatus = async (req, res) => {
+  try {
+    const { status, id } = req.body;
+
+    const isVerified = status === "verified";
+    const user = await User.findByIdAndUpdate(
+      id,
+      { idDocVerified: isVerified ? "verified" : "rejected" },
+      { new: true },
+    ).select("-refreshToken -__v");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const emailSubject = "MatchmeDuo KYC ID-Document Verification Update";
+    const emailMessage = isVerified
+      ? "Congratulations! Your ID document is verified in Matchmeduo."
+      : "Your ID document verification has failed in Matchmeduo.";
+
+    sendEmail(user.email, emailSubject, emailMessage);
+
+    return res.status(200).json({
+      message: `ID document verification ${isVerified ? "verified" : "rejected"}`,
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+const updatePassportVerificationStatus = async (req, res) => {
+  try {
+    const { status, id } = req.body;
+
+    const isVerified = status === "verified";
+    const user = await User.findByIdAndUpdate(
+      id,
+      { passportVerified: isVerified ? "verified" : "rejected" },
+      { new: true },
+    ).select("-refreshToken -__v");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const emailSubject = "MatchmeDuo KYC Passport Verification Update";
+    const emailMessage = isVerified
+      ? "Congratulations! Your passport is verified in Matchmeduo."
+      : "Your passport verification has failed in Matchmeduo.";
+
+    sendEmail(user.email, emailSubject, emailMessage);
+
+    return res.status(200).json({
+      message: `Passport verification ${isVerified ? "verified" : "rejected"}`,
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
 export {
   registerUser,
   loginUser,
@@ -426,4 +509,6 @@ export {
   getAllUser,
   getFollowingFollowers,
   updateVerificationStatus,
+  updateIdDocverificationStatus,
+  updatePassportVerificationStatus,
 };

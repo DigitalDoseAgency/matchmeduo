@@ -94,7 +94,9 @@ const deleteTrip = async (req, res) => {
 const getTripsByUserId = async (req, res) => {
   try {
     const { id } = req.params;
-    const trips = await Trip.find({ userId: id });
+    const trips = await Trip.find({ userId: id })
+      .populate("travelbuddy", "firstname lastname country")
+      .populate("userId", "firstname lastname country");
     res.status(200).json({ data: trips });
   } catch (error) {
     res

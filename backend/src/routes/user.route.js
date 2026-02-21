@@ -9,9 +9,12 @@ import {
   getAllUser,
   updateVerificationStatus,
   getFollowingFollowers,
+  updateIdDocverificationStatus,
+  updatePassportVerificationStatus,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { verifyAdminJWT } from "../middlewares/adminAuth.middleware.js";
 
 const router = Router();
 
@@ -30,7 +33,15 @@ router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/refresh-token").post(refreshAccessToken);
 router.route("/allUsers").get(getAllUser);
 router.route("/followerfollowing").get(verifyJWT, getFollowingFollowers);
+router
+  .route("/updateIDDocVerification")
+  .put(verifyAdminJWT, updateIdDocverificationStatus);
+router
+  .route("/updatePassportVerification")
+  .put(verifyAdminJWT, updatePassportVerificationStatus);
+router
+  .route("/updateUserVerified")
+  .put(verifyAdminJWT, updateVerificationStatus);
 router.route("/user/:id").get(getUserById);
-router.route("/updateVerified/:id").put(updateVerificationStatus);
 
 export default router;

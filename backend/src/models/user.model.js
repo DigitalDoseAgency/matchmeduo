@@ -42,7 +42,20 @@ const userSchema = new mongoose.Schema(
         return this.country === "india";
       },
     },
+    idDocVerified: {
+      type: String,
+      default: "pending",
+      enum: ["pending", "verified", "rejected"],
+      required: function () {
+        return this.country === "india";
+      },
+    },
     passport: { type: String, required: true },
+    passportVerified: {
+      type: String,
+      default: "pending",
+      enum: ["pending", "verified", "rejected"],
+    },
     profilephoto: { type: String, required: true },
     shortbio: { type: String, required: true, maxlength: 150 },
     languages: { type: [String], required: true },
