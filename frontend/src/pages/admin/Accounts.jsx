@@ -2,6 +2,7 @@ import { API_PATHS } from "@utils/config";
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { MdSearch, MdVisibility, MdEdit, MdDelete } from "react-icons/md";
+import { useNavigate } from "react-router";
 
 const Accounts = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -9,6 +10,7 @@ const Accounts = () => {
   const [dateRange, setDateRange] = useState("20 June");
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState([]);
+  const navigate = useNavigate();
 
   const fetchuser = async () => {
     try {
@@ -197,7 +199,9 @@ const Accounts = () => {
                   Contact no.
                 </th>
                 <th className="text-left font-medium text-gray-600">Status</th>
-                <th className="text-left font-medium text-gray-600">Action</th>
+                <th className="text-center font-medium text-gray-600">
+                  Action
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -222,15 +226,20 @@ const Accounts = () => {
                     </span>
                   </td>
                   <td>
-                    <div className="flex gap-2">
-                      <button className="btn btn-ghost btn-xs text-gray-400 hover:text-blue-600">
-                        <MdVisibility />
+                    <div className="flex ">
+                      <button
+                        className="btn btn-ghost  text-gray-400 hover:text-blue-600"
+                        onClick={() =>
+                          navigate(`/admin/userdetails/${user._id}`)
+                        }
+                      >
+                        <MdVisibility size={18} />
                       </button>
-                      <button className="btn btn-ghost btn-xs text-gray-400 hover:text-green-600">
-                        <MdEdit />
+                      <button className="btn btn-ghost  text-gray-400 hover:text-green-600">
+                        <MdEdit size={18} />
                       </button>
-                      <button className="btn btn-ghost btn-xs text-gray-400 hover:text-red-600">
-                        <MdDelete />
+                      <button className="btn btn-ghost  text-gray-400 hover:text-red-600">
+                        <MdDelete size={18} />
                       </button>
                     </div>
                   </td>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   MdDashboard,
   MdPeople,
@@ -12,11 +12,16 @@ import {
   MdLocalOffer,
   MdSupport,
   MdLogout,
-  MdFlight,
 } from "react-icons/md";
+import axios from "axios";
+import { API_PATHS } from "@utils/config";
+import toast from "react-hot-toast";
+import useAdminStore from "@stores/admin-store";
 
 const AdminSidebar = () => {
   const location = useLocation();
+  const { logout, accessToken } = useAdminStore();
+  const navigate = useNavigate();
 
   const menuItems = [
     { path: "/admin", label: "Overview", icon: MdDashboard },
@@ -29,11 +34,24 @@ const AdminSidebar = () => {
     { path: "#", label: "Community", icon: MdGroup },
     { path: "#", label: "B2B", icon: MdBusiness },
     { path: "#", label: "Website CMS", icon: MdWeb },
-    { path: "#", label: "Settings", icon: MdSettings },
+    { path: "/admin/settings", label: "Settings", icon: MdSettings },
     { path: "#", label: "Subscriptions", icon: MdSubscriptions },
     { path: "#", label: "Coupons", icon: MdLocalOffer },
     { path: "#", label: "Support", icon: MdSupport },
   ];
+  const handleLogout = async () => {
+    try {
+      const res = await axios.post(API_PATHS.ADMIN.LOGOUT, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      logout();
+      toast.success(res.data.message);
+      navigate("/admin/auth");
+    } catch (error) {
+      console.log(error);
+      toast.error("Logout failed");
+    }
+  };
 
   return (
     <div>
@@ -67,13 +85,14 @@ const AdminSidebar = () => {
 
         {/* Logout Button */}
         <div className="p-4 border-t border-teal-600">
-          <Link
+          <button
             to="/logout"
-            className="flex items-center gap-3 px-6 py-3 text-sm font-medium text-white hover:bg-teal-600 transition-colors w-full rounded"
+            className="flex items-center gap-3 px-6 py-3 text-sm font-medium text-white hover:bg-white hover:text-primary transition-colors w-full rounded"
+            onClick={handleLogout}
           >
             <MdLogout className="text-lg" />
             Logout
-          </Link>
+          </button>
         </div>
       </aside>
     </div>

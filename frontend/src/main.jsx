@@ -22,6 +22,10 @@ import KYCVerification from "@pages/admin/KYCVerification.jsx";
 import KYCProfile from "@pages/admin/KYCProfile.jsx";
 import UserProfile from "@pages/user/UserProfile.jsx";
 import Chat from "@pages/user/Chat.jsx";
+import UserDetails from "@pages/admin/UserDetails.jsx";
+import AdminLogin from "@pages/Auth/AdminLogin.jsx";
+import Settings from "@pages/admin/Settings.jsx";
+import ProtectedAdminRoute from "@components/Admin/ProtectedAdminRoute.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -44,11 +48,21 @@ createRoot(document.getElementById("root")).render(
         <Route path="/chat" element={<Chat />} />
 
         <Route path="/auth" element={<UserAuth />} />
-        <Route path="/admin" element={<AppAdmin />}>
+        <Route path="/admin/auth" element={<AdminLogin />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedAdminRoute>
+              <AppAdmin />
+            </ProtectedAdminRoute>
+          }
+        >
           <Route path="" element={<AdminDashboard />} />
           <Route path="accounts" element={<AdminAccounts />} />
+          <Route path="userdetails/:id" element={<UserDetails />} />
           <Route path="kycverification" element={<KYCVerification />} />
           <Route path="kycprofile/:id" element={<KYCProfile />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

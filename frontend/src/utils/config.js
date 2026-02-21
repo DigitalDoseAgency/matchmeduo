@@ -21,8 +21,10 @@ export const API_PATHS = {
   USER: {
     USER_BY_ID: (id) => `/api/v1/users/user/${id}`,
     ALLUSERS: `/api/v1/users/allusers`,
-    UPDATE_KYC: (id) => `/api/v1/users/updateVerified/${id}`,
+    UPDATE_KYCPROFILE_VERIFIED: `/api/v1/users/updateUserVerified`,
     GET_FOLLOWER_FOLLOWING: `/api/v1/users/followerfollowing`,
+    UPDATE_IDDOC_VERIFICATION: `/api/v1/users/updateIDDocVerification`,
+    UPDATE_PASSPORT_VERIFICATION: `/api/v1/users/updatePassportVerification`,
   },
   DASHBOARD: {
     USER_DASHBOARD: `/api/v1/userDashboard`,
@@ -31,6 +33,16 @@ export const API_PATHS = {
     CREATE: `/api/v1/tripRequests`,
     GET_BY_TRIP: (tripId) => `/api/v1/tripRequests/${tripId}`,
     UPDATE_STATUS: `/api/v1/tripRequests`,
+  },
+  ADMIN: {
+    LOGIN: `/api/v1/admin/login`,
+    LOGOUT: `/api/v1/admin/logout`,
+    REGISTER: `/api/v1/admin/register`,
+    REFRESH_TOKEN: `/api/v1/admin/refresh-token`,
+    GET_ALL: `/api/v1/admin/all`,
+    GET_BY_ID: (id) => `/api/v1/admin/${id}`,
+    UPDATE: (id) => `/api/v1/admin/${id}`,
+    DELETE: (id) => `/api/v1/admin/${id}`,
   },
 };
 export const getStatusColor = (status) => {
@@ -43,5 +55,20 @@ export const getStatusColor = (status) => {
       return "bg-red-100 text-red-700";
     default:
       return "bg-gray-100 text-gray-700";
+  }
+};
+export const handleDownloadFile = async (url, filename) => {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(link.href);
+  } catch (error) {
+    console.error("Download failed:", error);
   }
 };

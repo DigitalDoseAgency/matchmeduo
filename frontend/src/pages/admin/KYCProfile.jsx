@@ -1,4 +1,9 @@
-import { API_PATHS, BASE_URL, getStatusColor } from "@utils/config";
+import {
+  API_PATHS,
+  BASE_URL,
+  getStatusColor,
+  handleDownloadFile,
+} from "@utils/config";
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import {
@@ -12,15 +17,13 @@ import {
   MdPhone,
 } from "react-icons/md";
 import { useParams } from "react-router";
+import useUserStore from "@stores/user-store";
+import toast from "react-hot-toast";
 
 const KYCProfile = () => {
   const { id } = useParams();
   const [user, setUser] = useState({});
   const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    fetchUserById(id);
-  });
-
   const fetchUserById = async (id) => {
     try {
       const response = await axios.get(API_PATHS.USER.USER_BY_ID(id));
@@ -30,52 +33,84 @@ const KYCProfile = () => {
       console.error("Error fetching user:", error);
     }
   };
+  useEffect(() => {
+    fetchUserById(id);
+  }, [id]);
+  const { accessToken } = useUserStore();
 
-  const handleVerifyUser = async () => {
+  const handleVerifyUser = async ({ status }) => {
+    if (
+      user.idDocVerified === "pending" &&
+      user.passportVerified === "pending"
+    ) {
+      toast.error("Please verify ID document and passport first");
+      return;
+    }
+    if (
+      user.idDocVerified === "rejected" ||
+      user.passportVerified === "rejected"
+    ) {
+      toast.error("Cannot verify user with rejected documents");
+      return;
+    }
     try {
-      const response = await axios.put(API_PATHS.USER.UPDATE_KYC(id), {
-        status: "verified",
-      });
+      const response = await axios.put(
+        API_PATHS.USER.UPDATE_KYCPROFILE_VERIFIED,
+        {
+          id,
+          status,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
       //console.log(response.data);
       setUser({ ...response.data.data });
     } catch (error) {
       console.error("Error verifying user:", error);
     }
   };
-
-  const handleRejectUser = async () => {
+  const handleIdDocverified = async ({ status }) => {
     try {
-      const response = await axios.put(API_PATHS.USER.UPDATE_KYC(id), {
-        status: "rejected",
-      });
-      //console.log(response.data);
+      const response = await axios.put(
+        API_PATHS.USER.UPDATE_IDDOC_VERIFICATION,
+        { id, status },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
       setUser({ ...response.data.data });
+      toast.success(response.data.message);
     } catch (error) {
-      console.error("Error rejecting user:", error);
+      console.error("Error updating ID document verification status:", error);
     }
   };
-
-  const handleDownload = async (url, filename) => {
+  const handlePassportVerified = async ({ status }) => {
     try {
-      const response = await fetch(url);
-      const blob = await response.blob();
-      const downloadUrl = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = downloadUrl;
-      link.download = filename || url.split('/').pop();
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(downloadUrl);
+      const response = await axios.put(
+        API_PATHS.USER.UPDATE_PASSPORT_VERIFICATION,
+        { id, status },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+      setUser({ ...response.data.data });
+      toast.success(response.data.message);
     } catch (error) {
-      console.error('Download failed:', error);
+      console.error("Error updating passport verification status:", error);
     }
   };
 
   const isImageFile = (filename) => {
     if (!filename) return false;
-    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'];
-    return imageExtensions.some(ext => filename.toLowerCase().includes(ext));
+    const imageExtensions = [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"];
+    return imageExtensions.some((ext) => filename.toLowerCase().includes(ext));
   };
 
   const renderDocument = (docPath, altText) => {
@@ -91,7 +126,7 @@ const KYCProfile = () => {
     }
 
     const fullPath = `${BASE_URL}/${docPath}`;
-    
+
     if (isImageFile(docPath)) {
       return (
         <img
@@ -173,7 +208,7 @@ const KYCProfile = () => {
               {user.verified === "pending" && (
                 <>
                   <button
-                    onClick={handleVerifyUser}
+                    onClick={() => handleVerifyUser({ status: "verified" })}
                     className="bg-green-700  text-white px-4 py-2 rounded-lg flex items-center space-x-2"
                   >
                     <span>
@@ -182,7 +217,7 @@ const KYCProfile = () => {
                     <span>Verify User KYC</span>
                   </button>
                   <button
-                    onClick={handleRejectUser}
+                    onClick={() => handleVerifyUser({ status: "rejected" })}
                     className="text-red-600 border border-red-600 px-4 py-2 rounded-lg flex items-center space-x-2"
                   >
                     <span>
@@ -218,7 +253,9 @@ const KYCProfile = () => {
             </div>
             <div className="flex space-x-2">
               <button
-                onClick={() => handleDownload(`${BASE_URL}/${user.passport}`, 'passport')}
+                onClick={() =>
+                  handleDownloadFile(`${BASE_URL}/${user.passport}`, "passport")
+                }
                 className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
               >
                 <span>
@@ -226,14 +263,36 @@ const KYCProfile = () => {
                 </span>
                 <span>Download</span>
               </button>
-              <button className="flex-1 bg-green-100 hover:bg-green-200 text-green-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
-                <span>✓</span>
-                <span>Approve</span>
-              </button>
-              <button className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
-                <span>✕</span>
-                <span>Reject</span>
-              </button>
+              {user.passportVerified === "pending" && (
+                <>
+                  <button
+                    className="flex-1 bg-green-100 hover:bg-green-200 text-green-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+                    onClick={() =>
+                      handlePassportVerified({ status: "verified" })
+                    }
+                  >
+                    <span>✓</span>
+                    <span>Approve</span>
+                  </button>
+                  <button
+                    className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+                    onClick={() =>
+                      handlePassportVerified({ status: "rejected" })
+                    }
+                  >
+                    <span>✕</span>
+                    <span>Reject</span>
+                  </button>
+                </>
+              )}
+              {user.passportVerified === "verified" && (
+                <div className="badge badge-success cursor-default">
+                  Verified
+                </div>
+              )}
+              {user.passportVerified === "rejected" && (
+                <div className="badge badge-error cursor-default">Rejected</div>
+              )}
             </div>
           </div>
           {user.country === "India" && (
@@ -247,7 +306,7 @@ const KYCProfile = () => {
               <div className="flex space-x-3">
                 <button
                   onClick={() =>
-                    handleDownload(
+                    handleDownloadFile(
                       `${BASE_URL}/${user.idDoc}`,
                       `${user.idType}`,
                     )
@@ -260,14 +319,38 @@ const KYCProfile = () => {
                   </span>
                   <span>Download</span>
                 </button>
-                <button className="flex-1 bg-green-100 hover:bg-green-200 text-green-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
-                  <span>✓</span>
-                  <span>Approve</span>
-                </button>
-                <button className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
-                  <span>✕</span>
-                  <span>Reject</span>
-                </button>
+                {user.idDocVerified === "pending" && (
+                  <>
+                    <button
+                      className="flex-1 bg-green-100 hover:bg-green-200 text-green-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+                      onClick={() =>
+                        handleIdDocverified({ status: "verified" })
+                      }
+                    >
+                      <span>✓</span>
+                      <span>Approve</span>
+                    </button>
+                    <button
+                      className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+                      onClick={() =>
+                        handleIdDocverified({ status: "rejected" })
+                      }
+                    >
+                      <span>✕</span>
+                      <span>Reject</span>
+                    </button>
+                  </>
+                )}
+                {user.idDocVerified === "verified" && (
+                  <div className="badge badge-success cursor-default">
+                    Verified
+                  </div>
+                )}
+                {user.idDocVerified === "rejected" && (
+                  <div className="badge badge-error cursor-default">
+                    Rejected
+                  </div>
+                )}
               </div>
             </div>
           )}

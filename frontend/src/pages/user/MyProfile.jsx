@@ -430,7 +430,7 @@ const MyProfile = () => {
       {showAllTripsModal && (
         <div className="modal modal-open backdrop-blur-sm">
           <div className="modal-box max-w-6xl bg-white shadow-2xl rounded-2xl p-0 max-h-[90vh] overflow-hidden">
-            <div className="sticky top-0 bg-gradient-to-r from-primary to-secondary p-6 flex items-center justify-between">
+            <div className="sticky top-0 bg-linear-to-r from-primary to-secondary p-6 flex items-center justify-between">
               <div>
                 <h3 className="text-2xl font-bold text-white flex items-center gap-2">
                   <span className="text-3xl">✈️</span>
