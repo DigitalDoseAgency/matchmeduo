@@ -47,9 +47,12 @@ const MyProfile = () => {
 
   const fetchupcomingtrips = async () => {
     try {
-      const res = await axios.get(API_PATHS.TRIP.GET_TRIP_WITHREQUEST, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
+      const res = await axios.get(
+        API_PATHS.TRIP.GET_TRIP_WITHREQUEST(user._id),
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
+      );
       const trips = res.data.data.filter(
         (trip) => new Date(trip.departureDate) > new Date(),
       );

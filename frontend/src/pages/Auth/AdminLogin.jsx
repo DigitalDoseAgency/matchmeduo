@@ -58,41 +58,91 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE2YzAtMi4yMSAxLjc5LTQgNC00czQgMS43OSA0IDQtMS43OSA0LTQgNC00LTEuNzktNC00em0wIDI0YzAtMi4yMSAxLjc5LTQgNC00czQgMS43OSA0IDQtMS43OSA0LTQgNC00LTEuNzktNC00ek0xMiAxNmMwLTIuMjEgMS43OS00IDQtNHM0IDEuNzkgNCA0LTEuNzkgNC00IDQtNC0xLjc5LTQtNHptMCAyNGMwLTIuMjEgMS43OS00IDQtNHM0IDEuNzkgNCA0LTEuNzkgNC00IDQtNC0xLjc5LTQtNHoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-40"></div>
+    <div
+      className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
+      style={{
+        background:
+          "linear-gradient(135deg, #0B4B54 0%, #0d5f6b 40%, #2A777C 100%)",
+      }}
+    >
+      {/* Subtle dot pattern overlay */}
+      <div
+        className="absolute inset-0 opacity-10"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, #B0D3D4 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
+        }}
+      />
 
-      <div className="w-full max-w-md relative">
+      {/* Glowing blobs */}
+      <div
+        className="absolute top-[-80px] left-[-80px] w-80 h-80 rounded-full opacity-20 blur-3xl"
+        style={{ background: "#B0D3D4" }}
+      />
+      <div
+        className="absolute bottom-[-60px] right-[-60px] w-72 h-72 rounded-full opacity-20 blur-3xl"
+        style={{ background: "#2A777C" }}
+      />
+
+      <div className="w-full max-w-md relative z-10">
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div
+          className="rounded-2xl shadow-2xl overflow-hidden"
+          style={{ background: "#EEF7F1" }}
+        >
           {/* Header */}
-          <div className="bg-linear-to-r from-purple-600 to-indigo-600 p-8 text-center">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full mb-4">
+          <div
+            className="p-8 text-center"
+            style={{
+              background: "linear-gradient(135deg, #0B4B54 0%, #2A777C 100%)",
+            }}
+          >
+            <div
+              className="inline-flex items-center justify-center w-20 h-20 rounded-full mb-4 backdrop-blur-sm"
+              style={{
+                background: "rgba(176,211,212,0.25)",
+                border: "1.5px solid rgba(176,211,212,0.5)",
+              }}
+            >
               <MdAdminPanelSettings className="text-5xl text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-white mb-2">Admin Portal</h1>
-            <p className="text-purple-100 text-sm">
+            <h1 className="text-3xl font-bold text-white mb-2 font-poppins">
+              Admin Portal
+            </h1>
+            <p className="text-sm" style={{ color: "#B0D3D4" }}>
               Sign in to access dashboard
             </p>
           </div>
 
           {/* Form */}
           <div className="p-8">
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email Field */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label
+                  className="block text-sm font-medium mb-2"
+                  style={{ color: "#0B4B54" }}
+                >
                   Email Address
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FiMail className="text-gray-400 text-lg" />
+                    <FiMail style={{ color: "#2A777C" }} className="text-lg" />
                   </div>
                   <input
                     type="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all outline-none"
+                    className="w-full pl-12 pr-4 py-3 rounded-lg transition-all outline-none text-sm"
+                    style={{
+                      background: "#ffffff",
+                      border: "1.5px solid #D5E5E5",
+                      color: "#0B4B54",
+                    }}
+                    onFocus={(e) => (e.target.style.borderColor = "#2A777C")}
+                    onBlur={(e) => (e.target.style.borderColor = "#D5E5E5")}
                     placeholder="admin@example.com"
                     autoComplete="off"
                   />
@@ -101,25 +151,42 @@ const AdminLogin = () => {
 
               {/* Password Field */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label
+                  className="block text-sm font-medium mb-2"
+                  style={{ color: "#0B4B54" }}
+                >
                   Password
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <FiLock className="text-gray-400 text-lg" />
+                    <FiLock style={{ color: "#2A777C" }} className="text-lg" />
                   </div>
                   <input
                     type={showPassword ? "text" : "password"}
                     name="password"
                     value={formData.password}
                     onChange={handleChange}
-                    className="w-full pl-12 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all outline-none"
+                    className="w-full pl-12 pr-12 py-3 rounded-lg transition-all outline-none text-sm"
+                    style={{
+                      background: "#ffffff",
+                      border: "1.5px solid #D5E5E5",
+                      color: "#0B4B54",
+                    }}
+                    onFocus={(e) => (e.target.style.borderColor = "#2A777C")}
+                    onBlur={(e) => (e.target.style.borderColor = "#D5E5E5")}
                     placeholder="*******"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600"
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center transition-colors"
+                    style={{ color: "#7E9EA0" }}
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.color = "#0B4B54")
+                    }
+                    onMouseLeave={(e) =>
+                      (e.currentTarget.style.color = "#7E9EA0")
+                    }
                   >
                     {showPassword ? (
                       <FiEyeOff className="text-lg" />
@@ -130,28 +197,25 @@ const AdminLogin = () => {
                 </div>
               </div>
 
-              {/* Remember & Forgot */}
-              {/* <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
-                  />
-                  <span className="ml-2 text-gray-600">Remember me</span>
-                </label>
-                <a
-                  href="#"
-                  className="text-purple-600 hover:text-purple-700 font-medium"
-                >
-                  Forgot password?
-                </a>
-              </div> */}
-
               {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-linear-to-r from-purple-600 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+                className="w-full py-3 rounded-lg font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #0B4B54 0%, #2A777C 100%)",
+                }}
+                onMouseEnter={(e) =>
+                  !loading &&
+                  (e.currentTarget.style.background =
+                    "linear-gradient(135deg, #2A777C 0%, #0B4B54 100%)")
+                }
+                onMouseLeave={(e) =>
+                  !loading &&
+                  (e.currentTarget.style.background =
+                    "linear-gradient(135deg, #0B4B54 0%, #2A777C 100%)")
+                }
               >
                 {loading ? "Signing in..." : "Sign In"}
               </button>
@@ -160,7 +224,10 @@ const AdminLogin = () => {
         </div>
 
         {/* Bottom Text */}
-        <p className="text-center text-white/70 text-sm mt-6">
+        <p
+          className="text-center text-sm mt-6"
+          style={{ color: "rgba(176,211,212,0.8)" }}
+        >
           © 2026 MatchMeDuo Admin. All rights reserved.
         </p>
       </div>

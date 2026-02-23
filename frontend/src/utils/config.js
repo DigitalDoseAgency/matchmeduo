@@ -15,7 +15,7 @@ export const API_PATHS = {
     DELETE: (id) => `/api/v1/trips/${id}`,
     ALLTRIP: `/api/v1/trips/all`,
     SPECIFIC_USER_TRIP: (id) => `/api/v1/trips/user/${id}`,
-    GET_TRIP_WITHREQUEST: `/api/v1/trips/tripwithrequests`,
+    GET_TRIP_WITHREQUEST: (id) => `/api/v1/trips/tripwithrequests/${id}`,
     UPDATE_BUDDY: `/api/v1/trips`,
   },
   USER: {

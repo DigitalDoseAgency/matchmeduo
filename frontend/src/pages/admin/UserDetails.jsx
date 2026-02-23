@@ -23,6 +23,7 @@ import { API_PATHS, BASE_URL, handleDownloadFile } from "@utils/config";
 import { BsGenderAmbiguous } from "react-icons/bs";
 import { FaRupeeSign } from "react-icons/fa";
 import { LuSquareSplitHorizontal } from "react-icons/lu";
+import useAdminStore from "@stores/admin-store";
 
 const UserDetails = () => {
   const { id } = useParams();
@@ -30,22 +31,9 @@ const UserDetails = () => {
   const [userData, setUserData] = useState({});
   const [trips, setTrips] = useState([]);
   const [selectedTrip, setSelectedTrip] = useState(null);
+  const [matchHistory, setMatchHistory] = useState([]);
+  const { accessToken } = useAdminStore();
 
-  // const handleDownload = async (url, filename) => {
-  //   try {
-  //     const response = await fetch(url);
-  //     const blob = await response.blob();
-  //     const link = document.createElement("a");
-  //     link.href = window.URL.createObjectURL(blob);
-  //     link.download = filename;
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //     window.URL.revokeObjectURL(link.href);
-  //   } catch (error) {
-  //     console.error("Download failed:", error);
-  //   }
-  // };
   const stats = [
     {
       icon: FiEye,
@@ -73,22 +61,51 @@ const UserDetails = () => {
     },
   ];
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const res = await axios.get(API_PATHS.USER.USER_BY_ID(id));
-        setUserData(res.data.data);
-        const responsetrip = await axios.get(
-          API_PATHS.TRIP.SPECIFIC_USER_TRIP(id),
-        );
-        setTrips(responsetrip.data.data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
+  const fetchUserData = async () => {
+    try {
+      const res = await axios.get(API_PATHS.USER.USER_BY_ID(id));
+      setUserData(res.data.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  const fetchMatchHistory = async () => {
+    try {
+      const response = await axios.get(
+        API_PATHS.TRIP.GET_TRIP_WITHREQUEST(id),
+        { headers: { Authorization: `Bearer ${accessToken}` } },
+      );
+      // console.log(response.data.data);
+      setMatchHistory(response.data.data);
+    } catch (error) {
+      console.log(error);
+      setMatchHistory([]);
+    }
+  };
+  const fetchTripHistory = async () => {
+    try {
+      const responsetrip = await axios.get(
+        API_PATHS.TRIP.SPECIFIC_USER_TRIP(id),
+      );
+      const fetchedTrips = responsetrip.data.data;
+      setTrips(fetchedTrips);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
+  useEffect(() => {
     fetchUserData();
   }, [id]);
+
+  useEffect(() => {
+    if (activeTab === "Match History") {
+      fetchMatchHistory();
+    }
+    if (activeTab === "Trip History") {
+      fetchTripHistory();
+    }
+  }, [activeTab]);
 
   const tabs = [
     "Profile Info",
@@ -182,7 +199,7 @@ const UserDetails = () => {
             : trips
                 .filter((trip) => new Date(trip.departureDate) > new Date())
                 .map((trip) => (
-                  <div className="flex gap-4 items-center">
+                  <div key={trip._id} className="flex gap-4 items-center">
                     {/* <img
                       src="https://via.placeholder.com/120x80"
                       alt="Trip"
@@ -385,8 +402,121 @@ const UserDetails = () => {
               </div>
             )}
             {activeTab === "Match History" && (
-              <div className="text-center py-12 text-gray-500">
-                <p>{activeTab} content will be displayed here</p>
+              <div>
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="text-lg font-semibold">Match History</h3>
+                  <span className="text-sm text-gray-500">
+                    {matchHistory.reduce(
+                      (total, trip) => total + trip.tripRequests.length,
+                      0,
+                    )}{" "}
+                    request
+                    {matchHistory.reduce(
+                      (total, trip) => total + trip.tripRequests.length,
+                      0,
+                    ) !== 1
+                      ? "s"
+                      : ""}{" "}
+                    total
+                  </span>
+                </div>
+                {matchHistory.length === 0 ? (
+                  <p className="text-center py-12 text-gray-500">
+                    No trip requests found for this user's trips
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b bg-gray-50">
+                          <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
+                            Trip Name
+                          </th>
+                          <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
+                            Date
+                          </th>
+                          <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
+                            Location
+                          </th>
+                          <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
+                            Requester
+                          </th>
+                          <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
+                            Request Status
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {matchHistory.map((trip) =>
+                          trip.tripRequests.map((request) => (
+                            <tr
+                              key={request._id}
+                              className="border-b hover:bg-gray-50"
+                            >
+                              <td className="py-4 px-4">
+                                <p className="text-sm font-medium text-gray-800">
+                                  {trip.tripName}
+                                </p>
+                              </td>
+                              <td className="py-4 px-4 text-sm text-gray-600">
+                                <span className="flex items-center gap-1">
+                                  <FiCalendar className="text-gray-400" />
+                                  {new Date(
+                                    trip.departureDate,
+                                  ).toLocaleDateString("en-US", {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  })}
+                                </span>
+                              </td>
+                              <td className="py-4 px-4 text-sm text-gray-600">
+                                <span className="flex items-center gap-1">
+                                  <MdLocationOn className="text-gray-400" />
+                                  {trip.destinationCity &&
+                                    trip.destinationCity + ", "}
+                                  {trip.destinationCountry}
+                                </span>
+                              </td>
+                              <td className="py-4 px-4">
+                                <div className="flex items-center gap-3">
+                                  {request.requesterId.profilephoto ? (
+                                    <img
+                                      src={request.requesterId.profilephoto}
+                                      alt={request.requesterId.firstname}
+                                      className="w-8 h-8 rounded-full object-cover"
+                                    />
+                                  ) : (
+                                    <div className="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-600 font-medium text-xs">
+                                      {request.requesterId.firstname[0]}
+                                    </div>
+                                  )}
+                                  <p className="text-sm font-medium text-gray-800">
+                                    {request.requesterId.firstname}{" "}
+                                    {request.requesterId.lastname}
+                                  </p>
+                                </div>
+                              </td>
+                              <td className="py-4 px-4">
+                                <span
+                                  className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${
+                                    request.status === "accepted"
+                                      ? "bg-green-100 text-green-700"
+                                      : request.status === "rejected"
+                                        ? "bg-red-100 text-red-700"
+                                        : "bg-yellow-100 text-yellow-700"
+                                  }`}
+                                >
+                                  {request.status}
+                                </span>
+                              </td>
+                            </tr>
+                          )),
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             )}
             {activeTab === "Travel Enquiry" && (

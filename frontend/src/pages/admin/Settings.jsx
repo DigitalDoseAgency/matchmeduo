@@ -1,6 +1,6 @@
 import { API_PATHS } from "@utils/config";
 import axios from "axios";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import {
   MdSearch,
@@ -8,7 +8,9 @@ import {
   MdEdit,
   MdDelete,
   MdAdd,
+  MdPeople,
 } from "react-icons/md";
+import useAdminStore from "@stores/admin-store";
 
 const tabs = [
   "Platform",
@@ -18,83 +20,110 @@ const tabs = [
   "Notifications",
 ];
 
-const admins = [
-  { id: "AD-4532", name: "John Doe", role: "Super Admin", status: "Active" },
-  {
-    id: "AD-4532",
-    name: "Sarah Smith",
-    role: "Content Manager",
-    status: "Active",
-  },
-  {
-    id: "AD-4532",
-    name: "Mike John",
-    role: "KYC Reviewer",
-    status: "Inactive",
-  },
-  { id: "AD-4532", name: "Lisa brown", role: "B2B manager", status: "Active" },
-  {
-    id: "AD-4532",
-    name: "Kylie Doe",
-    role: "User manager",
-    status: "Inactive",
-  },
-];
-
-const permissionsList = [
-  { key: "superAdmin", label: "Super admin" },
-  { key: "userManagement", label: "User management" },
-  { key: "kycManagement", label: "KYC management" },
-  { key: "websiteCMS", label: "Website CMS" },
-  { key: "contentManagement", label: "Content management" },
-];
-
 const Settings = () => {
   const [activeTab, setActiveTab] = useState("Admin management");
   const [search, setSearch] = useState("");
-  const [role, setRole] = useState("Role");
+  const [roleFilter, setRoleFilter] = useState("Role");
   const [sort, setSort] = useState("Recent");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [admins, setAdmins] = useState([]);
+  const [loadingAdmins, setLoadingAdmins] = useState(false);
+
   const [newAdmin, setNewAdmin] = useState({
     adminname: "",
     email: "",
     password: "",
     role: "",
   });
+  const [creating, setCreating] = useState(false);
 
-  const togglePermission = (key) =>
-    setNewAdmin((prev) => ({
-      ...prev,
-      permissions: { ...prev.permissions, [key]: !prev.permissions[key] },
-    }));
+  const { accessToken, admin } = useAdminStore();
 
+  // ── Fetch all admins ────────────────────────────────────────────
+  const fetchAdmins = async () => {
+    setLoadingAdmins(true);
+    try {
+      const response = await axios.get(API_PATHS.ADMIN.GET_ALL, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        withCredentials: true,
+      });
+      setAdmins(response.data?.data || []);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to load admins");
+    } finally {
+      setLoadingAdmins(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "Admin management") fetchAdmins();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
+
+  // ── Create admin ────────────────────────────────────────────────
   const handleCreateAdmin = async () => {
+    if (
+      !newAdmin.adminname ||
+      !newAdmin.email ||
+      !newAdmin.password ||
+      !newAdmin.role
+    ) {
+      toast.error("All fields are required");
+      return;
+    }
+    setCreating(true);
     try {
       const response = await axios.post(API_PATHS.ADMIN.REGISTER, {
         ...newAdmin,
       });
-      // console.log(response.data);
       toast.success(response.data.message);
-      setNewAdmin({
-        adminname: "",
-        email: "",
-        password: "",
-        role: "",
-      });
+      setNewAdmin({ adminname: "", email: "", password: "", role: "" });
       setIsModalOpen(false);
+      fetchAdmins(); // refresh list
     } catch (error) {
-      // console.log(error);
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Failed to create admin");
+    } finally {
+      setCreating(false);
     }
   };
 
-  const filtered = admins.filter((a) => {
-    const matchSearch =
-      a.name.toLowerCase().includes(search.toLowerCase()) ||
-      a.id.toLowerCase().includes(search.toLowerCase());
-    const matchRole = role === "Role" || a.role === role;
-    return matchSearch && matchRole;
-  });
+  // ── Delete admin ────────────────────────────────────────────────
+  const handleDeleteAdmin = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this admin?")) return;
+
+    try {
+      const response = await axios.delete(API_PATHS.ADMIN.DELETE(id), {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      toast.success(response.data.message);
+      setAdmins((prev) => prev.filter((a) => a._id !== id));
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete admin");
+    }
+  };
+
+  // ── Filter & sort ───────────────────────────────────────────────
+  const filtered = admins
+    .filter((a) => {
+      const nameMatch = a.adminname
+        ?.toLowerCase()
+        .includes(search.toLowerCase());
+      const emailMatch = a.email?.toLowerCase().includes(search.toLowerCase());
+      const idMatch = a._id
+        .slice(-4)
+        .toUpperCase()
+        .toLowerCase()
+        .includes(search.toLowerCase());
+      const matchSearch = nameMatch || emailMatch || idMatch;
+      const matchRole = roleFilter === "Role" || a.role === roleFilter;
+      return matchSearch && matchRole;
+    })
+    .sort((a, b) => {
+      if (sort === "A-Z") return a.adminname.localeCompare(b.adminname);
+      if (sort === "Oldest")
+        return new Date(a.createdAt) - new Date(b.createdAt);
+      return new Date(b.createdAt) - new Date(a.createdAt); // Recent
+    });
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
@@ -134,14 +163,14 @@ const Settings = () => {
                 Admin Management
               </h2>
               <p className="text-sm text-gray-500 mt-0.5">
-                Manage all partner listings, onboard new partners, review
-                content, and maintain marketplace quality.
+                Manage all admins, onboard new members, and control access
+                roles.
               </p>
             </div>
             <button
               className="btn btn-sm text-white flex items-center gap-1.5 px-4"
               style={{ backgroundColor: "#1a6b6b" }}
-              onClick={() => setIsModalOpen(true)} // Wire up button to open modal
+              onClick={() => setIsModalOpen(true)}
             >
               <MdAdd size={16} />
               Add new admin
@@ -150,46 +179,40 @@ const Settings = () => {
 
           {/* Search & Filters */}
           <div className="flex items-center justify-end gap-3 mt-5 mb-4">
-            {/* Search */}
             <label className="input input-bordered input-sm flex items-center gap-2 w-56">
               <MdSearch className="text-gray-400" size={16} />
               <input
                 type="text"
-                placeholder="Search for admin"
+                placeholder="Search by name, email or ID"
                 className="grow text-sm"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
 
-            {/* Role filter */}
-            <div className="relative">
-              <select
-                className="select select-bordered select-sm pr-8 appearance-none text-sm"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-              >
-                <option value="Role">Role</option>
-                <option value="Super Admin">Super Admin</option>
-                <option value="Content Manager">Content Manager</option>
-                <option value="KYC Reviewer">KYC Reviewer</option>
-                <option value="B2B manager">B2B manager</option>
-                <option value="User manager">User manager</option>
-              </select>
-            </div>
+            <select
+              className="select select-bordered select-sm pr-8 appearance-none text-sm"
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+            >
+              <option value="Role">Role</option>
+              <option value="Super Admin">Super Admin</option>
+              <option value="Content Manager">Content Manager</option>
+              <option value="KYC Reviewer">KYC Reviewer</option>
+              <option value="B2B manager">B2B manager</option>
+              <option value="User manager">User manager</option>
+              <option value="admin">Admin</option>
+            </select>
 
-            {/* Sort */}
-            <div className="relative">
-              <select
-                className="select select-bordered select-sm appearance-none text-sm"
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                <option value="Recent">Recent</option>
-                <option value="Oldest">Oldest</option>
-                <option value="A-Z">A-Z</option>
-              </select>
-            </div>
+            <select
+              className="select select-bordered select-sm appearance-none text-sm"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              <option value="Recent">Recent</option>
+              <option value="Oldest">Oldest</option>
+              <option value="A-Z">A-Z</option>
+            </select>
           </div>
 
           {/* Table */}
@@ -201,10 +224,8 @@ const Settings = () => {
                   <th className="py-3 px-4 text-left font-medium">
                     Admin Name
                   </th>
+                  <th className="py-3 px-4 text-left font-medium">Email</th>
                   <th className="py-3 px-4 text-left font-medium">Role</th>
-                  <th className="py-3 px-4 text-left font-medium">
-                    Listing Title
-                  </th>
                   <th className="py-3 px-4 text-left font-medium">
                     Created on
                   </th>
@@ -212,46 +233,90 @@ const Settings = () => {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((admin, idx) => (
-                  <tr
-                    key={idx}
-                    className="border-b border-gray-50 hover:bg-gray-50"
-                  >
-                    <td className="py-3 px-4 text-gray-600">{admin.id}</td>
-                    <td className="py-3 px-4 text-gray-700 font-medium">
-                      {admin.name}
-                    </td>
-                    <td className="py-3 px-4 text-gray-600">{admin.role}</td>
-                    <td className="py-3 px-4">
-                      <span
-                        className={`px-4 py-1 rounded-full text-xs font-medium text-white ${
-                          admin.status === "Active"
-                            ? "bg-teal-600"
-                            : "bg-gray-300 text-gray-600"
-                        }`}
-                      >
-                        {admin.status}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-gray-500">12, Aug 2025</td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center justify-center gap-2">
-                        <button className="text-gray-400 hover:text-blue-500 transition-colors">
-                          <MdVisibility size={18} />
-                        </button>
-                        <button className="text-teal-500 hover:text-teal-700 transition-colors">
-                          <MdEdit size={18} />
-                        </button>
-                        <button className="text-red-400 hover:text-red-600 transition-colors">
-                          <MdDelete size={18} />
-                        </button>
-                      </div>
+                {/* Loading skeleton */}
+                {loadingAdmins &&
+                  Array.from({ length: 4 }).map((_, i) => (
+                    <tr key={i} className="border-b border-gray-50">
+                      {Array.from({ length: 6 }).map((_, j) => (
+                        <td key={j} className="py-3 px-4">
+                          <div className="h-4 bg-gray-100 rounded animate-pulse w-3/4" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+
+                {/* Empty state */}
+                {!loadingAdmins && filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-16 text-center text-gray-400">
+                      <MdPeople size={40} className="mx-auto mb-2 opacity-30" />
+                      <p className="text-sm">No admins found</p>
                     </td>
                   </tr>
-                ))}
+                )}
+
+                {/* Rows */}
+                {!loadingAdmins &&
+                  filtered.map((admin) => (
+                    <tr
+                      key={admin._id}
+                      className="border-b border-gray-50 hover:bg-gray-50 transition-colors"
+                    >
+                      <td className="py-3 px-4 text-gray-500 font-mono text-xs">
+                        AD-{admin._id.slice(-4).toUpperCase()}
+                      </td>
+                      <td className="py-3 px-4 text-gray-700 font-medium">
+                        {admin.adminname}
+                      </td>
+                      <td className="py-3 px-4 text-gray-500">{admin.email}</td>
+                      <td className="py-3 px-4">
+                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-100">
+                          {admin.role}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-gray-500">
+                        {new Date(admin.createdAt).toLocaleDateString({
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            title="View"
+                            className="text-gray-400 hover:text-blue-500 transition-colors"
+                          >
+                            <MdVisibility size={18} />
+                          </button>
+                          <button
+                            title="Edit"
+                            className="text-teal-500 hover:text-teal-700 transition-colors"
+                          >
+                            <MdEdit size={18} />
+                          </button>
+                          <button
+                            title="Delete"
+                            onClick={() => handleDeleteAdmin(admin._id)}
+                            className="text-red-400 hover:text-red-600 transition-colors disabled:opacity-40"
+                          >
+                            <MdDelete size={18} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
+
+          {/* Record count */}
+          {!loadingAdmins && filtered.length > 0 && (
+            <p className="text-xs text-gray-400 mt-3 text-right">
+              Showing {filtered.length} of {admins.length} admin
+              {admins.length !== 1 ? "s" : ""}
+            </p>
+          )}
         </div>
       )}
 
@@ -273,12 +338,10 @@ const Settings = () => {
             className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Title */}
             <h2 className="text-xl font-bold text-gray-800 text-center mb-6">
               Add New Admin
             </h2>
 
-            {/* Full Name */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Admin Name
@@ -294,7 +357,6 @@ const Settings = () => {
               />
             </div>
 
-            {/* Email */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Email
@@ -310,7 +372,6 @@ const Settings = () => {
               />
             </div>
 
-            {/* Password */}
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Password
@@ -326,8 +387,7 @@ const Settings = () => {
               />
             </div>
 
-            {/* Role */}
-            <div className="mb-4">
+            <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Role
               </label>
@@ -349,14 +409,18 @@ const Settings = () => {
               </select>
             </div>
 
-            {/* Submit */}
             <div className="flex justify-center">
               <button
                 className="btn text-white px-10"
                 style={{ backgroundColor: "#1a6b6b" }}
                 onClick={handleCreateAdmin}
+                disabled={creating}
               >
-                Create Admin
+                {creating ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  "Create Admin"
+                )}
               </button>
             </div>
           </div>
