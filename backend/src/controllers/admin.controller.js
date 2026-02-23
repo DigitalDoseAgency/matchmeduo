@@ -69,7 +69,7 @@ export const loginAdmin = async (req, res) => {
       "-password -refreshToken",
     );
 
-    const options = {  secure: true };
+    const options = { secure: true };
 
     return res
       .status(200)
@@ -196,12 +196,15 @@ export const updateAdmin = async (req, res) => {
 export const deleteAdmin = async (req, res) => {
   try {
     const { id } = req.params;
+    const currentAdmin = req.admin._id;
+    if (currentAdmin === id) {
+      return res.status(400).json({ message: "You cannot delete yourself" });
+    }
     const admin = await Admin.findByIdAndDelete(id);
 
     if (!admin) {
       return res.status(404).json({ message: "Admin not found" });
     }
-
     return res.status(200).json({ message: "Admin deleted successfully" });
   } catch (error) {
     return res.status(500).json({ message: error.message });

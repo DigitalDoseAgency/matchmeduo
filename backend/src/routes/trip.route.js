@@ -9,12 +9,17 @@ import {
   getTripwithTripRequests,
   addTravelBuddy,
 } from "../controllers/trip.controller.js";
-import { verifyJWT } from "../middlewares/auth.middleware.js";
+import {
+  verifyJWT,
+  verifyUserOrAdmin,
+} from "../middlewares/auth.middleware.js";
 const router = Router();
 
 router.route("/").post(verifyJWT, createTrip);
 router.route("/all").get(getAllTrips);
-router.route("/tripwithrequests").get(verifyJWT, getTripwithTripRequests);
+router
+  .route("/tripwithrequests/:id")
+  .get(verifyUserOrAdmin, getTripwithTripRequests);
 router.route("/user/:id").get(getTripsByUserId);
 router.route("/:id").get(verifyJWT, getTripById);
 router.route("/").put(verifyJWT, updateTrip);

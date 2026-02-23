@@ -13,8 +13,7 @@ import {
   updatePassportVerificationStatus,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
-import { verifyJWT } from "../middlewares/auth.middleware.js";
-import { verifyAdminJWT } from "../middlewares/adminAuth.middleware.js";
+import { verifyJWT, verifyAdminJWT } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 

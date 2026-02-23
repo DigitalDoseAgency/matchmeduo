@@ -107,7 +107,7 @@ const getTripsByUserId = async (req, res) => {
 
 const getTripwithTripRequests = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.params.id;
     const trips = await Trip.find({ userId })
       .populate("travelbuddy", "firstname  lastname")
       .lean();

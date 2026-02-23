@@ -1,4 +1,5 @@
 import { config } from "dotenv";
+
 config();
 export const DB_NAME = "test";
 export const APP_EMAIL = process.env.APP_EMAIL;

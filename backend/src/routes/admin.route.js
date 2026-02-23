@@ -9,7 +9,7 @@ import {
   updateAdmin,
   deleteAdmin,
 } from "../controllers/admin.controller.js";
-import { verifyAdminJWT } from "../middlewares/adminAuth.middleware.js";
+import { verifyAdminJWT } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
