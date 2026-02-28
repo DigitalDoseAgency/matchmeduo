@@ -24,6 +24,7 @@ import { BsGenderAmbiguous } from "react-icons/bs";
 import { FaRupeeSign } from "react-icons/fa";
 import { LuSquareSplitHorizontal } from "react-icons/lu";
 import useAdminStore from "@stores/admin-store";
+import CommunityPost from "@components/shared/CommunityPost";
 
 const UserDetails = () => {
   const { id } = useParams();
@@ -32,6 +33,7 @@ const UserDetails = () => {
   const [trips, setTrips] = useState([]);
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [matchHistory, setMatchHistory] = useState([]);
+  const [communityPosts, setCommunityPosts] = useState([]);
   const { accessToken } = useAdminStore();
 
   const stats = [
@@ -94,6 +96,16 @@ const UserDetails = () => {
     }
   };
 
+  const fetchCommunityPosts = async () => {
+    try {
+      const response = await axios.get(API_PATHS.COMMUNITY.GET_POST_USER(id));
+      setCommunityPosts(response.data.data);
+    } catch (error) {
+      console.log(error);
+      setCommunityPosts([]);
+    }
+  };
+
   useEffect(() => {
     fetchUserData();
   }, [id]);
@@ -104,6 +116,9 @@ const UserDetails = () => {
     }
     if (activeTab === "Trip History") {
       fetchTripHistory();
+    }
+    if (activeTab === "Community Posts") {
+      fetchCommunityPosts();
     }
   }, [activeTab]);
 
@@ -655,8 +670,33 @@ const UserDetails = () => {
               </div>
             )}
             {activeTab === "Community Posts" && (
-              <div className="text-center py-12 text-gray-500">
-                <p>{activeTab} content will be displayed here</p>
+              <div>
+                <h3 className="text-lg font-semibold mb-6">Community Posts</h3>
+                {communityPosts.length === 0 ? (
+                  <p className="text-center py-12 text-gray-500">
+                    No community posts found
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {console.log(communityPosts)}
+                    {communityPosts.map((post) => (
+                      <CommunityPost
+                        key={post._id}
+                        user={{
+                          avatar: post.author.profilephoto || "",
+                          name: `${post.author.firstname || ""} ${post.author.lastname || ""}`,
+                          location: post.location,
+                        }}
+                        content={post.content}
+                        image={post.postImg}
+                        likes={post.likes.length || 0}
+                        // isFollowing={false}
+                        // isFollow={false}
+                        // isLiked={false}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
             {activeTab === "Trip History" && (

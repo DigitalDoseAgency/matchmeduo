@@ -50,7 +50,7 @@ const Navbar = () => {
     { name: "Discover Buddy", path: "/discover" },
     { name: "Trips", path: "/trips" },
     { name: "Travel Deals", path: "#" },
-    { name: "Community", path: "#" },
+    { name: "Community", path: "/community" },
   ];
   const btnClass = `btn shadow-none ${
     isScrolled ? "bg-accent text-white" : "bg-white text-primary"

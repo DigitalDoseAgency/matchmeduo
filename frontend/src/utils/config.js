@@ -44,6 +44,17 @@ export const API_PATHS = {
     UPDATE: (id) => `/api/v1/admin/${id}`,
     DELETE: (id) => `/api/v1/admin/${id}`,
   },
+  COMMUNITY: {
+    CREATE_POST: `/api/v1/communityPosts`,
+    GET_ALL_POSTS: `/api/v1/communityPosts`,
+    LIKE_POST: (id) => `/api/v1/communityPosts/${id}/like`,
+    GET_POST_USER: (id) => `/api/v1/communityPosts/user/${id}`,
+    GET_STATS: `/api/v1/communityPosts/stats`,
+    GET_POST_BY_ID: (id) => `/api/v1/communityPosts/${id}`,
+    DELETE_POST: `/api/v1/communityPosts`,
+    UPDATE_POST: `/api/v1/communityPosts`,
+    GET_LEADERBOARD: `/api/v1/communityPosts/leaderboard`,
+  },
 };
 export const getStatusColor = (status) => {
   switch (status) {

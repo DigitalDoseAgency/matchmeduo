@@ -26,6 +26,9 @@ import UserDetails from "@pages/admin/UserDetails.jsx";
 import AdminLogin from "@pages/Auth/AdminLogin.jsx";
 import Settings from "@pages/admin/Settings.jsx";
 import ProtectedAdminRoute from "@components/Admin/ProtectedAdminRoute.jsx";
+import Community from "@pages/user/Community.jsx";
+import AdminCommunity from "@pages/admin/AdminCommunity.jsx";
+import CommunityPost from "@pages/admin/CommunityPost.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -35,6 +38,7 @@ createRoot(document.getElementById("root")).render(
           <Route path="" element={<Dashboard />} />
           <Route path="/discover" element={<DiscoverBuddies />} />
           <Route path="/trips" element={<Trips />} />
+          <Route path="/community" element={<Community />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/myprofile" element={<MyProfile />} />
           <Route path="/contactus" element={<ContactUs />} />
@@ -63,6 +67,8 @@ createRoot(document.getElementById("root")).render(
           <Route path="kycverification" element={<KYCVerification />} />
           <Route path="kycprofile/:id" element={<KYCProfile />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="community" element={<AdminCommunity />} />
+          <Route path="community/post/:id" element={<CommunityPost />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

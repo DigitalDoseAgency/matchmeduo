@@ -84,10 +84,21 @@ const MyProfile = () => {
     }
   };
 
+  const fetchCommunityPosts = async () => {
+    try {
+      const response = await axios.get(API_PATHS.COMMUNITY.GET_POST_USER(user._id));
+      setCommunityPost(response.data.data);
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to fetch community posts");
+    }
+  };
+
   // };
   useEffect(() => {
     setProfileData({ ...user });
     fetchupcomingtrips();
+    fetchCommunityPosts();
     setLoading(false);
   }, []);
   if (loading) {
@@ -406,20 +417,22 @@ const MyProfile = () => {
                   <p>Looks like this traveler hasn’t posted anything.</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
-                  {CommunityPost.map((post, index) => (
+                <div className="grid grid-cols-1 md:grid-cols-3  gap-4 md:gap-6">
+                  {communityPost.slice(0,3).map((post, index) => (
                     <CommunityPost
                       key={index}
                       user={{
-                        name: profileData.name,
-                        avatar: profileData.avatar,
-                        location: "@bobur_mavlonov",
-                        verified: profileData.verified,
+                        name: post.author.firstname+post.author.lastname,
+                        avatar: post.author.profilephoto,
+                        location: post.location,
+                       
                       }}
                       content={post.content}
-                      image={post.image}
-                      likes={1200}
+                      image={post.postImg}
+                      likes={post.likes.length}
                       isFollowing={false}
+                      isLiked={isAuthenticated && post.likes?.includes(user?._id)}
+                      onLike={() => handleLike(post._id)}
                     />
                   ))}
                 </div>

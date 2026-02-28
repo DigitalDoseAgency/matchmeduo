@@ -31,7 +31,7 @@ const AdminSidebar = () => {
       label: "KYC verification",
       icon: MdVerifiedUser,
     },
-    { path: "#", label: "Community", icon: MdGroup },
+    { path: "/admin/community", label: "Community", icon: MdGroup },
     { path: "#", label: "B2B", icon: MdBusiness },
     { path: "#", label: "Website CMS", icon: MdWeb },
     { path: "/admin/settings", label: "Settings", icon: MdSettings },
@@ -54,48 +54,44 @@ const AdminSidebar = () => {
   };
 
   return (
-    <div>
-      {/* <label htmlFor="admin-drawer" className="drawer-overlay"></label> */}
-      <aside className=" w-64 h-full bg-primary text-white">
-        {/* Logo Section */}
-        <div className="p-6 flex items-center ">
-          <h2 className="text-xl font-bold">MatchMeDuo</h2>
-        </div>
+    <aside className="w-64 h-screen bg-primary text-white flex flex-col overflow-y-auto scrollbar-hide">
+      {/* Logo Section */}
+      <div className="p-6 flex items-center">
+        <h2 className="text-xl font-bold">MatchMeDuo</h2>
+      </div>
 
-        {/* Menu Items */}
-        <nav className="flex-1 py-4">
-          <ul className="space-y-1">
-            {menuItems.map((item) => (
-              <li key={item.path}>
-                <Link
-                  to={item.path}
-                  className={`flex font-urbanist items-center gap-3 px-4 py-3 text-sm rounded-xl mx-5 my-3 font-medium transition-colors hover:bg-white hover:text-accent ${
-                    location.pathname === item.path
-                      ? "bg-white text-teal-700 "
-                      : "text-white"
-                  }`}
-                >
-                  <item.icon className="text-lg" />
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      {/* Menu Items */}
+      <nav className="flex-1 py-4 ">
+        <ul className="space-y-1">
+          {menuItems.map((item) => (
+            <li key={item.path}>
+              <Link
+                to={item.path}
+                className={`flex font-urbanist items-center gap-3 px-4 py-3 text-sm rounded-xl mx-5 my-3 font-medium transition-colors hover:bg-white hover:text-accent ${
+                  location.pathname === item.path
+                    ? "bg-white text-teal-700 "
+                    : "text-white"
+                }`}
+              >
+                <item.icon className="text-lg" />
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-        {/* Logout Button */}
-        <div className="p-4 border-t border-teal-600">
-          <button
-            to="/logout"
-            className="flex items-center gap-3 px-6 py-3 text-sm font-medium text-white hover:bg-white hover:text-primary transition-colors w-full rounded"
-            onClick={handleLogout}
-          >
-            <MdLogout className="text-lg" />
-            Logout
-          </button>
-        </div>
-      </aside>
-    </div>
+      {/* Logout Button */}
+      <div className="p-4 border-t border-teal-600">
+        <button
+          className="flex items-center gap-3 px-6 py-3 text-sm font-medium text-white hover:bg-white hover:text-primary transition-colors w-full rounded"
+          onClick={handleLogout}
+        >
+          <MdLogout className="text-lg" />
+          Logout
+        </button>
+      </div>
+    </aside>
   );
 };
 

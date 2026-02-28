@@ -6,8 +6,11 @@ import useAdminStore from "@stores/admin-store";
 const AppAdmin = () => {
   const { admin } = useAdminStore();
   return (
-    <div className="drawer drawer-open">
-      <div className="drawer-content flex flex-col">
+    <div className="flex h-screen overflow-hidden">
+      <div className="fixed left-0 top-0 h-full">
+        <AdminSidebar />
+      </div>
+      <div className="flex-1 ml-64 flex flex-col">
         <nav className="bg-white shadow p-4 flex justify-between items-center">
           <p className="font-semibold">Admin Panel</p>
           <div className="flex items-center gap-4">
@@ -17,11 +20,10 @@ const AppAdmin = () => {
             <span className="text-sm">{admin.adminname}</span>
           </div>
         </nav>
-        <main>
+        <main className="flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>
-      <AdminSidebar />
     </div>
   );
 };

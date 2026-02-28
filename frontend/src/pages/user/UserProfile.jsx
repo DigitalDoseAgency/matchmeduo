@@ -26,7 +26,7 @@ import toast from "react-hot-toast";
 
 const UserProfile = () => {
   const { id } = useParams();
-  const { accessToken, isAuthenticated } = useUserStore();
+  const { accessToken, isAuthenticated,user } = useUserStore();
   const [profileData, setProfileData] = useState({});
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -70,9 +70,7 @@ const UserProfile = () => {
         }),
       );
       setUpcomingTrips(tripsWithRequestStatus);
-      // } else {
-      //   setUpcomingTrips(trips);
-      // }
+     
     } catch (error) {
       console.log(error);
     }
@@ -102,21 +100,7 @@ const UserProfile = () => {
     }
   };
 
-  // const handleTripRequestStatus = async ({ triprequestId, status }) => {
-  //   try {
-  //     const response = await axios.patch(
-  //       API_PATHS.TRIP_REQUEST.UPDATE_STATUS,
-  //       { status: status, requestId: triprequestId },
-  //       { headers: { Authorization: `Bearer ${accessToken}` } },
-  //     );
-  //     console.log(response);
-  //     toast.success(response.data.message);
-  //     setShowRequestsModal(false);
-  //   } catch (error) {
-  //     console.log(error);
-  //     toast.error("Failed to update request status");
-  //   }
-  // };
+  
 
   const isWithin5Days = (departureDate) => {
     const today = new Date();
@@ -125,11 +109,48 @@ const UserProfile = () => {
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays < 5;
   };
+
+  const fetchCommunityPosts = async (id) => {
+    try {
+      const response = await axios.get(API_PATHS.COMMUNITY.GET_POST_USER(id));
+      setCommunityPost(response.data.data);
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to fetch community posts");
+    }
+  };
+
+  const handleLike = async (postId) => {
+    if (!isAuthenticated) {
+      toast.error("Please login to like a post.");
+      return;
+    }
+    try {
+      const response = await axios.post(
+        API_PATHS.COMMUNITY.LIKE_POST(postId),
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      if (response.status === 200) {
+        setCommunityPost((prevPosts) =>
+          prevPosts.map((post) =>
+            post._id === postId ? { ...post, likes: response.data.likes } : post
+          )
+        );
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to like post.");
+    }
+  };
   useEffect(() => {
     fetchUserById(id);
-
     fetchupcomingtrips(id);
-
+    fetchCommunityPosts(id);
     setLoading(false);
   }, []);
   if (loading) {
@@ -453,19 +474,21 @@ const UserProfile = () => {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
-                  {CommunityPost.map((post, index) => (
+                  {communityPost.slice(0,3).map((post, index) => (
                     <CommunityPost
                       key={index}
                       user={{
-                        name: profileData.name,
-                        avatar: profileData.avatar,
-                        location: "@bobur_mavlonov",
+                        name: `${post.author?.firstname || profileData.firstname} ${post.author?.lastname || profileData.lastname}`,
+                        avatar: post.author?.profilephoto || profileData.profilephoto,
+                        location: post.location || "Unknown Location",
                         verified: profileData.verified,
                       }}
                       content={post.content}
-                      image={post.image}
-                      likes={1200}
+                      image={post.postImg}
+                      likes={post.likes?.length || 0}
                       isFollowing={false}
+                      isLiked={isAuthenticated && post.likes?.includes(user?._id)}
+                      onLike={() => handleLike(post._id)}
                     />
                   ))}
                 </div>
