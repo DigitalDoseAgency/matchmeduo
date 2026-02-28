@@ -41,7 +41,7 @@ const Footer = () => {
     { name: "Discover Buddy", path: "/discover" },
     { name: "Trips", path: "/trips" },
     { name: "Travel Deals", path: "#" },
-    { name: "Community", path: "#" },
+    { name: "Community", path: "/community" },
   ];
 
   const supportLinks = [
