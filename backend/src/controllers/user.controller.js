@@ -33,7 +33,7 @@ const generateAccessAndRefereshTokens = async (userId) => {
   }
 };
 
-const registerUser = async (req, res) => {
+export const registerUser = async (req, res) => {
   try {
     const {
       firstname,
@@ -136,7 +136,7 @@ const registerUser = async (req, res) => {
   }
 };
 
-const loginUser = async (req, res) => {
+export const loginUser = async (req, res) => {
   try {
     const { email, password, mobile } = req.body;
 
@@ -206,7 +206,7 @@ const loginUser = async (req, res) => {
     });
   }
 };
-const loginVerification = async (req, res) => {
+export const loginVerification = async (req, res) => {
   try {
     const { mobile, otp } = req.body;
 
@@ -260,7 +260,7 @@ const loginVerification = async (req, res) => {
   }
 };
 
-const logoutUser = async (req, res) => {
+export const logoutUser = async (req, res) => {
   await User.findByIdAndUpdate(
     req.user._id,
     {
@@ -283,7 +283,7 @@ const logoutUser = async (req, res) => {
     .json({ message: "User logged out successfully" });
 };
 
-const refreshAccessToken = async (req, res) => {
+export const refreshAccessToken = async (req, res) => {
   const incomingRefreshToken =
     req.cookies.refreshToken || req.body.refreshToken;
   if (!incomingRefreshToken) {
@@ -316,7 +316,7 @@ const refreshAccessToken = async (req, res) => {
   }
 };
 
-const getUserById = async (req, res) => {
+export const getUserById = async (req, res) => {
   try {
     const { id } = req.params;
     const user = await User.findById(id).select("-refreshToken -__v");
@@ -332,7 +332,7 @@ const getUserById = async (req, res) => {
   }
 };
 
-const getAllUser = async (req, res) => {
+export const getAllUser = async (req, res) => {
   try {
     const users = await User.find().select("-refreshToken -__v");
     return res.json({ data: users });
@@ -343,7 +343,7 @@ const getAllUser = async (req, res) => {
     });
   }
 };
-const getFollowingFollowers = async (req, res) => {
+export const getFollowingFollowers = async (req, res) => {
   try {
     const id = req.user._id;
     const user = await User.findById(id)
@@ -366,7 +366,7 @@ const getFollowingFollowers = async (req, res) => {
   }
 };
 
-const updateVerificationStatus = async (req, res) => {
+export const updateVerificationStatus = async (req, res) => {
   try {
     const { status, id } = req.body;
 
@@ -376,18 +376,12 @@ const updateVerificationStatus = async (req, res) => {
         .json({ message: "Status must be 'verified' or 'rejected'" });
     }
     const exisitngUser = await User.findById(id);
-    if (
-      exisitngUser.idDocVerified === "pending" ||
-      exisitngUser.passportVerified === "pending"
-    ) {
+    if (exisitngUser.passportVerified === "pending") {
       return res
         .status(400)
         .json({ message: "Document Verification is pending" });
     }
-    if (
-      exisitngUser.idDocVerified === "rejected" ||
-      exisitngUser.passportVerified === "rejected"
-    ) {
+    if (exisitngUser.passportVerified === "rejected") {
       return res
         .status(400)
         .json({ message: "Document Verification is rejected" });
@@ -431,7 +425,7 @@ const updateVerificationStatus = async (req, res) => {
   }
 };
 
-const updateIdDocverificationStatus = async (req, res) => {
+export const updateIdDocverificationStatus = async (req, res) => {
   try {
     const { status, id } = req.body;
 
@@ -465,7 +459,7 @@ const updateIdDocverificationStatus = async (req, res) => {
   }
 };
 
-const updatePassportVerificationStatus = async (req, res) => {
+export const updatePassportVerificationStatus = async (req, res) => {
   try {
     const { status, id } = req.body;
 
@@ -497,18 +491,4 @@ const updatePassportVerificationStatus = async (req, res) => {
       error: error.message,
     });
   }
-};
-
-export {
-  registerUser,
-  loginUser,
-  loginVerification,
-  logoutUser,
-  refreshAccessToken,
-  getUserById,
-  getAllUser,
-  getFollowingFollowers,
-  updateVerificationStatus,
-  updateIdDocverificationStatus,
-  updatePassportVerificationStatus,
 };
