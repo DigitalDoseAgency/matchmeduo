@@ -29,6 +29,7 @@ import ProtectedAdminRoute from "@components/Admin/ProtectedAdminRoute.jsx";
 import Community from "@pages/user/Community.jsx";
 import AdminCommunity from "@pages/admin/AdminCommunity.jsx";
 import CommunityPost from "@pages/admin/CommunityPost.jsx";
+import TravelGuide from "@pages/user/TravelGuide.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -48,7 +49,9 @@ createRoot(document.getElementById("root")).render(
           <Route path="/update-trip/:tripId" element={<TripForm />} />
           <Route path="/mybuddies" element={<MyBuddies />} />
           <Route path="/users/:id" element={<UserProfile />} />
+          <Route path="/travelguide" element={<TravelGuide />} />
         </Route>
+
         <Route path="/chat" element={<Chat />} />
 
         <Route path="/auth" element={<UserAuth />} />
