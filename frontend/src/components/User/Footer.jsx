@@ -51,7 +51,7 @@ const Footer = () => {
   ];
 
   const resourceLinks = [
-    { name: "Blog", path: "#" },
+    { name: "Blog", path: "/blogs" },
     { name: "Travel Guide", path: "/travelguide" },
   ];
 

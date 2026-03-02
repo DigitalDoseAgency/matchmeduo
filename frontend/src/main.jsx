@@ -30,6 +30,9 @@ import Community from "@pages/user/Community.jsx";
 import AdminCommunity from "@pages/admin/AdminCommunity.jsx";
 import CommunityPost from "@pages/admin/CommunityPost.jsx";
 import TravelGuide from "@pages/user/TravelGuide.jsx";
+import Blogs from "@pages/user/Blogs.jsx";
+import WebsiteCMS from "@pages/admin/WebsiteCMS.jsx";
+import BlogDetails from "@pages/user/BlogDetails.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -50,10 +53,10 @@ createRoot(document.getElementById("root")).render(
           <Route path="/mybuddies" element={<MyBuddies />} />
           <Route path="/users/:id" element={<UserProfile />} />
           <Route path="/travelguide" element={<TravelGuide />} />
+          <Route path="/blogs" element={<Blogs />} />
         </Route>
-
+        <Route path="/blog/:id" element={<BlogDetails />} />
         <Route path="/chat" element={<Chat />} />
-
         <Route path="/auth" element={<UserAuth />} />
         <Route path="/admin/auth" element={<AdminLogin />} />
         <Route
@@ -72,6 +75,7 @@ createRoot(document.getElementById("root")).render(
           <Route path="settings" element={<Settings />} />
           <Route path="community" element={<AdminCommunity />} />
           <Route path="community/post/:id" element={<CommunityPost />} />
+          <Route path="websiteCMS" element={<WebsiteCMS />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

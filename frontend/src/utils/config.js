@@ -55,6 +55,13 @@ export const API_PATHS = {
     UPDATE_POST: `/api/v1/communityPosts`,
     GET_LEADERBOARD: `/api/v1/communityPosts/leaderboard`,
   },
+  BLOG: {
+    CREATE_BLOG: `/api/v1/blog`,
+    GET_ALL_BLOGS: `/api/v1/blog`,
+    GET_BLOG_BY_ID: (id) => `/api/v1/blog/${id}`,
+    UPDATE_BLOG: (id) => `/api/v1/blog/${id}`,
+    DELETE_BLOG: (id) => `/api/v1/blog/${id}`,
+  },
 };
 export const getStatusColor = (status) => {
   switch (status) {

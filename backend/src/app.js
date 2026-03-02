@@ -9,6 +9,8 @@ import tripRequestRouter from "./routes/tripRequest.route.js";
 import messageRouter from "./routes/messages.route.js";
 import adminRouter from "./routes/admin.route.js";
 import communityPostRouter from "./routes/communitypost.route.js";
+import blogRouter from "./routes/blog.route.js";
+
 const app = express();
 
 app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
@@ -28,6 +30,7 @@ app.use("/api/v1/tripRequests", tripRequestRouter);
 app.use("/api/v1/messages", messageRouter);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/communityPosts", communityPostRouter);
+app.use("/api/v1/blog", blogRouter);
 
 //http://localhost:8000/api/v1/users/register
 

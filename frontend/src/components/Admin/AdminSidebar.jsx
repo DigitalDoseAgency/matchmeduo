@@ -13,7 +13,7 @@ import {
   MdSupport,
   MdLogout,
 } from "react-icons/md";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { API_PATHS } from "@utils/config";
 import toast from "react-hot-toast";
 import useAdminStore from "@stores/admin-store";
@@ -33,7 +33,7 @@ const AdminSidebar = () => {
     },
     { path: "/admin/community", label: "Community", icon: MdGroup },
     { path: "#", label: "B2B", icon: MdBusiness },
-    { path: "#", label: "Website CMS", icon: MdWeb },
+    { path: "/admin/websiteCMS", label: "Website CMS", icon: MdWeb },
     { path: "/admin/settings", label: "Settings", icon: MdSettings },
     { path: "#", label: "Subscriptions", icon: MdSubscriptions },
     { path: "#", label: "Coupons", icon: MdLocalOffer },
@@ -48,8 +48,12 @@ const AdminSidebar = () => {
       toast.success(res.data.message);
       navigate("/admin/auth");
     } catch (error) {
-      console.log(error);
-      toast.error("Logout failed");
+      if (error instanceof AxiosError) {
+        toast.error(error.response.data.message);
+      } else {
+        console.log(error);
+        toast.error("Logout failed");
+      }
     }
   };
 
