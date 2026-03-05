@@ -25,6 +25,12 @@ export const API_PATHS = {
     GET_FOLLOWER_FOLLOWING: `/api/v1/users/followerfollowing`,
     UPDATE_IDDOC_VERIFICATION: `/api/v1/users/updateIDDocVerification`,
     UPDATE_PASSPORT_VERIFICATION: `/api/v1/users/updatePassportVerification`,
+    UPDATE_PROFILE: `/api/v1/users/update-profile`,
+    UPDATE_PASSWORD: `/api/v1/users/update-password`,
+    UPDATE_PROFILE_IMAGE: `/api/v1/users/update-profile-image`,
+    UPDATE_COVER_IMAGE: `/api/v1/users/update-cover-image`,
+    UPDATE_TRAVELPREFERNCE: `/api/v1/users/update-travel-preferences`,
+    DELETE_ACCOUNT: `/api/v1/users`,
   },
   DASHBOARD: {
     USER_DASHBOARD: `/api/v1/userDashboard`,

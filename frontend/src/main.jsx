@@ -33,7 +33,7 @@ import TravelGuide from "@pages/user/TravelGuide.jsx";
 import Blogs from "@pages/user/Blogs.jsx";
 import WebsiteCMS from "@pages/admin/WebsiteCMS.jsx";
 import BlogDetails from "@pages/user/BlogDetails.jsx";
-
+import UserSettings from "@pages/user/UserSettings.jsx";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
@@ -54,8 +54,9 @@ createRoot(document.getElementById("root")).render(
           <Route path="/users/:id" element={<UserProfile />} />
           <Route path="/travelguide" element={<TravelGuide />} />
           <Route path="/blogs" element={<Blogs />} />
+          <Route path="/userSetting" element={<UserSettings />} />
+          <Route path="/blog/:id" element={<BlogDetails />} />
         </Route>
-        <Route path="/blog/:id" element={<BlogDetails />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/auth" element={<UserAuth />} />
         <Route path="/admin/auth" element={<AdminLogin />} />

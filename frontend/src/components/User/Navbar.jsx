@@ -148,7 +148,7 @@ const Navbar = () => {
                       My Buddies
                     </Link>
                     <Link
-                      to="/settings"
+                      to="/userSetting"
                       className="flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
                     >
@@ -258,7 +258,7 @@ const Navbar = () => {
                           My Buddies
                         </Link>
                         <Link
-                          to="/settings"
+                          to="/userSetting"
                           onClick={closeMenu}
                           className="flex gap-2 p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
                         >
