@@ -1,5 +1,8 @@
 import { User } from "../models/user.model.js";
-import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import {
+  deleteFromCloudinary,
+  uploadOnCloudinary,
+} from "../utils/cloudinary.js";
 import jwt from "jsonwebtoken";
 import { REFRESH_TOKEN_SECRET } from "../utils/constant.js";
 import { sendEmail } from "../utils/nodemailer.js";
@@ -485,6 +488,206 @@ export const updatePassportVerificationStatus = async (req, res) => {
       message: `Passport verification ${isVerified ? "verified" : "rejected"}`,
       data: user,
     });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+export const updateUserProfile = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const updateData = req.body;
+    const user = await User.findByIdAndUpdate(userId, updateData, {
+      new: true,
+      runValidators: true,
+    }).select("-password -refreshToken -__v");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+export const updatePassword = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res
+        .status(400)
+        .json({ message: "Current password and new password are required" });
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const isPasswordValid = await user.isPasswordCorrect(currentPassword);
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: "Current password is incorrect" });
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    return res.status(200).json({
+      message: "Password updated successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+export const updateProfileImage = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const profilePhotoPath = req.file.path;
+    const oldurl = await User.findOne(
+      { _id: userId },
+      {
+        profilephoto: 1,
+      },
+    );
+
+    const deleteurl = [deleteFromCloudinary(oldurl.profilephoto)];
+    await Promise.all(deleteurl);
+    if (!profilePhotoPath) {
+      return res.status(400).json({ message: "Profile image is required" });
+    }
+    const upload = [uploadOnCloudinary(profilePhotoPath, "UserProfileImages")];
+    const [profileImage] = await Promise.all(upload);
+    if (!profileImage) {
+      return res.status(400).json({ message: "Profile image upload failed" });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { profilephoto: profileImage.url },
+      { new: true },
+    ).select("-password -refreshToken -__v");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+      message: "Profile image updated successfully",
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+export const updateCoverImage = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const coverImagePath = req.file?.path;
+
+    if (!coverImagePath) {
+      return res.status(400).json({ message: "Cover image is required" });
+    }
+
+    const oldurl = await User.findOne({ _id: userId }, { coverImage: 1 });
+    if (oldurl.coverImage && oldurl.coverImage !== "") {
+      await deleteFromCloudinary(oldurl.coverImage);
+    }
+
+    const upload = [uploadOnCloudinary(coverImagePath, "UserProfileImages")];
+    const [coverImage] = await Promise.all(upload);
+    if (!coverImage) {
+      return res.status(400).json({ message: "Cover image upload failed" });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { coverImage: coverImage.url },
+      { new: true },
+    ).select("-password -refreshToken -__v");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+      message: "Cover image updated successfully",
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+export const updateTravelPreferences = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { interests, languages } = req.body;
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { interests, languages },
+      { new: true },
+    ).select("-password -refreshToken -__v");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+      message: "Travel preferences updated successfully",
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+export const deleteAccount = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (user.profilephoto) {
+      await deleteFromCloudinary(user.profilephoto);
+    }
+    if (user.coverImage) {
+      await deleteFromCloudinary(user.coverImage);
+    }
+
+    await User.findByIdAndDelete(userId);
+
+    return res.status(200).json({ message: "Account deleted successfully" });
   } catch (error) {
     return res.status(500).json({
       message: "Internal server error",

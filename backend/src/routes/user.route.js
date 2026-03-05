@@ -11,6 +11,12 @@ import {
   getFollowingFollowers,
   updateIdDocverificationStatus,
   updatePassportVerificationStatus,
+  updateUserProfile,
+  updatePassword,
+  updateProfileImage,
+  updateCoverImage,
+  updateTravelPreferences,
+  deleteAccount,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJWT, verifyAdminJWT } from "../middlewares/auth.middleware.js";
@@ -41,6 +47,18 @@ router
 router
   .route("/updateUserVerified")
   .put(verifyAdminJWT, updateVerificationStatus);
+router.route("/update-profile").patch(verifyJWT, updateUserProfile);
+router.route("/update-password").patch(verifyJWT, updatePassword);
+router
+  .route("/update-profile-image")
+  .patch(verifyJWT, upload.single("profilephoto"), updateProfileImage);
+router
+  .route("/update-cover-image")
+  .patch(verifyJWT, upload.single("coverImage"), updateCoverImage);
+router
+  .route("/update-travel-preferences")
+  .patch(verifyJWT, updateTravelPreferences);
+router.route("/").delete(verifyJWT, deleteAccount);
 router.route("/user/:id").get(getUserById);
 
 export default router;
