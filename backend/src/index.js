@@ -20,6 +20,7 @@ connectDb()
   .then(
     app.listen(port, () => {
       console.log(`Server at http://localhost:${port}`);
+      // Start the message cleanup cron job
     }),
   )
   .catch((err) => {

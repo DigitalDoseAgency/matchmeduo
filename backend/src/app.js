@@ -10,6 +10,8 @@ import messageRouter from "./routes/messages.route.js";
 import adminRouter from "./routes/admin.route.js";
 import communityPostRouter from "./routes/communitypost.route.js";
 import blogRouter from "./routes/blog.route.js";
+import ticketRouter from "./routes/ticket.route.js";
+import ticketChatRouter from "./routes/ticketChat.route.js";
 
 const app = express();
 
@@ -31,6 +33,8 @@ app.use("/api/v1/messages", messageRouter);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/communityPosts", communityPostRouter);
 app.use("/api/v1/blog", blogRouter);
+app.use("/api/v1/ticket", ticketRouter);
+app.use("/api/v1/ticketChat", ticketChatRouter);
 
 //http://localhost:8000/api/v1/users/register
 

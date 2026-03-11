@@ -22,8 +22,6 @@ const adminSchema = new mongoose.Schema(
     role: {
       type: String,
       required: true,
-      // enum: ["super_admin", "admin", "moderator"],
-      // default: "admin",
     },
     refreshToken: { type: String },
   },

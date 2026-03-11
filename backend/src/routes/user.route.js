@@ -59,6 +59,7 @@ router
   .route("/update-travel-preferences")
   .patch(verifyJWT, updateTravelPreferences);
 router.route("/").delete(verifyJWT, deleteAccount);
+
 router.route("/user/:id").get(getUserById);
 
 export default router;

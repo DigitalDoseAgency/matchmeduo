@@ -2,7 +2,10 @@ import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import { ACCESS_TOKEN_SECRET } from "./utils/constant.js";
 import Message from "./models/messages.model.js";
+
 import { getAllMessages, getChat } from "./controllers/message.controller.js";
+import { TicketChat } from "./models/ticketChat.model.js";
+import { getTicketChat } from "./controllers/ticketChat.controller.js";
 
 const users = new Map();
 export function connectSocket(httpServer) {
@@ -36,11 +39,11 @@ export function connectSocket(httpServer) {
     // Broadcast online users
     io.emit("online_users", Array.from(users.keys()));
 
-    socket.on("load_messages", async (otherUserId) => {
+    socket.on("messages:load", async (otherUserId) => {
       const res = await getChat(socket.data.user_id, otherUserId);
-      socket.emit("initial_messages", { res });
+      socket.emit("messages:initial", { res });
     });
-    socket.on("send_message", async (data) => {
+    socket.on("chat-message:send", async (data) => {
       const { receiver_id, message } = data;
       //  console.log(receiver_id, message);
       const storedmsg = new Message({
@@ -50,14 +53,43 @@ export function connectSocket(httpServer) {
       });
       await storedmsg.save();
       const receiverSocketId = users.get(receiver_id);
-      socket.to(receiverSocketId).emit("receive_message", {
+      socket.to(receiverSocketId).emit("chat-message:receive", {
         id: storedmsg._id,
         sender_id: socket.data.user_id,
         message,
-        time: new Date(storedmsg.createdAt).toLocaleTimeString(["en-US"], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
+        time: storedmsg.createdAt,
+      });
+    });
+
+    //TicketChat Events
+    socket.on("ticket-messages:load", async (otherUserId, ticketId) => {
+      const res = await getTicketChat(
+        socket.data.user_id,
+        otherUserId,
+        ticketId,
+      );
+      socket.emit("ticket-messages:initial", { res });
+    });
+    socket.on("ticket-message:send", async (data) => {
+      const { receiver_id, message, ticket_id, imageUrl } = data;
+
+      const storedmsg = new TicketChat({
+        senderId: socket.data.user_id,
+        receiverId: receiver_id,
+        message,
+        ticketId: ticket_id,
+        image: imageUrl,
+      });
+      await storedmsg.save();
+      const receiverSocketId = users.get(receiver_id);
+      if (!receiverSocketId) return;
+      socket.to(receiverSocketId).emit("ticket-message:receive", {
+        id: storedmsg._id,
+        sender_id: socket.data.user_id,
+        ticketId: storedmsg.ticketId,
+        message,
+        image: storedmsg.image,
+        time: storedmsg.createdAt,
       });
     });
 

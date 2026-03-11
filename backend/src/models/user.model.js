@@ -83,7 +83,7 @@ const userSchema = new mongoose.Schema(
       default: "public",
       enum: ["public", "private", "friends_only"],
     },
-    activeStatus: { type: String, enum: ["online", "offline"] },
+    active: { type: Boolean, default: true },
     verified: {
       type: String,
       default: "pending",

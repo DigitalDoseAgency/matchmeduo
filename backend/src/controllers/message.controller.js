@@ -1,4 +1,5 @@
 import Message from "../models/messages.model.js";
+import cron from "node-cron";
 
 const sendMessage = (req, res) => {
   try {
@@ -50,3 +51,20 @@ const getChat = async (user1Id, user2Id) => {
 };
 
 export { sendMessage, getAllMessages, getChat };
+
+// Auto-delete messages older than 1 day - runs daily at midnight
+cron.schedule("0 0 * * *", async () => {
+  try {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const result = await Message.deleteMany({
+      createdAt: { $lt: thirtyDaysAgo },
+    });
+    console.log(
+      `Auto-deleted ${result.deletedCount} messages older than 1 day`,
+    );
+  } catch (error) {
+    console.error("Error in auto-delete messages cron job:", error.message);
+  }
+});
