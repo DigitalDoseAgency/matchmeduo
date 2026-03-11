@@ -34,6 +34,7 @@ import Blogs from "@pages/user/Blogs.jsx";
 import WebsiteCMS from "@pages/admin/WebsiteCMS.jsx";
 import BlogDetails from "@pages/user/BlogDetails.jsx";
 import UserSettings from "@pages/user/UserSettings.jsx";
+import Support from "@pages/admin/Support.jsx";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
@@ -77,6 +78,7 @@ createRoot(document.getElementById("root")).render(
           <Route path="community" element={<AdminCommunity />} />
           <Route path="community/post/:id" element={<CommunityPost />} />
           <Route path="websiteCMS" element={<WebsiteCMS />} />
+          <Route path="support" element={<Support />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { IoSend, IoArrowBack } from "react-icons/io5";
-import { FiSearch, FiPaperclip, FiMic } from "react-icons/fi";
-import { BsEmojiSmile } from "react-icons/bs";
 import { connectionWS } from "../../ws.js";
 import useUserStore from "@stores/user-store.js";
 
@@ -19,14 +17,14 @@ const ChatWindow = ({ selectedUser, setSelectedUser, isMobile }) => {
     socketRef.current.on("connection", () => {});
     //console.log(selectedUser);
     if (selectedUser) {
-      socketRef.current.emit("load_messages", selectedUser._id);
+      socketRef.current.emit("messages:load", selectedUser._id);
     }
     socketRef.current.on("online_users", (users) => {
       setOnlineState(users);
     });
 
     //===================
-    socketRef.current.on("initial_messages", ({ res }) => {
+    socketRef.current.on("messages:initial", ({ res }) => {
       //console.log(res);
       const formattedMsg = res.map((msg) => ({
         id: msg._id,
@@ -38,7 +36,7 @@ const ChatWindow = ({ selectedUser, setSelectedUser, isMobile }) => {
       setMessages(formattedMsg);
     });
     //=========================
-    socketRef.current.on("receive_message", (data) => {
+    socketRef.current.on("chat-message:receive", (data) => {
       // console.log(data);
       setMessages((prev) => [...prev, data]);
     });
@@ -56,7 +54,7 @@ const ChatWindow = ({ selectedUser, setSelectedUser, isMobile }) => {
     // if (message.trim()) {
     //   setMessage();
     // }
-    socketRef.current.emit("send_message", {
+    socketRef.current.emit("chat-message:send", {
       receiver_id: selectedUser._id,
       message,
     });

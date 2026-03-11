@@ -37,7 +37,7 @@ const AdminSidebar = () => {
     { path: "/admin/settings", label: "Settings", icon: MdSettings },
     { path: "#", label: "Subscriptions", icon: MdSubscriptions },
     { path: "#", label: "Coupons", icon: MdLocalOffer },
-    { path: "#", label: "Support", icon: MdSupport },
+    { path: "/admin/support", label: "Support", icon: MdSupport },
   ];
   const handleLogout = async () => {
     try {

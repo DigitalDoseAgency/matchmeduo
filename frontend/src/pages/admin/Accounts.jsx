@@ -207,7 +207,9 @@ const Accounts = () => {
             <tbody>
               {users.map((user) => (
                 <tr key={user._id} className="hover:bg-gray-50">
-                  <td className="text-sm text-gray-600">{user._id}</td>
+                  <td className="text-sm text-gray-600">
+                    MMD-{user._id.slice(-4).toUpperCase()}
+                  </td>
                   <td className="text-sm font-medium">
                     {user.firstname + " " + user.lastname}
                   </td>

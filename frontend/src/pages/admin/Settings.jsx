@@ -401,11 +401,11 @@ const Settings = () => {
                 <option value="" hidden>
                   Select role
                 </option>
-                <option value="Super Admin">Super Admin</option>
-                <option value="Content Manager">Content Manager</option>
-                <option value="KYC Reviewer">KYC Reviewer</option>
-                <option value="B2B manager">B2B manager</option>
-                <option value="User manager">User manager</option>
+                <option value="super_admin">Super Admin</option>
+                <option value="admin">Admin</option>
+                <option value="KYC_manager">KYC Manager</option>
+                <option value="B2B_manager">B2B manager</option>
+                <option value="content_manager">Content Manager</option>
               </select>
             </div>
 

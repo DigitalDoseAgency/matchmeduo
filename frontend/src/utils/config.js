@@ -68,6 +68,16 @@ export const API_PATHS = {
     UPDATE_BLOG: (id) => `/api/v1/blog/${id}`,
     DELETE_BLOG: (id) => `/api/v1/blog/${id}`,
   },
+  TICKET: {
+    CREATE_TICKET: `/api/v1/ticket`,
+    GET_ALL_TICKETS: `/api/v1/ticket`,
+    GET_MY_TICKETS: `/api/v1/ticket/myTickets`,
+    UPDATE_STATUS: (id) => `/api/v1/ticket/status/${id}`,
+    REOPEN_TICKET: `/api/v1/ticket/reopen`,
+  },
+  TICKETCHAT:{
+    UPLOAD:`/api/v1/ticketChat/upload`,
+  }
 };
 export const getStatusColor = (status) => {
   switch (status) {

@@ -180,7 +180,7 @@ const KYCVerification = () => {
               {kycData.map((user, index) => (
                 <tr key={index} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {user._id}
+                    MMD-{user._id.slice(-4).toUpperCase()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-3">
