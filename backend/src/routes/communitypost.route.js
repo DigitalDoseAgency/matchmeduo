@@ -22,10 +22,10 @@ router
   .route("/")
   .post(verifyJWT, upload.single("postImg"), createCommunityPost);
 router.route("/").get(getAllCommunityPosts);
-router.route("/").delete(verifyUserOrAdmin, deleteCommunityPost);
-router.route("/").patch(verifyUserOrAdmin, updateCommunityPost);
 router.route("/stats").get(getCommunityStats);
 router.route("/leaderboard").get(verifyJWT, getLeaderboard);
+router.route("/:id").delete(verifyUserOrAdmin, deleteCommunityPost);
+router.route("/:id").patch(verifyUserOrAdmin, updateCommunityPost);
 router.route("/:id").get(getCommunityPostById);
 router.route("/:id/like").post(verifyJWT, likeCommunityPost);
 router.route("/user/:id").get(getCommunityPostsByUser);

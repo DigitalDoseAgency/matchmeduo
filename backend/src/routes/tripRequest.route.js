@@ -12,6 +12,6 @@ import {
 const router = Router();
 router.route("/").post(verifyJWT, createTripRequest);
 router.route("/:tripId").get(getTripRequestsbyTripId);
-router.route("/").patch(verifyJWT, updateTripRequestStatus);
+router.route("/:id").patch(verifyJWT, updateTripRequestStatus);
 
 export default router;

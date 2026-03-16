@@ -12,6 +12,9 @@ import communityPostRouter from "./routes/communitypost.route.js";
 import blogRouter from "./routes/blog.route.js";
 import ticketRouter from "./routes/ticket.route.js";
 import ticketChatRouter from "./routes/ticketChat.route.js";
+import subscriptionRouter from "./routes/subscription.route.js";
+import addOnsRouter from "./routes/addOns.route.js";
+import couponRouter from "./routes/coupon.route.js";
 
 const app = express();
 
@@ -35,6 +38,9 @@ app.use("/api/v1/communityPosts", communityPostRouter);
 app.use("/api/v1/blog", blogRouter);
 app.use("/api/v1/ticket", ticketRouter);
 app.use("/api/v1/ticketChat", ticketChatRouter);
+app.use("/api/v1/subscription", subscriptionRouter);
+app.use("/api/v1/addOns", addOnsRouter);
+app.use("/api/v1/coupon", couponRouter);
 
 //http://localhost:8000/api/v1/users/register
 
