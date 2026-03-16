@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useLocation } from "react-router";
 import {
   MdDashboard,
   MdPeople,
@@ -11,17 +11,11 @@ import {
   MdSubscriptions,
   MdLocalOffer,
   MdSupport,
-  MdLogout,
+  MdSell,
 } from "react-icons/md";
-import axios, { AxiosError } from "axios";
-import { API_PATHS } from "@utils/config";
-import toast from "react-hot-toast";
-import useAdminStore from "@stores/admin-store";
 
 const AdminSidebar = () => {
   const location = useLocation();
-  const { logout, accessToken } = useAdminStore();
-  const navigate = useNavigate();
 
   const menuItems = [
     { path: "/admin", label: "Overview", icon: MdDashboard },
@@ -35,28 +29,15 @@ const AdminSidebar = () => {
     { path: "#", label: "B2B", icon: MdBusiness },
     { path: "/admin/websiteCMS", label: "Website CMS", icon: MdWeb },
     { path: "/admin/settings", label: "Settings", icon: MdSettings },
-    { path: "#", label: "Subscriptions", icon: MdSubscriptions },
-    { path: "#", label: "Coupons", icon: MdLocalOffer },
+    {
+      path: "/admin/subscriptions",
+      label: "Subscriptions",
+      icon: MdSubscriptions,
+    },
+    { path: "/admin/coupons", label: "Coupons", icon: MdLocalOffer },
+    { path: "/admin/AddOns", label: "AddOns", icon: MdSell },
     { path: "/admin/support", label: "Support", icon: MdSupport },
   ];
-  const handleLogout = async () => {
-    try {
-      const res = await axios.post(API_PATHS.ADMIN.LOGOUT, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      logout();
-      toast.success(res.data.message);
-      navigate("/admin/auth");
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        toast.error(error.response.data.message);
-      } else {
-        console.log(error);
-        toast.error("Logout failed");
-      }
-    }
-  };
-
   return (
     <aside className="w-64 h-screen bg-primary text-white flex flex-col overflow-y-auto scrollbar-hide">
       {/* Logo Section */}
@@ -85,16 +66,6 @@ const AdminSidebar = () => {
         </ul>
       </nav>
 
-      {/* Logout Button */}
-      <div className="p-4 border-t border-teal-600">
-        <button
-          className="flex items-center gap-3 px-6 py-3 text-sm font-medium text-white hover:bg-white hover:text-primary transition-colors w-full rounded"
-          onClick={handleLogout}
-        >
-          <MdLogout className="text-lg" />
-          Logout
-        </button>
-      </div>
     </aside>
   );
 };

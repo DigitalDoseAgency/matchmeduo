@@ -50,8 +50,8 @@ const Community = () => {
     try {
       if (editingPost) {
         const response = await axios.patch(
-          API_PATHS.COMMUNITY.UPDATE_POST,
-          { id: editingPost._id, content: postData.content },
+          API_PATHS.COMMUNITY.UPDATE_POST(editingPost._id),
+          { content: postData.content },
           {
             headers: { Authorization: `Bearer ${accessToken}` },
           },
@@ -140,10 +140,12 @@ const Community = () => {
   const handleDelete = async (postId) => {
     if (!window.confirm("Are you sure you want to delete this post?")) return;
     try {
-      const response = await axios.delete(API_PATHS.COMMUNITY.DELETE_POST, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-        data: { id: postId },
-      });
+      const response = await axios.delete(
+        API_PATHS.COMMUNITY.DELETE_POST(postId),
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
+      );
       if (response.status === 200) {
         toast.success("Post deleted successfully");
         fetchPosts();

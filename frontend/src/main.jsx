@@ -35,6 +35,19 @@ import WebsiteCMS from "@pages/admin/WebsiteCMS.jsx";
 import BlogDetails from "@pages/user/BlogDetails.jsx";
 import UserSettings from "@pages/user/UserSettings.jsx";
 import Support from "@pages/admin/Support.jsx";
+import AdminSubscriptions from "@pages/admin/Subscriptions.jsx";
+import UserSubscriptionList from "@pages/admin/UserSubscriptionList.jsx";
+import SubscriptionsPlan from "@pages/admin/SubscriptionsPlan.jsx";
+import SubscriptionsBilling from "@pages/admin/SubscriptionsBilling.jsx";
+import SubscriptionPlanForm from "@pages/admin/SubscriptionPlanForm.jsx";
+import Subscriptions from "@pages/user/Subscriptions.jsx";
+import SubscriptionPayment from "@pages/user/SubscriptionPayment.jsx";
+import AddOns from "@pages/admin/AddOns.jsx";
+import Coupons from "@pages/admin/Coupons.jsx";
+import CouponsUsageLog from "@pages/admin/CouponsUsageLog.jsx";
+import CouponsList from "@pages/admin/CouponsList.jsx";
+import CouponsForm from "@pages/admin/CouponsForm.jsx";
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
@@ -57,6 +70,11 @@ createRoot(document.getElementById("root")).render(
           <Route path="/blogs" element={<Blogs />} />
           <Route path="/userSetting" element={<UserSettings />} />
           <Route path="/blog/:id" element={<BlogDetails />} />
+          <Route path="/subscriptions" element={<Subscriptions />} />
+          <Route
+            path="/subscriptionPayment"
+            element={<SubscriptionPayment />}
+          />
         </Route>
         <Route path="/chat" element={<Chat />} />
         <Route path="/auth" element={<UserAuth />} />
@@ -79,6 +97,25 @@ createRoot(document.getElementById("root")).render(
           <Route path="community/post/:id" element={<CommunityPost />} />
           <Route path="websiteCMS" element={<WebsiteCMS />} />
           <Route path="support" element={<Support />} />
+          <Route path="subscriptions" element={<AdminSubscriptions />} />
+          <Route
+            path="usersubscriptionlist"
+            element={<UserSubscriptionList />}
+          />
+          <Route path="subscriptionsplan" element={<SubscriptionsPlan />} />
+          <Route
+            path="subscriptionsbilling"
+            element={<SubscriptionsBilling />}
+          />
+          <Route
+            path="subscriptionplanform"
+            element={<SubscriptionPlanForm />}
+          />
+          <Route path="addons" element={<AddOns />} />
+          <Route path="coupons" element={<Coupons />} />
+          <Route path="coupons/all" element={<CouponsList />} />
+          <Route path="couponForm" element={<CouponsForm />} />
+          <Route path="coupons/Usagelog" element={<CouponsUsageLog />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
