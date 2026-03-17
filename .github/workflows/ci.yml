@@ -26,7 +26,7 @@ jobs:
           node-version: 22
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build Frontend
         run: npm run build
@@ -50,7 +50,7 @@ jobs:
           node-version: 22
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Start Backend (check if it runs)
         run: |
