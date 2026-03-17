@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import useUserStore from "@stores/user-store";
 import { MdAddCircleOutline } from "react-icons/md";
 import { Link } from "react-router";
-import Upcoming from "@components/user/Upcoming.jsx";
+import Upcoming from "@components/user/Upcoming";
 import Past from "@components/user/Past";
 import AllTrips from "@components/user/AllTrips";
 import axios from "axios";
