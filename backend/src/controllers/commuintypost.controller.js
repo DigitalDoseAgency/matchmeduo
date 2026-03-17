@@ -60,7 +60,7 @@ export const getAllCommunityPosts = async (req, res) => {
 };
 export const deleteCommunityPost = async (req, res) => {
   try {
-    const { id } = req.body;
+    const { id } = req.params;
     console.log(id);
     const post = await CommunityPost.findByIdAndDelete(id);
     if (!post) {
@@ -74,7 +74,8 @@ export const deleteCommunityPost = async (req, res) => {
 
 export const updateCommunityPost = async (req, res) => {
   try {
-    const { id, content } = req.body;
+    const { id } = req.params;
+    const { content } = req.body;
     const post = await CommunityPost.findByIdAndUpdate(
       id,
       { content },

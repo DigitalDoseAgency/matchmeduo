@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FaPhone, FaUser, FaEnvelope, FaLock } from "react-icons/fa6";
 import { TbUserCircle, TbWorld } from "react-icons/tb";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import toast from "react-hot-toast";
 import { API_PATHS } from "@utils/config";
 import countryCodes from "@assets/countrycodes.json";
@@ -176,10 +176,11 @@ const Signup = ({ onSignupSuccess }) => {
     } catch (error) {
       // console.error("Error during registration:", error);
       setIsDisabled(false);
-      toast.error(
-        error.response?.data?.message ||
-          "Registration failed. Please try again.",
-      );
+      if (error instanceof AxiosError) {
+        toast.error(error.response.data.message);
+      } else {
+        toast.error("Something went wrong");
+      }
     }
 
     // Add your form submission logic here
@@ -462,7 +463,6 @@ const Signup = ({ onSignupSuccess }) => {
 
       {formData.country === "India" && (
         <>
-
           <div className="form-control w-full mb-4">
             <label className="label">
               <span className="label-text text-primary pb-1">

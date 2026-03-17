@@ -22,7 +22,7 @@ router
   .get(verifyUserOrAdmin, getTripwithTripRequests);
 router.route("/user/:id").get(getTripsByUserId);
 router.route("/:id").get(verifyJWT, getTripById);
-router.route("/").put(verifyJWT, updateTrip);
 router.route("/").patch(verifyJWT, addTravelBuddy);
+router.route("/:id").patch(verifyJWT, updateTrip);
 router.route("/:id").delete(verifyJWT, deleteTrip);
 export default router;

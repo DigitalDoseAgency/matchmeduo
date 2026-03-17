@@ -94,7 +94,7 @@ const Navbar = () => {
               {link.name}
             </Link>
           ))}
-          <Link to="/" className={btnClass}>
+          <Link to="/subscriptions" className={btnClass}>
             <TbCrown />
             Go Premium
           </Link>

@@ -40,8 +40,8 @@ const getTripRequestsbyTripId = async (req, res) => {
 
 const updateTripRequestStatus = async (req, res) => {
   try {
-    // const { requestId } = req.params;
-    const { status, requestId } = req.body;
+    const { requestId } = req.params.id;
+    const { status } = req.body;
 
     const tripRequest = await TripRequest.findByIdAndUpdate(
       requestId,

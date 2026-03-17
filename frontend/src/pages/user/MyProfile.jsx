@@ -71,8 +71,8 @@ const MyProfile = () => {
   const handleTripRequestStatus = async ({ triprequestId, status }) => {
     try {
       const response = await axios.patch(
-        API_PATHS.TRIP_REQUEST.UPDATE_STATUS,
-        { status: status, requestId: triprequestId },
+        API_PATHS.TRIP_REQUEST.UPDATE_STATUS(triprequestId),
+        { status: status },
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       console.log(response);
@@ -86,7 +86,9 @@ const MyProfile = () => {
 
   const fetchCommunityPosts = async () => {
     try {
-      const response = await axios.get(API_PATHS.COMMUNITY.GET_POST_USER(user._id));
+      const response = await axios.get(
+        API_PATHS.COMMUNITY.GET_POST_USER(user._id),
+      );
       setCommunityPost(response.data.data);
     } catch (error) {
       console.log(error);
@@ -418,20 +420,21 @@ const MyProfile = () => {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3  gap-4 md:gap-6">
-                  {communityPost.slice(0,3).map((post, index) => (
+                  {communityPost.slice(0, 3).map((post, index) => (
                     <CommunityPost
                       key={index}
                       user={{
-                        name: post.author.firstname+post.author.lastname,
+                        name: post.author.firstname + post.author.lastname,
                         avatar: post.author.profilephoto,
                         location: post.location,
-                       
                       }}
                       content={post.content}
                       image={post.postImg}
                       likes={post.likes.length}
                       isFollowing={false}
-                      isLiked={isAuthenticated && post.likes?.includes(user?._id)}
+                      isLiked={
+                        isAuthenticated && post.likes?.includes(user?._id)
+                      }
                       onLike={() => handleLike(post._id)}
                     />
                   ))}

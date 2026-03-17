@@ -20,6 +20,7 @@ const useAdminStore = create((set) => ({
   },
   logout: () => {
     localStorage.removeItem("adminData");
+
     set({ admin: null, accessToken: null, isAuthenticated: false });
   },
 }));

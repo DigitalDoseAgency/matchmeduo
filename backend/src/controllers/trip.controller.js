@@ -45,7 +45,7 @@ const getTripById = async (req, res) => {
 };
 const updateTrip = async (req, res) => {
   try {
-    const { id } = req.body;
+    const { id } = req.params;
     const updatedData = req.body.formData;
     const trip = await Trip.findByIdAndUpdate(id, updatedData, {
       new: true,

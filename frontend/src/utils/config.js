@@ -11,7 +11,7 @@ export const API_PATHS = {
   TRIP: {
     CREATE: `/api/v1/trips`,
     GET_BY_ID: (id) => `/api/v1/trips/${id}`,
-    UPDATE: `/api/v1/trips`,
+    UPDATE: (id) => `/api/v1/trips/${id}`,
     DELETE: (id) => `/api/v1/trips/${id}`,
     ALLTRIP: `/api/v1/trips/all`,
     SPECIFIC_USER_TRIP: (id) => `/api/v1/trips/user/${id}`,
@@ -33,12 +33,13 @@ export const API_PATHS = {
     DELETE_ACCOUNT: `/api/v1/users`,
   },
   DASHBOARD: {
-    USER_DASHBOARD: `/api/v1/userDashboard`,
+    USER_DASHBOARD: `/api/v1/dashboard`,
+    DASHBOARD_STATS: `/api/v1/dashboard/admin`,
   },
   TRIP_REQUEST: {
     CREATE: `/api/v1/tripRequests`,
     GET_BY_TRIP: (tripId) => `/api/v1/tripRequests/${tripId}`,
-    UPDATE_STATUS: `/api/v1/tripRequests`,
+    UPDATE_STATUS: (id) => `/api/v1/tripRequests/${id}`,
   },
   ADMIN: {
     LOGIN: `/api/v1/admin/login`,
@@ -57,8 +58,8 @@ export const API_PATHS = {
     GET_POST_USER: (id) => `/api/v1/communityPosts/user/${id}`,
     GET_STATS: `/api/v1/communityPosts/stats`,
     GET_POST_BY_ID: (id) => `/api/v1/communityPosts/${id}`,
-    DELETE_POST: `/api/v1/communityPosts`,
-    UPDATE_POST: `/api/v1/communityPosts`,
+    DELETE_POST: (id) => `/api/v1/communityPosts/${id}`,
+    UPDATE_POST: (id) => `/api/v1/communityPosts/${id}`,
     GET_LEADERBOARD: `/api/v1/communityPosts/leaderboard`,
   },
   BLOG: {
@@ -75,9 +76,32 @@ export const API_PATHS = {
     UPDATE_STATUS: (id) => `/api/v1/ticket/status/${id}`,
     REOPEN_TICKET: `/api/v1/ticket/reopen`,
   },
-  TICKETCHAT:{
-    UPLOAD:`/api/v1/ticketChat/upload`,
-  }
+  TICKETCHAT: {
+    UPLOAD: `/api/v1/ticketChat/upload`,
+  },
+  SUBSCRIPTION: {
+    CREATE_PLAN: `/api/v1/subscription`,
+    GET_ALL_PLANS: `/api/v1/subscription`,
+    GET_ACTIVE: `/api/v1/subscription/active`,
+    GET_STATS: `/api/v1/subscription/stats`,
+    UPDATE_PLAN: (id) => `/api/v1/subscription/${id}`,
+    UPDATE_STATUS: (id) => `/api/v1/subscription/status/${id}`,
+  },
+  ADDONS: {
+    CREATE_ADDON: `/api/v1/addons`,
+    GET_ALL_ADDONS: `/api/v1/addons`,
+    UPDATE_ADDON: (id) => `/api/v1/addons/${id}`,
+    DELETE_ADDON: (id) => `/api/v1/addons/${id}`,
+  },
+  COUPONS: {
+    CREATE_COUPON: `/api/v1/coupon`,
+    GET_ALL: `/api/v1/coupon`,
+    GET_STATS: `/api/v1/coupon/stats`,
+    UPDATE_COUPON: (id) => `/api/v1/coupon/${id}`,
+    DELETE_COUPON: (id) => `/api/v1/coupon/${id}`,
+    GET_BY_ID: (id) => `/api/v1/coupon/${id}`,
+    VALIDATE_COUPON: `/api/v1/coupon/validate`,
+  },
 };
 export const getStatusColor = (status) => {
   switch (status) {

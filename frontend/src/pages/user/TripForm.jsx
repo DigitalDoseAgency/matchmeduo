@@ -160,8 +160,8 @@ const TripForm = () => {
 
       if (isUpdateMode) {
         const response = await axios.put(
-          API_PATHS.TRIP.UPDATE,
-          { formData, id: tripId },
+          API_PATHS.TRIP.UPDATE(tripId),
+          { formData },
           {
             headers: { Authorization: `Bearer ${accessToken}` },
           },

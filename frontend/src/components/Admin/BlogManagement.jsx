@@ -55,7 +55,7 @@ const BlogManagement = () => {
     if (isEditMode) {
       // Update existing blog
       try {
-        const response = await axios.put(
+        const response = await axios.patch(
           API_PATHS.BLOG.UPDATE_BLOG(selectedBlogId),
           formData,
           {

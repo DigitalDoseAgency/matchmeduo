@@ -38,9 +38,8 @@ const CommunityPost = () => {
 
   const handleDeletePost = async (id) => {
     try {
-      const res = await axios.delete(API_PATHS.COMMUNITY.DELETE_POST, {
+      const res = await axios.delete(API_PATHS.COMMUNITY.DELETE_POST(id), {
         headers: { Authorization: `Bearer ${accessToken}` },
-        data: { id },
       });
       console.log(res);
       toast.success(res.data.message);
@@ -59,8 +58,8 @@ const CommunityPost = () => {
   const handleSaveCaption = async () => {
     try {
       const res = await axios.patch(
-        API_PATHS.COMMUNITY.UPDATE_POST,
-        { id: post._id, content: editedContent },
+        API_PATHS.COMMUNITY.UPDATE_POST(post._id),
+        { content: editedContent },
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       toast.success(res.data.message);
