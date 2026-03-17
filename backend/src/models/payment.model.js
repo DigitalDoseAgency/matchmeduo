@@ -38,4 +38,4 @@ const paymentSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export default Payment = mongoose.model("Payments", paymentSchema);
+export const Payments = mongoose.model("Payments", paymentSchema);

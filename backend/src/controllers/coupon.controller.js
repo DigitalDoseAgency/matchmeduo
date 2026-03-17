@@ -44,12 +44,81 @@ export const updateCoupon = async (req, res) => {
   }
 };
 
+export const getCouponStats = async (req, res) => {
+  try {
+    const allCoupons = await Coupon.find().populate(
+      "selectedPlans",
+      "planName",
+    );
+
+    const totalCoupons = allCoupons.length;
+    const totalDiscount = allCoupons.reduce(
+      (sum, c) => sum + (c.INRPrice || 0) * (c.usageCount || 0),
+      0,
+    );
+
+    // Plan-wise coupon distribution for pie chart
+    const planMap = {};
+    allCoupons.forEach((c) => {
+      c.selectedPlans.forEach((p) => {
+        planMap[p.planName] = (planMap[p.planName] || 0) + 1;
+      });
+    });
+    const total = Object.values(planMap).reduce((s, v) => s + v, 0) || 1;
+
+    const pieData = Object.entries(planMap).map(([name, count], i) => ({
+      name,
+      value: Math.round((count / total) * 100),
+    }));
+
+    // Monthly coupon creation for bar chart
+    const currentYear = new Date().getFullYear();
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
+    const monthlyCounts = await Coupon.aggregate([
+      {
+        $match: {
+          createdAt: {
+            $gte: new Date(`${currentYear}-01-01`),
+            $lte: new Date(`${currentYear}-12-31`),
+          },
+        },
+      },
+      { $group: { _id: { $month: "$createdAt" }, count: { $sum: 1 } } },
+    ]);
+    const barData = months.map((name, i) => {
+      const found = monthlyCounts.find((m) => m._id === i + 1);
+      return { name, value: found?.count || 0 };
+    });
+
+    res.status(200).json({
+      success: true,
+      data: { totalCoupons, totalDiscount, pieData, barData },
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 export const validateCoupon = async (req, res) => {
   try {
     const { couponCode, planId } = req.body;
     const coupon = await Coupon.findOne({ couponCode, isActive: true });
 
-    if (!coupon) return res.status(404).json({ message: "Invalid coupon code" });
+    if (!coupon)
+      return res.status(404).json({ message: "Invalid coupon code" });
 
     const now = new Date();
     if (!coupon.neverExpiry && coupon.expiryDate && coupon.expiryDate < now)
@@ -65,7 +134,9 @@ export const validateCoupon = async (req, res) => {
       coupon.selectedPlans.length > 0 &&
       !coupon.selectedPlans.map((id) => id.toString()).includes(planId)
     )
-      return res.status(400).json({ message: "Coupon not valid for this plan" });
+      return res
+        .status(400)
+        .json({ message: "Coupon not valid for this plan" });
 
     res.status(200).json({
       message: "Coupon applied successfully",

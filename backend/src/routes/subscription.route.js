@@ -7,6 +7,7 @@ import {
   getAllPlans,
   updatePlan,
   updateStatus,
+  getSubscriptionStats,
 } from "../controllers/subscription.controller.js";
 
 const router = Router();
@@ -17,5 +18,6 @@ router.route("/active").get(getActivePlan);
 router.route("/:id").patch(verifyAdminJWT, updatePlan);
 router.route("/:id").delete(verifyAdminJWT, deletePlan);
 router.route("/status/:id").patch(verifyAdminJWT, updateStatus);
+router.route("/stats").get(verifyAdminJWT, getSubscriptionStats);
 
 export default router;
