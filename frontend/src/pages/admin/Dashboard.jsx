@@ -22,8 +22,8 @@ import {
   TbCreditCard,
   TbBuildingCommunity,
 } from "react-icons/tb";
-import { BASE_URL, API_PATHS } from "../../utils/config";
-import useAdminStore from "../../stores/admin-store";
+import { API_PATHS } from "@utils/config";
+import useAdminStore from "@stores/admin-store";
 import axios from "axios";
 
 const months = [

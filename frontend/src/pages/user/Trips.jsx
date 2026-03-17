@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import Hero from "../../components/shared/Hero";
+import Hero from "@components/shared/Hero";
 import useUserStore from "@stores/user-store";
 import { useNavigate } from "react-router";
 import axios from "axios";

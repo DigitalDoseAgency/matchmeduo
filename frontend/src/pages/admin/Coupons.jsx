@@ -15,8 +15,8 @@ import {
 import { FiArrowRight } from "react-icons/fi";
 import { TbTicket, TbStar, TbListDetails } from "react-icons/tb";
 import { LuRefreshCw } from "react-icons/lu";
-import { BASE_URL, API_PATHS } from "../../utils/config";
-import useAdminStore from "../../stores/admin-store";
+import { API_PATHS } from "@utils/config";
+import useAdminStore from "@stores/admin-store";
 import axios from "axios";
 
 const actionCards = [

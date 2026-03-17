@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { FiUpload } from "react-icons/fi";
-import BlogManagement from "../../components/admin/BlogManagement";
+import BlogManagement from "@components/Admin/BlogManagement";
 
 const WebsiteCMS = () => {
   const [activeTab, setActiveTab] = useState("hero");
