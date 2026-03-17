@@ -96,18 +96,44 @@ const Community = () => {
     }
   };
 
+  const GUEST_LIKES_KEY = "guestLikedPosts";
+
+  const getGuestLikes = () =>
+    JSON.parse(localStorage.getItem(GUEST_LIKES_KEY) || "[]");
+
   const handleLike = async (postId) => {
     if (!isAuthenticated) {
-      toast.error("Please login to like a post.");
+      const guestLikes = getGuestLikes();
+      const alreadyLiked = guestLikes.includes(postId);
+      const action = alreadyLiked ? "unlike" : "like";
+      try {
+        const response = await axios.post(
+          API_PATHS.COMMUNITY.GUEST_LIKE_POST(postId),
+          { action },
+        );
+        if (response.status === 200) {
+          const updated = alreadyLiked
+            ? guestLikes.filter((id) => id !== postId)
+            : [...guestLikes, postId];
+          localStorage.setItem(GUEST_LIKES_KEY, JSON.stringify(updated));
+          setPosts((prevPosts) =>
+            prevPosts.map((post) =>
+              post._id === postId
+                ? { ...post, guestLikes: response.data.guestLikes }
+                : post,
+            ),
+          );
+        }
+      } catch {
+        toast.error("Failed to like post");
+      }
       return;
     }
     try {
       const response = await axios.post(
         API_PATHS.COMMUNITY.LIKE_POST(postId),
         {},
-        {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        },
+        { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       if (response.status === 200) {
         setPosts((prevPosts) =>
@@ -118,7 +144,7 @@ const Community = () => {
           ),
         );
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to like post");
     }
   };
@@ -365,6 +391,7 @@ const Community = () => {
                   posts={displayedPosts}
                   isAuthenticated={isAuthenticated}
                   user={user}
+                  guestLikedPosts={JSON.parse(localStorage.getItem("guestLikedPosts") || "[]")}
                   handleLike={handleLike}
                   handleEdit={handleEdit}
                   handleDelete={handleDelete}

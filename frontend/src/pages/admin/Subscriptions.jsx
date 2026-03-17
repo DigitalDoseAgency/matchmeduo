@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import {
   BarChart,
@@ -14,29 +14,39 @@ import {
 } from "recharts";
 import { FiUsers, FiFileText, FiFlag, FiArrowRight } from "react-icons/fi";
 import { TbCrown, TbBuildingCommunity } from "react-icons/tb";
+import { BASE_URL, API_PATHS } from "../../utils/config";
+import useAdminStore from "../../stores/admin-store";
+import axios from "axios";
 
 const Subscriptions = () => {
   const navigate = useNavigate();
-  const barData = [
-    { name: "Jan", value: 95 },
-    { name: "Feb", value: 185 },
-    { name: "Mar", value: 95 },
-    { name: "Apr", value: 255 },
-    { name: "May", value: 210 },
-    { name: "Jun", value: 140 },
-    { name: "Jul", value: 60 },
-    { name: "Aug", value: 195 },
-    { name: "Sep", value: 220 },
-    { name: "Oct", value: 145 },
-    { name: "Nov", value: 50 },
-    { name: "Dec", value: 105 },
-  ];
+  const { accessToken } = useAdminStore();
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const pieData = [
-    { name: "Duo+ Travel", value: 40, color: "#f59e0b" },
-    { name: "DuoX Elite", value: 15, color: "#ef4444" },
-    { name: "Verified", value: 45, color: "#10b981" },
-  ];
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await axios.get(API_PATHS.SUBSCRIPTION.GET_STATS, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          credentials: "include",
+        });
+
+        setStats(response.data.data);
+      } catch (err) {
+        console.error("Failed to fetch subscription stats", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, [accessToken]);
+
+  const barData = stats?.barData ?? [];
+  const pieData = stats?.pieData ?? [];
+  const barMax = barData.length
+    ? Math.ceil(Math.max(...barData.map((d) => d.value)) / 40) * 40 || 40
+    : 260;
 
   return (
     <div className="bg-slate-50 min-h-screen p-6 md:p-8 font-sans w-full">
@@ -55,9 +65,13 @@ const Subscriptions = () => {
         {/* Card 1 */}
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
           <div>
-            <p className="text-gray-500 font-medium text-sm mb-1">Total users</p>
-            <h3 className="text-2xl font-bold text-gray-800">12,346</h3>
-            <p className="text-gray-400 text-xs mt-1">+2k from last month</p>
+            <p className="text-gray-500 font-medium text-sm mb-1">
+              Total users
+            </p>
+            <h3 className="text-2xl font-bold text-gray-800">
+              {loading ? "—" : (stats?.totalUsers?.toLocaleString() ?? "—")}
+            </h3>
+            <p className="text-gray-400 text-xs mt-1">Registered users</p>
           </div>
           <div className="p-3 rounded-xl bg-orange-50 text-orange-500">
             <FiUsers className="w-6 h-6" />
@@ -67,9 +81,13 @@ const Subscriptions = () => {
         {/* Card 2 */}
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
           <div>
-            <p className="text-gray-500 font-medium text-sm mb-1">Premium Users</p>
-            <h3 className="text-2xl font-bold text-gray-800">3582</h3>
-            <p className="text-gray-400 text-xs mt-1">+1k from last month</p>
+            <p className="text-gray-500 font-medium text-sm mb-1">
+              Premium Users
+            </p>
+            <h3 className="text-2xl font-bold text-gray-800">
+              {loading ? "—" : (stats?.premiumUsers?.toLocaleString() ?? "—")}
+            </h3>
+            <p className="text-gray-400 text-xs mt-1">Active subscribers</p>
           </div>
           <div className="p-3 rounded-xl bg-blue-50 text-blue-500">
             <FiFileText className="w-6 h-6" />
@@ -79,8 +97,12 @@ const Subscriptions = () => {
         {/* Card 3 */}
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
           <div>
-            <p className="text-gray-500 font-medium text-sm mb-1">Popular plan</p>
-            <h3 className="text-xl font-bold text-gray-800 break-words line-clamp-1">Duo+ Travel</h3>
+            <p className="text-gray-500 font-medium text-sm mb-1">
+              Popular plan
+            </p>
+            <h3 className="text-xl font-bold text-gray-800 break-words line-clamp-1">
+              {loading ? "—" : (stats?.popularPlan ?? "—")}
+            </h3>
             <p className="text-gray-400 text-xs mt-1">Most popular Plan</p>
           </div>
           <div className="p-3 rounded-xl bg-green-50 text-green-500">
@@ -91,9 +113,15 @@ const Subscriptions = () => {
         {/* Card 4 */}
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
           <div>
-            <p className="text-gray-500 font-medium text-sm mb-1">Total revenue</p>
-            <h3 className="text-2xl font-bold text-gray-800 whitespace-nowrap">Rs 6,32,220</h3>
-            <p className="text-gray-400 text-xs mt-1">+12% from last month</p>
+            <p className="text-gray-500 font-medium text-sm mb-1">
+              Total revenue
+            </p>
+            <h3 className="text-2xl font-bold text-gray-800 whitespace-nowrap">
+              {loading
+                ? "—"
+                : `Rs ${stats?.totalRevenue?.toLocaleString("en-IN") ?? "—"}`}
+            </h3>
+            <p className="text-gray-400 text-xs mt-1">All time revenue</p>
           </div>
           <div className="p-3 rounded-xl bg-red-50 text-red-500">
             <FiFlag className="w-6 h-6" />
@@ -118,25 +146,32 @@ const Subscriptions = () => {
                 margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                 barSize={28}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                <XAxis 
-                  dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: "#9ca3af", fontSize: 12 }} 
-                  dy={10} 
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="#f0f0f0"
                 />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
+                <XAxis
+                  dataKey="name"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#9ca3af", fontSize: 12 }}
+                  dy={10}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
                   tick={{ fill: "#9ca3af", fontSize: 12 }}
                   tickFormatter={(val) => `${val}k`}
-                  domain={[0, 260]}
-                  ticks={[40, 80, 120, 160, 200, 240]}
+                  domain={[0, barMax]}
                 />
-                <Tooltip 
+                <Tooltip
                   cursor={{ fill: "transparent" }}
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  contentStyle={{
+                    borderRadius: "8px",
+                    border: "none",
+                    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                  }}
                   formatter={(value) => [`${value}k`, "Revenue"]}
                 />
                 <Bar dataKey="value" fill="#257a74" radius={[2, 2, 0, 0]} />
@@ -148,7 +183,9 @@ const Subscriptions = () => {
         {/* Pie Chart Container */}
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col items-center justify-center">
           <div className="w-full">
-            <h2 className="text-[#1a4f4c] font-semibold mb-2">Free vs Premium Users</h2>
+            <h2 className="text-[#1a4f4c] font-semibold mb-2">
+              Free vs Premium Users
+            </h2>
           </div>
           <div className="w-full h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -167,8 +204,12 @@ const Subscriptions = () => {
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip 
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: "8px",
+                    border: "none",
+                    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                  }}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -178,13 +219,15 @@ const Subscriptions = () => {
             {pieData.map((item, index) => (
               <div key={index} className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div 
-                    className="w-3 h-3 rounded-full" 
-                    style={{ backgroundColor: item.color }} 
+                  <div
+                    className="w-3 h-3 rounded-full"
+                    style={{ backgroundColor: item.color }}
                   ></div>
                   <span className="text-gray-500 text-sm">{item.name}</span>
                 </div>
-                <span className="text-gray-600 text-sm font-medium">{item.value} %</span>
+                <span className="text-gray-600 text-sm font-medium">
+                  {item.value} %
+                </span>
               </div>
             ))}
           </div>
@@ -193,13 +236,10 @@ const Subscriptions = () => {
 
       {/* Bottom Action Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        
-
         {/* Action 1 */}
-        <div 
+        <div
           className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 transition-all hover:shadow-md cursor-pointer"
-          onClick={() => navigate('/admin/subscriptionsplan')}
+          onClick={() => navigate("/admin/subscriptionsplan")}
         >
           <div className="flex justify-between items-start mb-4">
             <div className="p-3 bg-teal-50 rounded-lg text-teal-700">
@@ -209,16 +249,18 @@ const Subscriptions = () => {
               Open <FiArrowRight />
             </button>
           </div>
-          <h3 className="text-lg font-bold text-[#1a4f4c] mb-1">Plan Management</h3>
+          <h3 className="text-lg font-bold text-[#1a4f4c] mb-1">
+            Plan Management
+          </h3>
           <p className="text-gray-500 text-sm">
             Create, edit and manage subscription plans
           </p>
         </div>
 
         {/* Action 2 */}
-        <div 
+        <div
           className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 transition-all hover:shadow-md cursor-pointer"
-          onClick={() => navigate('/admin/usersubscriptionlist')}
+          onClick={() => navigate("/admin/usersubscriptionlist")}
         >
           <div className="flex justify-between items-start mb-4">
             <div className="p-3 bg-teal-50 rounded-lg text-teal-700">
@@ -228,15 +270,17 @@ const Subscriptions = () => {
               Open <FiArrowRight />
             </button>
           </div>
-          <h3 className="text-lg font-bold text-[#1a4f4c] mb-1">User Subscriptions</h3>
+          <h3 className="text-lg font-bold text-[#1a4f4c] mb-1">
+            User Subscriptions
+          </h3>
           <p className="text-gray-500 text-sm">
             View and manage all subscribed users & their plans
           </p>
         </div>
-         {/* Action 3 */}
-        <div 
+        {/* Action 3 */}
+        <div
           className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 transition-all hover:shadow-md cursor-pointer"
-          onClick={() => navigate('/admin/subscriptionsbilling')}
+          onClick={() => navigate("/admin/subscriptionsbilling")}
         >
           <div className="flex justify-between items-start mb-4">
             <div className="p-3 bg-teal-50 rounded-lg text-teal-700">
@@ -246,14 +290,13 @@ const Subscriptions = () => {
               Open <FiArrowRight />
             </button>
           </div>
-          <h3 className="text-lg font-bold text-[#1a4f4c] mb-1">Billing & Transactions</h3>
+          <h3 className="text-lg font-bold text-[#1a4f4c] mb-1">
+            Billing & Transactions
+          </h3>
           <p className="text-gray-500 text-sm">
             Track payment, invoices, and transaction history
           </p>
         </div>
-
-       
-       
       </div>
     </div>
   );

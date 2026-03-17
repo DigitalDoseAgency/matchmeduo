@@ -33,7 +33,8 @@ export const API_PATHS = {
     DELETE_ACCOUNT: `/api/v1/users`,
   },
   DASHBOARD: {
-    USER_DASHBOARD: `/api/v1/userDashboard`,
+    USER_DASHBOARD: `/api/v1/dashboard`,
+    DASHBOARD_STATS: `/api/v1/dashboard/admin`,
   },
   TRIP_REQUEST: {
     CREATE: `/api/v1/tripRequests`,
@@ -82,6 +83,7 @@ export const API_PATHS = {
     CREATE_PLAN: `/api/v1/subscription`,
     GET_ALL_PLANS: `/api/v1/subscription`,
     GET_ACTIVE: `/api/v1/subscription/active`,
+    GET_STATS: `/api/v1/subscription/stats`,
     UPDATE_PLAN: (id) => `/api/v1/subscription/${id}`,
     UPDATE_STATUS: (id) => `/api/v1/subscription/status/${id}`,
   },
@@ -94,6 +96,7 @@ export const API_PATHS = {
   COUPONS: {
     CREATE_COUPON: `/api/v1/coupon`,
     GET_ALL: `/api/v1/coupon`,
+    GET_STATS: `/api/v1/coupon/stats`,
     UPDATE_COUPON: (id) => `/api/v1/coupon/${id}`,
     DELETE_COUPON: (id) => `/api/v1/coupon/${id}`,
     GET_BY_ID: (id) => `/api/v1/coupon/${id}`,
