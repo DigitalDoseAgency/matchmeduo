@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { FiSearch, FiChevronDown, FiEye, FiCheck } from "react-icons/fi";
 import axios from "axios";
-import { API_PATHS } from "../../utils/config";
-import useAdminStore from "../../stores/admin-store";
+import { API_PATHS } from "@utils/config";
+import useAdminStore from "@stores/admin-store";
 import toast from "react-hot-toast";
-import AdminTicketDetails from "../../components/Admin/AdminTicketDetails";
+import AdminTicketDetails from "@components/Admin/AdminTicketDetails";
 import { LuBadgePercent } from "react-icons/lu";
 
 const Support = () => {

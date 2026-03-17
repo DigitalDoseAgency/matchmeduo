@@ -3,9 +3,9 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { MdOutlineEmail } from "react-icons/md";
 import { FiPhone, FiLock } from "react-icons/fi";
-import useUserStore from "../../stores/user-store";
+import useUserStore from "@stores/user-store";
 import { useNavigate } from "react-router";
-import { API_PATHS } from "../../utils/config";
+import { API_PATHS } from "@utils/config";
 
 const Login = () => {
   const [loginMethod, setLoginMethod] = useState("email"); // "email" or "mobile"

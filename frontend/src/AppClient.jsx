@@ -1,6 +1,6 @@
 import { Link, Outlet } from "react-router";
-import Navbar from "./components/User/Navbar";
-import Footer from "./components/User/Footer";
+import Navbar from "@components/User/Navbar";
+import Footer from "@components/User/Footer";
 
 const AppClient = () => {
   return (

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import { MdAdminPanelSettings } from "react-icons/md";
 import axios from "axios";
-import { API_PATHS, BASE_URL } from "@utils/config";
+import { API_PATHS } from "@utils/config";
 import { useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import useAdminStore from "@stores/admin-store";

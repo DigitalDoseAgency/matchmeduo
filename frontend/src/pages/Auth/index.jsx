@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Login from "./Login";
 import Signup from "./Signup";
-import authbg from "../../assets/authbg.png";
+import authbg from "@assets/authbg.png";
 
 const index = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -37,7 +37,11 @@ const index = () => {
             </button>
           </div>
 
-          {isLogin ? <Login /> : <Signup onSignupSuccess={() => setIsLogin(true)} />}
+          {isLogin ? (
+            <Login />
+          ) : (
+            <Signup onSignupSuccess={() => setIsLogin(true)} />
+          )}
         </div>
       </div>
     </div>

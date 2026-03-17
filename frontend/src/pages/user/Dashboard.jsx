@@ -1,5 +1,5 @@
-import UserCard from "../../components/User/UserCard";
-import Carousel from "../../components/shared/Carousel";
+import UserCard from "@components/User/UserCard";
+import Carousel from "@components/shared/Carousel";
 import { RxArrowRight } from "react-icons/rx";
 import { FiUsers, FiShield, FiGlobe } from "react-icons/fi";
 import { HiOutlineMap, HiOutlineSparkles } from "react-icons/hi";
@@ -7,9 +7,9 @@ import {
   HiOutlineChatBubbleLeftRight,
   HiOutlineMagnifyingGlass,
 } from "react-icons/hi2";
-import mountain from "../../assets/mountain.png";
-import urban from "../../assets/urban.png";
-import tropical from "../../assets/tropical.png";
+import mountain from "@assets/mountain.png";
+import urban from "@assets/urban.png";
+import tropical from "@assets/tropical.png";
 import { CiHeart } from "react-icons/ci";
 import { GoComment } from "react-icons/go";
 import { LuHotel, LuShare } from "react-icons/lu";
