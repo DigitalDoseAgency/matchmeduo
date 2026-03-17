@@ -2,13 +2,13 @@
     "compilerOptions": {
         "baseUrl": ".",
         "paths": {
-            "@pages/*": ["src/pages/*"],
-            "@components/*": ["src/components/*"],
-            "@assets/*": ["src/assets/*"],
-            "@utils/*": ["src/utils/*"],
-            "@stores/*": ["src/stores/*"]
+            "@pages/*": ["./src/pages/*"],
+            "@components/*": ["./src/components/*"],
+            "@assets/*": ["./src/assets/*"],
+            "@utils/*": ["./src/utils/*"],
+            "@stores/*": ["./src/stores/*"]
         },
-        "module": "commonjs",
+        "module": "CommonJS",
         "target": "es5"
     },
     "exclude": ["node_modules", "dist"]

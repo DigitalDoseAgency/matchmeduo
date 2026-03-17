@@ -315,7 +315,7 @@ const TripForm = () => {
                     </p>
                   )}
                 </div>
-                {formData.destinationCountry === "India" && (
+                {formData.destinationCountry === "india" && (
                   <div>
                     <label className="block text-xs text-primary mb-1">
                       City
