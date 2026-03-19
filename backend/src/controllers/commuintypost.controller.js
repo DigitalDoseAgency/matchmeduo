@@ -120,6 +120,29 @@ export const likeCommunityPost = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+export const guestLikeCommunityPost = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { action } = req.body;
+
+    const post = await CommunityPost.findById(id);
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    if (action === "unlike" && post.guestLikes > 0) {
+      post.guestLikes -= 1;
+    } else if (action === "like") {
+      post.guestLikes += 1;
+    }
+
+    await post.save();
+    return res.status(200).json({ guestLikes: post.guestLikes });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 export const getCommunityPostsByUser = async (req, res) => {
   try {
     const { id } = req.params;

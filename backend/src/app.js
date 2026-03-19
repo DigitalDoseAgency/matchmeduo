@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
 //routes
 import userRouter from "./routes/user.route.js";
 import tripRouter from "./routes/trip.route.js";
@@ -43,6 +44,8 @@ app.use("/api/v1/subscription", subscriptionRouter);
 app.use("/api/v1/addOns", addOnsRouter);
 app.use("/api/v1/coupon", couponRouter);
 
-//http://localhost:8000/api/v1/users/register
+app.get(/.*/, (req, res) => {
+  res.sendFile(path.resolve("client", "index.html"));
+});
 
 export { app };
