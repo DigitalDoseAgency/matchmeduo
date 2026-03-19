@@ -55,6 +55,7 @@ export const API_PATHS = {
     CREATE_POST: `/api/v1/communityPosts`,
     GET_ALL_POSTS: `/api/v1/communityPosts`,
     LIKE_POST: (id) => `/api/v1/communityPosts/${id}/like`,
+    GUEST_LIKE_POST: (id) => `/api/v1/communityPosts/${id}/guest-like`,
     GET_POST_USER: (id) => `/api/v1/communityPosts/user/${id}`,
     GET_STATS: `/api/v1/communityPosts/stats`,
     GET_POST_BY_ID: (id) => `/api/v1/communityPosts/${id}`,

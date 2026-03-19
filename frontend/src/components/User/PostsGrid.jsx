@@ -2,7 +2,7 @@ import React from "react";
 import CommunityPost from "@components/shared/CommunityPost";
 import { useNavigate } from "react-router";
 
-const PostsGrid = ({ posts, isAuthenticated, user, handleLike, handleEdit, handleDelete }) => {
+const PostsGrid = ({ posts, isAuthenticated, user, guestLikedPosts = [], handleLike, handleEdit, handleDelete }) => {
   const navigate = useNavigate();
 
   return (
@@ -21,7 +21,7 @@ const PostsGrid = ({ posts, isAuthenticated, user, handleLike, handleEdit, handl
               }}
               content={post.content}
               image={post.postImg}
-              likes={post.likes?.length || 0}
+              likes={(post.likes?.length || 0) + (post.guestLikes || 0)}
               isFollowing={Boolean(
                 isAuthenticated && user?.following?.includes(post.author._id),
               )}
@@ -31,7 +31,11 @@ const PostsGrid = ({ posts, isAuthenticated, user, handleLike, handleEdit, handl
                   !user?.following?.includes(post.author._id),
                 ) && post.author._id !== user?._id
               }
-              isLiked={isAuthenticated && post.likes?.includes(user._id)}
+              isLiked={
+                isAuthenticated
+                  ? post.likes?.includes(user._id)
+                  : guestLikedPosts.includes(post._id)
+              }
               onLike={() => handleLike(post._id)}
               isOwner={isAuthenticated && post.author._id === user._id}
               onEdit={() => handleEdit(post)}
