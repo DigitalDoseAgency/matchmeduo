@@ -16,6 +16,7 @@ import ticketChatRouter from "./routes/ticketChat.route.js";
 import subscriptionRouter from "./routes/subscription.route.js";
 import addOnsRouter from "./routes/addOns.route.js";
 import couponRouter from "./routes/coupon.route.js";
+import userRequestRouter from "./routes/userRequest.route.js";
 
 const app = express();
 
@@ -43,7 +44,7 @@ app.use("/api/v1/ticketChat", ticketChatRouter);
 app.use("/api/v1/subscription", subscriptionRouter);
 app.use("/api/v1/addOns", addOnsRouter);
 app.use("/api/v1/coupon", couponRouter);
-
+app.use("/api/v1/userRequest", userRequestRouter);
 app.get(/.*/, (req, res) => {
   res.sendFile(path.resolve("client", "index.html"));
 });

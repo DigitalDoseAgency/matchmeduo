@@ -1,7 +1,7 @@
 import { Trip } from "../models/trip.model.js";
 import { TripRequest } from "../models/tripRequest.model.js";
 
-const createTrip = async (req, res) => {
+export const createTrip = async (req, res) => {
   try {
     const tripData = { ...req.body, userId: req.user._id };
     // console.log("Trip Data:", tripData);
@@ -15,7 +15,7 @@ const createTrip = async (req, res) => {
   }
 };
 
-const getAllTrips = async (req, res) => {
+export const getAllTrips = async (req, res) => {
   try {
     const trips = await Trip.find().populate(
       "userId",
@@ -29,7 +29,7 @@ const getAllTrips = async (req, res) => {
   }
 };
 
-const getTripById = async (req, res) => {
+export const getTripById = async (req, res) => {
   try {
     const { id } = req.params;
     const trip = await Trip.findById(id);
@@ -43,7 +43,7 @@ const getTripById = async (req, res) => {
       .json({ message: "Error fetching trip", error: error.message });
   }
 };
-const updateTrip = async (req, res) => {
+export const updateTrip = async (req, res) => {
   try {
     const { id } = req.params;
     const updatedData = req.body.formData;
@@ -60,7 +60,7 @@ const updateTrip = async (req, res) => {
       .json({ message: "Error updating trip", error: error.message });
   }
 };
-const addTravelBuddy = async (req, res) => {
+export const addTravelBuddy = async (req, res) => {
   try {
     const { tripId, userId } = req.body;
     const trip = await Trip.updateOne(
@@ -76,9 +76,10 @@ const addTravelBuddy = async (req, res) => {
     res.status(400).json({ message: "Error adding travel buddy", error });
   }
 };
-const deleteTrip = async (req, res) => {
+export const deleteTrip = async (req, res) => {
   try {
     const { id } = req.params;
+    await TripRequest.deleteMany({ tripId: id });
     const trip = await Trip.findByIdAndDelete(id);
     if (!trip) {
       return res.status(404).json({ message: "Trip not found" });
@@ -91,7 +92,7 @@ const deleteTrip = async (req, res) => {
   }
 };
 
-const getTripsByUserId = async (req, res) => {
+export const getTripsByUserId = async (req, res) => {
   try {
     const { id } = req.params;
     const trips = await Trip.find({ userId: id })
@@ -105,7 +106,7 @@ const getTripsByUserId = async (req, res) => {
   }
 };
 
-const getTripwithTripRequests = async (req, res) => {
+export const getTripwithTripRequests = async (req, res) => {
   try {
     const userId = req.params.id;
     const trips = await Trip.find({ userId })
@@ -130,13 +131,21 @@ const getTripwithTripRequests = async (req, res) => {
   }
 };
 
-export {
-  createTrip,
-  getAllTrips,
-  getTripById,
-  updateTrip,
-  addTravelBuddy,
-  deleteTrip,
-  getTripsByUserId,
-  getTripwithTripRequests,
+export const getTravelledBuddy = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const trips = await Trip.find({
+      userId: userId,
+      travelbuddy: { $ne: null },
+    }).populate(
+      "travelbuddy",
+      "firstname lastname country profilephoto shortbio",
+    );
+    res.status(200).json({ data: trips });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching travelled buddy",
+      error: error.message,
+    });
+  }
 };
