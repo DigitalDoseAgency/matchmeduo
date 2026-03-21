@@ -291,7 +291,7 @@ const Dashboard = () => {
         <div className="hidden md:flex justify-center items-center gap-6">
           {dashboardData.randomUsers.map((user) => (
             <div key={user._id} className="w-75">
-              <UserCard user={user} className="h-full" />
+              <UserCard users={user} className="h-full" />
             </div>
           ))}
         </div>
@@ -301,7 +301,7 @@ const Dashboard = () => {
             <div className="flex gap-4 pb-4">
               {dashboardData.randomUsers.map((user) => (
                 <div key={user._id} className="shrink-0">
-                  <UserCard user={user} />
+                  <UserCard users={user} />
                 </div>
               ))}
             </div>

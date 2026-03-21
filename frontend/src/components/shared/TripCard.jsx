@@ -12,7 +12,6 @@ const TripCard = ({
 }) => {
   return (
     <div className="w-full bg-white border border-gray-200 rounded-lg shadow-sm p-8 mb-4 hover:shadow-md transition-shadow font-poppins">
-      {console.log(trip)}
       <div className="flex flex-col md:flex-row md:justify-between md:items-start">
         <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
           <div>

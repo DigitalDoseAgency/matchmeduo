@@ -10,7 +10,7 @@ const ChatSidebar = ({ selectedUser, setSelectedUser, isMobile, onBack }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [users, setUsers] = useState([]);
   const [onlineUsers, setOnlineUsers] = useState([]);
-  const { accessToken } = useUserStore();
+  const { accessToken, user } = useUserStore();
   useEffect(() => {
     const fetchFollowersAndFollowings = async () => {
       try {

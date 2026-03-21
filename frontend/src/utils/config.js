@@ -17,12 +17,19 @@ export const API_PATHS = {
     SPECIFIC_USER_TRIP: (id) => `/api/v1/trips/user/${id}`,
     GET_TRIP_WITHREQUEST: (id) => `/api/v1/trips/tripwithrequests/${id}`,
     UPDATE_BUDDY: `/api/v1/trips`,
+    GET_TRAVELLEDBUDDY: `/api/v1/trips/getTravelBuddy`,
+  },
+  USER_REQUEST: {
+    CREATE: `/api/v1/userRequest`,
+    GET_REQUESTS: `/api/v1/userRequest`,
+    UPDATE_REQUESTS: (id) => `/api/v1/userRequest/${id}`,
   },
   USER: {
     USER_BY_ID: (id) => `/api/v1/users/user/${id}`,
     ALLUSERS: `/api/v1/users/allusers`,
     UPDATE_KYCPROFILE_VERIFIED: `/api/v1/users/updateUserVerified`,
     GET_FOLLOWER_FOLLOWING: `/api/v1/users/followerfollowing`,
+    GET_FAVOURITE_BUDDY: `/api/v1/users/favouritesBuddy`,
     UPDATE_IDDOC_VERIFICATION: `/api/v1/users/updateIDDocVerification`,
     UPDATE_PASSPORT_VERIFICATION: `/api/v1/users/updatePassportVerification`,
     UPDATE_PROFILE: `/api/v1/users/update-profile`,
@@ -30,6 +37,7 @@ export const API_PATHS = {
     UPDATE_PROFILE_IMAGE: `/api/v1/users/update-profile-image`,
     UPDATE_COVER_IMAGE: `/api/v1/users/update-cover-image`,
     UPDATE_TRAVELPREFERNCE: `/api/v1/users/update-travel-preferences`,
+    UPDATE_FAVOURITE_BUDDY: `/api/v1/users/updateFavourites`,
     DELETE_ACCOUNT: `/api/v1/users`,
   },
   DASHBOARD: {

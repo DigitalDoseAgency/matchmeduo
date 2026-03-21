@@ -98,9 +98,11 @@ const Navbar = () => {
             <TbCrown />
             Go Premium
           </Link>
-          <Link to="/notifications">
-            <RiNotificationLine />
-          </Link>
+          {isAuthenticated && (
+            <Link to="/notifications">
+              <RiNotificationLine />
+            </Link>
+          )}
           {isAuthenticated ? (
             <div className="relative" ref={dropdownRef}>
               <button
