@@ -17,10 +17,9 @@ export const createTrip = async (req, res) => {
 
 export const getAllTrips = async (req, res) => {
   try {
-    const trips = await Trip.find().populate(
-      "userId",
-      "firstname lastname country",
-    );
+    const trips = await Trip.find()
+      .populate("userId", "firstname lastname country")
+      .sort({ createdAt: -1 });
     res.json({ data: trips });
   } catch (error) {
     res

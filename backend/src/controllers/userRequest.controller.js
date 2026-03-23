@@ -1,5 +1,7 @@
 import { UserRequest } from "../models/userRequest.model.js";
 import { User } from "../models/user.model.js";
+import { sendNotification } from "../utils/notify.js";
+import { io, users } from "../socket.js";
 
 export const createRequest = async (req, res) => {
   try {
@@ -22,6 +24,17 @@ export const createRequest = async (req, res) => {
     }
 
     const request = await UserRequest.create({ senderId, receiverId });
+
+    const sender = await User.findById(senderId).select("firstname lastname");
+    await sendNotification(
+      io,
+      users,
+      receiverId,
+      "buddy_request",
+      `${sender.firstname} ${sender.lastname} sent you a buddy request!`,
+      { senderId },
+    );
+
     return res
       .status(201)
       .json({ message: "Request sent successfully", data: request });
@@ -57,16 +70,36 @@ export const updateRequestStatus = async (req, res) => {
     if (!request) {
       return res.status(404).json({ message: "Request not found" });
     }
-
+    const receiver =
+      await User.findById(receiverId).select("firstname lastname");
     if (status === "accepted") {
-      await User.findByIdAndUpdate(receiverId, {
+      const user = await User.findByIdAndUpdate(receiverId, {
         $addToSet: { followers: request.senderId },
       });
       await User.findByIdAndUpdate(request.senderId, {
         $addToSet: { following: receiverId },
       });
       await UserRequest.findByIdAndDelete(id);
-      return res.status(200).json({ message: "Request accepted" });
+
+      await sendNotification(
+        io,
+        users,
+        request.senderId.toString(),
+        "buddy_request",
+        `${receiver.firstname} ${receiver.lastname} accepted your buddy request!`,
+        { receiverId },
+      );
+
+      return res.status(200).json({ message: "Request accepted", data: user });
+    } else {
+      await sendNotification(
+        io,
+        users,
+        request.senderId.toString(),
+        "buddy_request",
+        `${receiver.firstname} ${receiver.lastname} Rejected your buddy request!`,
+        { receiverId },
+      );
     }
 
     request.status = "rejected";

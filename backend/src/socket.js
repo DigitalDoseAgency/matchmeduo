@@ -6,13 +6,15 @@ import Message from "./models/messages.model.js";
 import { getAllMessages, getChat } from "./controllers/message.controller.js";
 import { TicketChat } from "./models/ticketChat.model.js";
 import { getTicketChat } from "./controllers/ticketChat.controller.js";
+import { Notification } from "./models/notification.model.js";
 
-const users = new Map();
+export let io;
+export const users = new Map();
+
 export function connectSocket(httpServer) {
-  const io = new Server(httpServer, {
+  io = new Server(httpServer, {
     cors: { origin: "*", credentials: true },
   });
-  const users = new Map();
   console.log("socket running");
   io.use((socket, next) => {
     const token = socket.handshake.auth.token;
@@ -34,7 +36,6 @@ export function connectSocket(httpServer) {
 
   io.on("connection", async (socket) => {
     console.log("Websocket connected");
-    // console.log("a user connected", socket.id);
 
     // Broadcast online users
     io.emit("online_users", Array.from(users.keys()));
@@ -45,7 +46,6 @@ export function connectSocket(httpServer) {
     });
     socket.on("chat-message:send", async (data) => {
       const { receiver_id, message } = data;
-      //  console.log(receiver_id, message);
       const storedmsg = new Message({
         senderId: socket.data.user_id,
         receiverId: receiver_id,
@@ -91,6 +91,36 @@ export function connectSocket(httpServer) {
         image: storedmsg.image,
         time: storedmsg.createdAt,
       });
+    });
+
+    // Notification Events
+    socket.on("notifications:load", async () => {
+      const userId = socket.data.user_id;
+      const notifications = await Notification.find({ userIds: userId })
+        .sort({ createdAt: -1 })
+        .limit(30);
+      const mapped = notifications.map((n) => ({
+        _id: n._id,
+        type: n.type,
+        message: n.message,
+        meta: n.meta,
+        isRead: n.readBy.some((id) => id.toString() === userId.toString()),
+        createdAt: n.createdAt,
+      }));
+      socket.emit("notifications:initial", mapped);
+    });
+
+    socket.on("notifications:read", async (notificationId) => {
+      await Notification.findByIdAndUpdate(notificationId, {
+        $addToSet: { readBy: socket.data.user_id },
+      });
+    });
+
+    socket.on("notifications:read_all", async () => {
+      await Notification.updateMany(
+        { userIds: socket.data.user_id, readBy: { $ne: socket.data.user_id } },
+        { $addToSet: { readBy: socket.data.user_id } }
+      );
     });
 
     socket.on("disconnect", () => {

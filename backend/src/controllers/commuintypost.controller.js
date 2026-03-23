@@ -1,5 +1,7 @@
 import CommunityPost from "../models/communitypost.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import { sendNotification } from "../utils/notify.js";
+import { io, users } from "../socket.js";
 
 export const createCommunityPost = async (req, res) => {
   try {
@@ -94,13 +96,14 @@ export const likeCommunityPost = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user._id;
-
+    console.log(id, userId);
     const post = await CommunityPost.findById(id);
     if (!post) {
       return res.status(404).json({ message: "Post not found" });
     }
 
     const likeIndex = post.likes.indexOf(userId);
+
     if (likeIndex === -1) {
       post.likes.push(userId);
     } else {
@@ -108,6 +111,17 @@ export const likeCommunityPost = async (req, res) => {
     }
 
     await post.save();
+
+    if (likeIndex === -1) {
+      await sendNotification(
+        io,
+        users,
+        post.author.toString(),
+        "communityPost",
+        `${req.user.firstname} ${req.user.lastname} liked your post!`,
+        { postId: id },
+      );
+    }
 
     return res.status(200).json({
       message:
