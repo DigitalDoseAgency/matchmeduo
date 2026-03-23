@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import axios from "axios";
 import useAdminStore from "@stores/admin-store";
 import toast from "react-hot-toast";
-import { connectionWS } from "../../ws.js";
+import { useSocket } from "../../hooks/useSocket";
 import { IoSend } from "react-icons/io5";
 import { FiPaperclip, FiX } from "react-icons/fi";
 const AdminTicketDetails = ({ ticket, onBack }) => {
@@ -20,18 +20,18 @@ const AdminTicketDetails = ({ ticket, onBack }) => {
   const [assignedAdmin, setAssignedAdmin] = useState(ticket.adminId?._id);
   const navigate = useNavigate();
   const { accessToken, admin } = useAdminStore();
+  const socket = useSocket();
   const [uploadFile, setUploadFile] = useState(null);
 
   useEffect(() => {
-    socketRef.current = connectionWS(accessToken);
-    socketRef.current.on("connection", () => {});
+    if (!socket) return;
+    socketRef.current = socket;
     socketRef.current.emit(
       "ticket-messages:load",
       ticket.userId._id,
       ticket._id,
     );
     socketRef.current.on("ticket-messages:initial", ({ res }) => {
-      //console.log(res);
       const formattedMsg = res.map((msg) => ({
         id: msg._id,
         sender_id: msg.senderId,
@@ -42,16 +42,14 @@ const AdminTicketDetails = ({ ticket, onBack }) => {
       }));
       setMessages(formattedMsg);
     });
-    //=========================
     socketRef.current.on("ticket-message:receive", (data) => {
-      // console.log(data);
       setMessages((prev) => [...prev, data]);
     });
-    // }
-    return function () {
-      socketRef.current.disconnect();
+    return () => {
+      socketRef.current.off("ticket-messages:initial");
+      socketRef.current.off("ticket-message:receive");
     };
-  }, []);
+  }, [socket]);
   useEffect(() => {
     msgEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);

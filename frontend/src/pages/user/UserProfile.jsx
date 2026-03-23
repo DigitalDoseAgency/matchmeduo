@@ -26,7 +26,7 @@ import toast from "react-hot-toast";
 
 const UserProfile = () => {
   const { id } = useParams();
-  const { accessToken, isAuthenticated,user } = useUserStore();
+  const { accessToken, isAuthenticated, user, updateUser } = useUserStore();
   const [profileData, setProfileData] = useState({});
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
@@ -34,15 +34,36 @@ const UserProfile = () => {
   const [images, setImages] = useState([]);
   const [communityPost, setCommunityPost] = useState([]);
   const [showAllTripsModal, setShowAllTripsModal] = useState(false);
+
   const fetchUserById = async (id) => {
     try {
       const response = await axios.get(API_PATHS.USER.USER_BY_ID(id));
       if (response.status === 200) {
-        setProfileData({ ...response.data.data });
+        const data = response.data.data;
+        setProfileData(data);
+
         setLoading(false);
       }
     } catch (error) {
       console.error("Error fetching user:", error);
+    }
+  };
+
+  const handleFollow = async () => {
+    if (!isAuthenticated) {
+      navigate("/auth");
+      return;
+    }
+    try {
+      const response = await axios.post(
+        API_PATHS.USER_REQUEST.CREATE,
+        { receiverId: id },
+        { headers: { Authorization: `Bearer ${accessToken}` } },
+      );
+
+      toast.success(response.data.message);
+    } catch {
+      toast.error("Failed to update follow status");
     }
   };
   const fetchupcomingtrips = async (id) => {
@@ -70,7 +91,6 @@ const UserProfile = () => {
         }),
       );
       setUpcomingTrips(tripsWithRequestStatus);
-     
     } catch (error) {
       console.log(error);
     }
@@ -100,8 +120,6 @@ const UserProfile = () => {
     }
   };
 
-  
-
   const isWithin5Days = (departureDate) => {
     const today = new Date();
     const departure = new Date(departureDate);
@@ -126,20 +144,18 @@ const UserProfile = () => {
       return;
     }
     try {
-      const response = await axios.post(
-        API_PATHS.COMMUNITY.LIKE_POST(postId),
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
+      const response = await axios.post(API_PATHS.COMMUNITY.LIKE_POST(postId), {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
       if (response.status === 200) {
         setCommunityPost((prevPosts) =>
           prevPosts.map((post) =>
-            post._id === postId ? { ...post, likes: response.data.likes } : post
-          )
+            post._id === postId
+              ? { ...post, likes: response.data.likes }
+              : post,
+          ),
         );
       }
     } catch (error) {
@@ -147,6 +163,22 @@ const UserProfile = () => {
       toast.error("Failed to like post.");
     }
   };
+
+  const handleFavorite = async () => {
+    try {
+      const response = await axios.patch(
+        API_PATHS.USER.UPDATE_FAVOURITE_BUDDY,
+        { buddyId: id },
+        { headers: { Authorization: `Bearer ${accessToken}` } },
+      );
+      console.log(response);
+      toast.success(response.data.message);
+      updateUser(response.data.user);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   useEffect(() => {
     fetchUserById(id);
     fetchupcomingtrips(id);
@@ -200,18 +232,29 @@ const UserProfile = () => {
             </p>
           </div>
           <div className="flex gap-3">
-            <button
-              className="btn btn-primary btn-sm"
-              // onClick={handleSendRequest}
-            >
-              <MdOutlinePersonAdd size={20} /> Send request
-            </button>
-            <button className="btn btn-outline btn-primary btn-sm">
-              <MdOutlineChat size={20} /> Chat
-            </button>
-            <button className="btn btn-circle btn-sm btn-outline btn-primary">
-              <MdOutlineFavoriteBorder />
-            </button>
+            {isAuthenticated && user.following.includes(profileData._id) ? (
+              <button className="btn btn-sm btn-outline btn-primary">
+                Following
+              </button>
+            ) : (
+              <button className="btn btn-sm btn-primary" onClick={handleFollow}>
+                {" "}
+                <MdOutlinePersonAdd size={20} /> Follow
+              </button>
+            )}
+            {user.following.includes(profileData._id) && (
+              <>
+                <button className="btn btn-outline btn-primary btn-sm">
+                  <MdOutlineChat size={20} /> Chat
+                </button>
+                <button
+                  className={`btn btn-circle btn-sm  ${user.favorites.includes(profileData._id) ? "btn-primary text-white" : "btn-outline btn-primary"}`}
+                  onClick={handleFavorite}
+                >
+                  <MdOutlineFavoriteBorder />
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -474,12 +517,13 @@ const UserProfile = () => {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
-                  {communityPost.slice(0,3).map((post, index) => (
+                  {communityPost.slice(0, 3).map((post, index) => (
                     <CommunityPost
                       key={index}
                       user={{
                         name: `${post.author?.firstname || profileData.firstname} ${post.author?.lastname || profileData.lastname}`,
-                        avatar: post.author?.profilephoto || profileData.profilephoto,
+                        avatar:
+                          post.author?.profilephoto || profileData.profilephoto,
                         location: post.location || "Unknown Location",
                         verified: profileData.verified,
                       }}
@@ -487,7 +531,9 @@ const UserProfile = () => {
                       image={post.postImg}
                       likes={post.likes?.length || 0}
                       isFollowing={false}
-                      isLiked={isAuthenticated && post.likes?.includes(user?._id)}
+                      isLiked={
+                        isAuthenticated && post.likes?.includes(user?._id)
+                      }
                       onLike={() => handleLike(post._id)}
                     />
                   ))}

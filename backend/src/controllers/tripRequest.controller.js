@@ -1,5 +1,8 @@
 import { TripRequest } from "../models/tripRequest.model.js";
 import { User } from "../models/user.model.js";
+import { Trip } from "../models/trip.model.js";
+import { sendNotification } from "../utils/notify.js";
+import { io, users } from "../socket.js";
 
 const createTripRequest = async (req, res) => {
   try {
@@ -10,6 +13,22 @@ const createTripRequest = async (req, res) => {
       tripId,
       requesterId,
     });
+
+    const tripRequestDetails = await tripRequest.populate(
+      "requesterId",
+      "firstname lastname",
+    );
+    const tripOwner = await Trip.findById(tripRequest.tripId);
+    await sendNotification(
+      io,
+      users,
+      tripOwner.userId.toString(),
+      "trip_request",
+      `${tripRequestDetails.requesterId.firstname} ${tripRequestDetails.requesterId.lastname} sent you a trip request on ${
+        tripOwner.tripName
+      }!`,
+      { requesterId },
+    );
 
     return res
       .status(201)
@@ -40,14 +59,15 @@ const getTripRequestsbyTripId = async (req, res) => {
 
 const updateTripRequestStatus = async (req, res) => {
   try {
-    const { requestId } = req.params.id;
+    const { id } = req.params;
     const { status } = req.body;
 
     const tripRequest = await TripRequest.findByIdAndUpdate(
-      requestId,
+      id,
       { status },
       { new: true },
-    ).populate("tripId");
+    ).populate("tripId", "userId tripName");
+    console.log(tripRequest);
 
     if (!tripRequest) {
       return res
@@ -65,7 +85,14 @@ const updateTripRequestStatus = async (req, res) => {
         $addToSet: { followers: tripOwnerId },
       });
     }
-
+    await sendNotification(
+      io,
+      users,
+      tripRequest.requesterId.toString(),
+      "trip_request",
+      `Your request to join ${tripRequest.tripId.tripName} is ${status}!`,
+      { tripRequestId: tripRequest._id },
+    );
     return res.json({ message: `Request ${status}` });
   } catch (error) {
     console.error(error);

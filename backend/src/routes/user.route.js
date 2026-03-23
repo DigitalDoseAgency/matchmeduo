@@ -17,6 +17,8 @@ import {
   updateCoverImage,
   updateTravelPreferences,
   deleteAccount,
+  getFavouriteBuddy,
+  updateFavouriteBuddy,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJWT, verifyAdminJWT } from "../middlewares/auth.middleware.js";
@@ -38,6 +40,7 @@ router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/refresh-token").post(refreshAccessToken);
 router.route("/allUsers").get(getAllUser);
 router.route("/followerfollowing").get(verifyJWT, getFollowingFollowers);
+router.route("/favouritesBuddy").get(verifyJWT, getFavouriteBuddy);
 router
   .route("/updateIDDocVerification")
   .put(verifyAdminJWT, updateIdDocverificationStatus);
@@ -61,5 +64,6 @@ router
 router.route("/").delete(verifyJWT, deleteAccount);
 
 router.route("/user/:id").get(getUserById);
+router.route("/updateFavourites").patch(verifyJWT, updateFavouriteBuddy);
 
 export default router;

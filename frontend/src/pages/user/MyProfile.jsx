@@ -44,6 +44,11 @@ const MyProfile = () => {
   const [selectedTripRequests, setSelectedTripRequests] = useState([]);
   const [showRequestsModal, setShowRequestsModal] = useState(false);
   const [showAllTripsModal, setShowAllTripsModal] = useState(false);
+  const [showFollowModal, setShowFollowModal] = useState(false);
+  const [followModalData, setFollowModalData] = useState({
+    title: "",
+    list: [],
+  });
 
   const fetchupcomingtrips = async () => {
     try {
@@ -96,13 +101,22 @@ const MyProfile = () => {
     }
   };
 
+  const fetchProfile = async (id) => {
+    try {
+      const res = await axios.get(API_PATHS.USER.USER_BY_ID(id));
+      setProfileData(res.data.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   // };
   useEffect(() => {
-    setProfileData({ ...user });
+    fetchProfile(user._id);
     fetchupcomingtrips();
     fetchCommunityPosts();
     setLoading(false);
-  }, []);
+  }, [user]);
   if (loading) {
     return (
       <div className="min-h-screen flex justify-center items-center">
@@ -150,7 +164,10 @@ const MyProfile = () => {
             </p>
           </div>
           <div className="flex gap-3">
-            <button className="btn  btn-primary btn-sm">
+            <button
+              className="btn  btn-primary btn-sm"
+              onClick={() => navigate(`/userSetting`)}
+            >
               <TbEdit size={20} />
               <span>Edit Profile</span>
             </button>
@@ -171,7 +188,16 @@ const MyProfile = () => {
               <div className="card-body">
                 {/* Followers & Following */}
                 <div className="flex gap-4 mb-6 pb-4">
-                  <div className="flex-1 text-center cursor-pointer hover:bg-base-200 rounded-lg p-3 transition-all">
+                  <div
+                    className="flex-1 text-center cursor-pointer hover:bg-base-200 rounded-lg p-3 transition-all"
+                    onClick={() => {
+                      setFollowModalData({
+                        title: "Followers",
+                        list: profileData.followers || [],
+                      });
+                      setShowFollowModal(true);
+                    }}
+                  >
                     <div className="flex items-center justify-center  text-primary gap-2 mb-1">
                       <span className="text-2xl font-bold">
                         {profileData.followers !== null &&
@@ -184,7 +210,16 @@ const MyProfile = () => {
                     </span>
                   </div>
                   <div className="w-px bg-gray-200"></div>
-                  <div className="flex-1 text-center cursor-pointer hover:bg-base-200 rounded-lg p-3 transition-all">
+                  <div
+                    className="flex-1 text-center cursor-pointer hover:bg-base-200 rounded-lg p-3 transition-all"
+                    onClick={() => {
+                      setFollowModalData({
+                        title: "Following",
+                        list: profileData.following || [],
+                      });
+                      setShowFollowModal(true);
+                    }}
+                  >
                     <div className="flex items-center justify-center gap-2 mb-1 text-primary">
                       <span className="text-2xl font-bold ">
                         {profileData.following !== null &&
@@ -320,7 +355,7 @@ const MyProfile = () => {
                                     From :
                                   </span>
                                   <span className=" font-semibold">
-                                    {trip.startCity}
+                                    {trip.startCountry}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -329,7 +364,9 @@ const MyProfile = () => {
                                     To :
                                   </span>
                                   <span className=" font-semibold">
-                                    {trip.destinationCity}
+                                    {trip.destinationState +
+                                      ", " +
+                                      trip.destinationCountry}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -480,13 +517,19 @@ const MyProfile = () => {
                       <div className="flex items-center gap-1">
                         <TbWorld className="text-neutral" />
                         <span className="font-medium text-neutral">From :</span>
-                        <span className="font-semibold">{trip.startCity}</span>
+                        <span className="font-semibold">
+                          {trip.startCountry}
+                        </span>
                       </div>
                       <div className="flex items-center gap-1">
                         <MdOutlineLocationOn className="text-neutral" />
                         <span className="font-medium text-neutral">To :</span>
                         <span className="font-semibold">
-                          {trip.destinationCity}
+                          {trip.destinationCity +
+                            ", " +
+                            trip.destinationState +
+                            ", " +
+                            trip.destinationCountry}
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
@@ -546,7 +589,7 @@ const MyProfile = () => {
                         className="btn btn-outline btn-primary btn-sm"
                         onClick={() => {
                           setShowAllTripsModal(false);
-                          handleViewInvitations(trip._id);
+                          handleViewInvitations(trip.tripRequests);
                         }}
                       >
                         View Invitations
@@ -555,6 +598,63 @@ const MyProfile = () => {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Followers/Following Modal */}
+      {showFollowModal && (
+        <div className="modal modal-open backdrop-blur-sm">
+          <div className="modal-box max-w-md bg-white shadow-2xl rounded-2xl p-0 max-h-[80vh] overflow-hidden">
+            <div className="sticky top-0 bg-linear-to-r from-primary to-secondary p-5 flex items-center justify-between">
+              <h3 className="text-xl font-bold text-white">
+                {followModalData.title}
+              </h3>
+              <button
+                onClick={() => setShowFollowModal(false)}
+                className="btn btn-circle btn-sm bg-white/20 hover:bg-white/30 border-none text-white"
+              >
+                <MdClose size={20} />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto max-h-[calc(80vh-80px)] space-y-3">
+              {followModalData.list.length === 0 ? (
+                <p className="text-center text-gray-400 py-8">
+                  No {followModalData.title.toLowerCase()} yet
+                </p>
+              ) : (
+                followModalData.list.map((person, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-base-100 cursor-pointer"
+                    onClick={() => {
+                      setShowFollowModal(false);
+                      navigate(`/users/${person._id}`);
+                    }}
+                  >
+                    <div className="avatar">
+                      <div className="w-12 h-12 rounded-full ring ring-primary ring-offset-1">
+                        <img
+                          src={person.profilephoto}
+                          alt={person.firstname}
+                          className="object-cover"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-primary">
+                        {person.firstname} {person.lastname}
+                      </p>
+                      {person.shortbio && (
+                        <p className="text-xs text-gray-500 truncate max-w-[200px]">
+                          {person.shortbio}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

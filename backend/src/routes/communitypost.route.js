@@ -4,6 +4,7 @@ import {
   getAllCommunityPosts,
   getCommunityPostsByUser,
   likeCommunityPost,
+  guestLikeCommunityPost,
   getCommunityStats,
   getCommunityPostById,
   deleteCommunityPost,
@@ -28,6 +29,7 @@ router.route("/:id").delete(verifyUserOrAdmin, deleteCommunityPost);
 router.route("/:id").patch(verifyUserOrAdmin, updateCommunityPost);
 router.route("/:id").get(getCommunityPostById);
 router.route("/:id/like").post(verifyJWT, likeCommunityPost);
+router.route("/:id/guest-like").post(guestLikeCommunityPost);
 router.route("/user/:id").get(getCommunityPostsByUser);
 
 export default router;

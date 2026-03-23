@@ -9,6 +9,9 @@ import {
   MdDelete,
   MdAdd,
   MdPeople,
+  MdNotifications,
+  MdClose,
+  MdDeleteOutline,
 } from "react-icons/md";
 import useAdminStore from "@stores/admin-store";
 
@@ -37,6 +40,57 @@ const Settings = () => {
   });
   const [creating, setCreating] = useState(false);
 
+  const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [notifMessage, setNotifMessage] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const handleDeleteNotification = async (id) => {
+    try {
+      const res = await axios.delete(
+        API_PATHS.NOTIFICATION.DELETE_NOTIFICATION(id),
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
+      );
+      setNotifications((prev) => prev.filter((n) => n._id !== id));
+      toast.success(res.data.message);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to delete notification",
+      );
+    }
+  };
+
+  const handleAddNotification = async () => {
+    if (!notifMessage.trim()) {
+      toast.error("Message is required");
+      return;
+    }
+    setSending(true);
+    try {
+      const response = await axios.post(
+        API_PATHS.NOTIFICATION.BROADCAST_NOTIFICATION,
+        { message: notifMessage },
+        { headers: { Authorization: `Bearer ${accessToken}` } },
+      );
+      const saved = response.data.data;
+      setNotifications((prev) => [
+        { id: saved._id, message: notifMessage, createdAt: saved.createdAt },
+        ...prev,
+      ]);
+      setNotifMessage("");
+      setIsNotifModalOpen(false);
+      toast.success("Notification sent to all users");
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to send notification",
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
   const { accessToken, admin } = useAdminStore();
 
   // ── Fetch all admins ────────────────────────────────────────────
@@ -55,8 +109,20 @@ const Settings = () => {
     }
   };
 
+  const fetchNotification = async () => {
+    try {
+      const response = await axios.get(API_PATHS.NOTIFICATION.ADMIN_GET, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      setNotifications(response.data.data || []);
+    } catch (error) {
+      console.error("Failed to fetch notifications:", error);
+    }
+  };
+
   useEffect(() => {
     if (activeTab === "Admin management") fetchAdmins();
+    if (activeTab === "Notifications") fetchNotification();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
@@ -320,10 +386,123 @@ const Settings = () => {
         </div>
       )}
 
+      {/* Notifications Panel */}
+      {activeTab === "Notifications" && (
+        <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="flex items-start justify-between mb-5">
+            <div>
+              <h2 className="text-lg font-bold text-[#0B4B54]">
+                Notifications
+              </h2>
+              <p className="text-sm text-gray-500 mt-0.5">
+                Broadcast platform-wide notifications to users or admins.
+              </p>
+            </div>
+            <button
+              onClick={() => setIsNotifModalOpen(true)}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-white bg-[#0B4B54] hover:bg-[#2A777C] transition-colors"
+            >
+              <MdAdd size={16} />
+              Add Notification
+            </button>
+          </div>
+
+          {notifications.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+              <MdNotifications size={40} className="opacity-30 mb-2" />
+              <p className="text-sm">No notifications yet</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {notifications.map((n) => (
+                <div
+                  key={n._id}
+                  className="flex items-start gap-3 p-4 rounded-xl bg-[#EEF7F1] text-[#0B4B54] border border-[#B0D3D4]"
+                >
+                  <MdNotifications size={18} className="mt-0.5 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm">{n.message}</p>
+                    <p className="text-xs mt-1 opacity-50">
+                      {new Date(n.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleDeleteNotification(n._id)}
+                    className="shrink-0 text-red-400 hover:text-red-600 transition-colors"
+                    title="Delete"
+                  >
+                    <MdDeleteOutline size={18} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Placeholder for other tabs */}
-      {activeTab !== "Admin management" && (
+      {activeTab !== "Admin management" && activeTab !== "Notifications" && (
         <div className="bg-white rounded-xl shadow-sm p-10 flex items-center justify-center text-gray-400 text-sm">
           {activeTab} settings coming soon...
+        </div>
+      )}
+
+      {/* Add Notification Modal */}
+      {isNotifModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ backgroundColor: "rgba(0,0,0,0.45)" }}
+          onClick={() => setIsNotifModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-[#0B4B54]">
+                Add Notification
+              </h2>
+              <button
+                onClick={() => setIsNotifModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <MdClose size={20} />
+              </button>
+            </div>
+
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-[#0B4B54] mb-1">
+                Message
+              </label>
+              <textarea
+                rows={4}
+                placeholder="Write your notification message..."
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[#B0D3D4] bg-[#EEF7F1] text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2A777C] resize-none"
+                value={notifMessage}
+                onChange={(e) => setNotifMessage(e.target.value)}
+              />
+            </div>
+
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setIsNotifModalOpen(false)}
+                className="px-5 py-2 rounded-lg text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleAddNotification}
+                disabled={sending}
+                className="px-5 py-2 rounded-lg text-sm font-medium text-white bg-[#0B4B54] hover:bg-[#2A777C] transition-colors disabled:opacity-60"
+              >
+                {sending ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  "Send Notification"
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

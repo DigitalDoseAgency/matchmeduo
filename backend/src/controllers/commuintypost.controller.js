@@ -1,5 +1,7 @@
 import CommunityPost from "../models/communitypost.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import { sendNotification } from "../utils/notify.js";
+import { io, users } from "../socket.js";
 
 export const createCommunityPost = async (req, res) => {
   try {
@@ -94,13 +96,14 @@ export const likeCommunityPost = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user._id;
-
+    console.log(id, userId);
     const post = await CommunityPost.findById(id);
     if (!post) {
       return res.status(404).json({ message: "Post not found" });
     }
 
     const likeIndex = post.likes.indexOf(userId);
+
     if (likeIndex === -1) {
       post.likes.push(userId);
     } else {
@@ -108,6 +111,17 @@ export const likeCommunityPost = async (req, res) => {
     }
 
     await post.save();
+
+    if (likeIndex === -1) {
+      await sendNotification(
+        io,
+        users,
+        post.author.toString(),
+        "communityPost",
+        `${req.user.firstname} ${req.user.lastname} liked your post!`,
+        { postId: id },
+      );
+    }
 
     return res.status(200).json({
       message:
@@ -120,6 +134,29 @@ export const likeCommunityPost = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+export const guestLikeCommunityPost = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { action } = req.body;
+
+    const post = await CommunityPost.findById(id);
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    if (action === "unlike" && post.guestLikes > 0) {
+      post.guestLikes -= 1;
+    } else if (action === "like") {
+      post.guestLikes += 1;
+    }
+
+    await post.save();
+    return res.status(200).json({ guestLikes: post.guestLikes });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 export const getCommunityPostsByUser = async (req, res) => {
   try {
     const { id } = req.params;

@@ -4,13 +4,15 @@ import { IoArrowBack } from "react-icons/io5";
 import axios from "axios";
 import { API_PATHS } from "@utils/config";
 import useUserStore from "@stores/user-store.js";
-import { connectionWS } from "../../ws.js";
+import { useSocket } from "../../hooks/useSocket";
 
 const ChatSidebar = ({ selectedUser, setSelectedUser, isMobile, onBack }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [users, setUsers] = useState([]);
   const [onlineUsers, setOnlineUsers] = useState([]);
-  const { accessToken } = useUserStore();
+  const { accessToken, user } = useUserStore();
+  const socket = useSocket();
+
   useEffect(() => {
     const fetchFollowersAndFollowings = async () => {
       try {
@@ -35,14 +37,10 @@ const ChatSidebar = ({ selectedUser, setSelectedUser, isMobile, onBack }) => {
 
     fetchFollowersAndFollowings();
 
-    // Listen for online users
-    const socket = connectionWS(accessToken);
-    socket.on("online_users", (users) => {
-      setOnlineUsers(users);
-    });
-
-    return () => socket.disconnect();
-  }, []);
+    if (!socket) return;
+    socket.on("online_users", (users) => setOnlineUsers(users));
+    return () => socket.off("online_users");
+  }, [socket]);
 
   return (
     <div

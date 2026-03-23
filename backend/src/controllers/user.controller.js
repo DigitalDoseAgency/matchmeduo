@@ -322,7 +322,10 @@ export const refreshAccessToken = async (req, res) => {
 export const getUserById = async (req, res) => {
   try {
     const { id } = req.params;
-    const user = await User.findById(id).select("-refreshToken -__v");
+    const user = await User.findById(id)
+      .populate("followers", "firstname lastname profilephoto")
+      .populate("following", "firstname lastname profilephoto")
+      .select("-refreshToken -__v");
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -696,6 +699,42 @@ export const deleteAccount = async (req, res) => {
   }
 };
 
+export const followUnfollowUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const currentUserId = req.user._id;
+
+    if (id === currentUserId.toString()) {
+      return res.status(400).json({ message: "You cannot follow yourself" });
+    }
+
+    const targetUser = await User.findById(id);
+    if (!targetUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const isFollowing = targetUser.followers.includes(currentUserId);
+
+    if (isFollowing) {
+      await User.findByIdAndUpdate(id, { $pull: { followers: currentUserId } });
+      await User.findByIdAndUpdate(currentUserId, { $pull: { following: id } });
+      return res
+        .status(200)
+        .json({ message: "Unfollowed successfully", isFollowing: false });
+    } else {
+      await User.findByIdAndUpdate(id, { $push: { followers: currentUserId } });
+      await User.findByIdAndUpdate(currentUserId, { $push: { following: id } });
+      return res
+        .status(200)
+        .json({ message: "Followed successfully", isFollowing: true });
+    }
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
 export const deactivateAccount = async (req, res) => {
   try {
     const userId = req.user._id;
@@ -718,6 +757,58 @@ export const deactivateAccount = async (req, res) => {
     return res.status(200).json({
       message: "Account deactivated successfully",
       data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+export const getFavouriteBuddy = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const user = await User.findById(userId).populate(
+      "favorites",
+      "firstname lastname profilephoto country shortbio",
+    );
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    return res.status(200).json({ data: user });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};
+
+export const updateFavouriteBuddy = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { buddyId } = req.body;
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const isFavorite = user.favorites.includes(buddyId);
+    if (isFavorite) {
+      user.favorites = user.favorites.filter(
+        (favoriteId) => favoriteId.toString() !== buddyId,
+      );
+    } else {
+      user.favorites.push(buddyId);
+    }
+
+    await user.save();
+
+    return res.status(200).json({
+      message: isFavorite ? "Removed from favorites" : "Added to favorites",
+      user,
     });
   } catch (error) {
     return res.status(500).json({

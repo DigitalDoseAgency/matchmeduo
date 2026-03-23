@@ -17,6 +17,10 @@ const communityPostSchema = new mongoose.Schema(
       type: [{type: mongoose.Schema.Types.ObjectId, ref: "User"}],
       default: [],
     },
+    guestLikes: {
+      type: Number,
+      default: 0,
+    },
     shareCount: {
       type: Number,
       default: 0,

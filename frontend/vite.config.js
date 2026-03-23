@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   server: { proxy: { "/api": "http://localhost:3000/" } },
   plugins: [react(), tailwindcss()],
-  base: "./",
+  base: "/",
   resolve: {
     alias: {
       "@pages": "/src/pages",
@@ -14,6 +14,7 @@ export default defineConfig({
       "@assets": "/src/assets",
       "@utils": "/src/utils",
       "@stores": "/src/stores",
+      "@hooks": "/src/hooks",
     },
   },
 });

@@ -2,6 +2,8 @@ import { Ticket } from "../models/ticket.model.js";
 import { Admin } from "../models/admin.model.js";
 import * as fs from "fs";
 import cron from "node-cron";
+import { io, users } from "../socket.js";
+import { sendNotification } from "../utils/notify.js";
 
 export const createTicket = async (req, res) => {
   try {
@@ -101,6 +103,15 @@ export const updateTicketStatus = async (req, res) => {
 
     if (!ticket) {
       return res.status(404).json({ message: "Ticket not found" });
+    }
+    if (status) {
+      await sendNotification(
+        io,
+        users,
+        ticket.userId,
+        "ticket",
+        `Your Ticket ${ticket.subject} status is updated to ${status}`,
+      );
     }
 
     return res

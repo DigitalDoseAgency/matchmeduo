@@ -73,7 +73,7 @@ const TripForm = () => {
 
         // Set cities for India
         if (
-          tripData.destinationCountry === "India" &&
+          tripData.destinationCountry === "india" &&
           tripData.destinationState
         ) {
           setDestCities(indiaCitiesData[tripData.destinationState] || []);
@@ -107,7 +107,7 @@ const TripForm = () => {
     // Update cities when state changes (for India)
     if (
       name === "destinationState" &&
-      formData.destinationCountry === "India"
+      formData.destinationCountry === "india"
     ) {
       const stateCities = indiaCitiesData[value] || [];
       setDestCities(stateCities);
@@ -124,7 +124,7 @@ const TripForm = () => {
       newErrors.destinationCountry = "Destination country is required";
     if (!formData.destinationState)
       newErrors.destinationState = "Destination state is required";
-    if (formData.destinationCountry === "India" && !formData.destinationCity)
+    if (formData.destinationCountry === "india" && !formData.destinationCity)
       newErrors.destinationCity = "Destination city is required";
     if (!formData.departureDate)
       newErrors.departureDate = "Departure date is required";

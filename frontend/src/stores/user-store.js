@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { disconnectSocket } from "../hooks/useSocket";
 
 const getCookie = (name) => {
   const value = `; ${document.cookie}`;
@@ -35,6 +36,7 @@ const useUserStore = create((set) => ({
   refreshToken: initialRefreshToken,
   isAuthenticated: initialUser != null,
   isValidating: false,
+  notifications: [],
   login: (user) => {
     localStorage.setItem("user", JSON.stringify(user));
     set({
@@ -46,16 +48,31 @@ const useUserStore = create((set) => ({
   },
   logout: () => {
     localStorage.removeItem("user");
+    disconnectSocket();
     set({
       user: null,
       accessToken: null,
       refreshToken: null,
       isAuthenticated: false,
+      notifications: [],
     });
   },
   updateUser: (userData) => {
     set({ user: userData });
   },
+  setNotifications: (notifications) => set({ notifications }),
+  addNotification: (notification) =>
+    set((state) => ({ notifications: [notification, ...state.notifications] })),
+  markRead: (id) =>
+    set((state) => ({
+      notifications: state.notifications.map((n) =>
+        n._id === id ? { ...n, isRead: true } : n
+      ),
+    })),
+  markAllRead: () =>
+    set((state) => ({
+      notifications: state.notifications.map((n) => ({ ...n, isRead: true })),
+    })),
 }));
 
 export default useUserStore;

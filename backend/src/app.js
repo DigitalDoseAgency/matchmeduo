@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
 //routes
 import userRouter from "./routes/user.route.js";
 import tripRouter from "./routes/trip.route.js";
@@ -15,6 +16,8 @@ import ticketChatRouter from "./routes/ticketChat.route.js";
 import subscriptionRouter from "./routes/subscription.route.js";
 import addOnsRouter from "./routes/addOns.route.js";
 import couponRouter from "./routes/coupon.route.js";
+import userRequestRouter from "./routes/userRequest.route.js";
+import notificationRouter from "./routes/notification.route.js";
 
 const app = express();
 
@@ -42,7 +45,10 @@ app.use("/api/v1/ticketChat", ticketChatRouter);
 app.use("/api/v1/subscription", subscriptionRouter);
 app.use("/api/v1/addOns", addOnsRouter);
 app.use("/api/v1/coupon", couponRouter);
-
-//http://localhost:8000/api/v1/users/register
+app.use("/api/v1/userRequest", userRequestRouter);
+app.use("/api/v1/notification", notificationRouter);
+app.get(/.*/, (req, res) => {
+  res.sendFile(path.resolve("client", "index.html"));
+});
 
 export { app };

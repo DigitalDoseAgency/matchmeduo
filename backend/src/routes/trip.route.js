@@ -8,6 +8,7 @@ import {
   getTripsByUserId,
   getTripwithTripRequests,
   addTravelBuddy,
+  getTravelledBuddy,
 } from "../controllers/trip.controller.js";
 import {
   verifyJWT,
@@ -17,6 +18,7 @@ const router = Router();
 
 router.route("/").post(verifyJWT, createTrip);
 router.route("/all").get(getAllTrips);
+router.route("/getTravelBuddy").get(verifyJWT, getTravelledBuddy);
 router
   .route("/tripwithrequests/:id")
   .get(verifyUserOrAdmin, getTripwithTripRequests);

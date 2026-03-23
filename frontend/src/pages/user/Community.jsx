@@ -97,7 +97,6 @@ const Community = () => {
   };
 
   const GUEST_LIKES_KEY = "guestLikedPosts";
-
   const getGuestLikes = () =>
     JSON.parse(localStorage.getItem(GUEST_LIKES_KEY) || "[]");
 
@@ -105,11 +104,10 @@ const Community = () => {
     if (!isAuthenticated) {
       const guestLikes = getGuestLikes();
       const alreadyLiked = guestLikes.includes(postId);
-      const action = alreadyLiked ? "unlike" : "like";
       try {
         const response = await axios.post(
           API_PATHS.COMMUNITY.GUEST_LIKE_POST(postId),
-          { action },
+          { action: alreadyLiked ? "unlike" : "like" },
         );
         if (response.status === 200) {
           const updated = alreadyLiked
@@ -136,6 +134,7 @@ const Community = () => {
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       if (response.status === 200) {
+        toast.success(response.data.message);
         setPosts((prevPosts) =>
           prevPosts.map((post) =>
             post._id === postId
@@ -391,7 +390,7 @@ const Community = () => {
                   posts={displayedPosts}
                   isAuthenticated={isAuthenticated}
                   user={user}
-                  guestLikedPosts={JSON.parse(localStorage.getItem("guestLikedPosts") || "[]")}
+                  guestLikedPosts={getGuestLikes()}
                   handleLike={handleLike}
                   handleEdit={handleEdit}
                   handleDelete={handleDelete}

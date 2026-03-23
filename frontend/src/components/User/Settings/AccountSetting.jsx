@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import useUserStore from "../../../stores/user-store";
-import { API_PATHS } from "../../../utils/config";
+import useUserStore from "@stores/user-store";
+import { API_PATHS } from "@utils/config";
 import axios from "axios";
 import toast from "react-hot-toast";
 
