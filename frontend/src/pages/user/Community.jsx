@@ -97,7 +97,8 @@ const Community = () => {
   };
 
   const GUEST_LIKES_KEY = "guestLikedPosts";
-  const getGuestLikes = () => JSON.parse(localStorage.getItem(GUEST_LIKES_KEY) || "[]");
+  const getGuestLikes = () =>
+    JSON.parse(localStorage.getItem(GUEST_LIKES_KEY) || "[]");
 
   const handleLike = async (postId) => {
     if (!isAuthenticated) {
@@ -133,6 +134,7 @@ const Community = () => {
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       if (response.status === 200) {
+        toast.success(response.data.message);
         setPosts((prevPosts) =>
           prevPosts.map((post) =>
             post._id === postId

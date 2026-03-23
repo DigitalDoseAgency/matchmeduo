@@ -13,7 +13,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { API_PATHS, BASE_URL } from "@utils/config";
 import useUserStore from "@stores/user-store";
-import { connectionWS } from "./../../ws.js";
+import { useSocket } from "./../../hooks/useSocket";
 import { IoSend } from "react-icons/io5";
 
 const MyTickets = ({ onBack }) => {
@@ -22,6 +22,7 @@ const MyTickets = ({ onBack }) => {
   const [tickets, setTickets] = useState([]);
   const [isLoadingTickets, setIsLoadingTickets] = useState(false);
   const { accessToken, user } = useUserStore();
+  const socket = useSocket();
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState("");
   const socketRef = useRef(null);
@@ -93,15 +94,14 @@ const MyTickets = ({ onBack }) => {
   }, [accessToken]);
 
   useEffect(() => {
-    socketRef.current = connectionWS(accessToken);
-    socketRef.current.on("connection", () => {});
+    if (!socket) return;
+    socketRef.current = socket;
     socketRef.current.emit(
       "ticket-messages:load",
       selectedTicket?.adminId._id,
       selectedTicket?._id,
     );
     socketRef.current.on("ticket-messages:initial", ({ res }) => {
-      //console.log(res);
       const formattedMsg = res.map((msg) => ({
         id: msg._id,
         sender_id: msg.senderId,
@@ -112,16 +112,14 @@ const MyTickets = ({ onBack }) => {
       }));
       setMessages(formattedMsg);
     });
-    //=========================
     socketRef.current.on("ticket-message:receive", (data) => {
-      // console.log(data);
       setMessages((prev) => [...prev, data]);
     });
-    // }
-    return function () {
-      socketRef.current.disconnect();
+    return () => {
+      socketRef.current.off("ticket-messages:initial");
+      socketRef.current.off("ticket-message:receive");
     };
-  }, [activeView, selectedTicket]);
+  }, [socket, activeView, selectedTicket]);
   useEffect(() => {
     msgEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);

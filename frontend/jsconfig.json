@@ -6,7 +6,8 @@
             "@components/*": ["./src/components/*"],
             "@assets/*": ["./src/assets/*"],
             "@utils/*": ["./src/utils/*"],
-            "@stores/*": ["./src/stores/*"]
+            "@stores/*": ["./src/stores/*"],
+            "@hooks/*":["./src/hooks/*"]
         },
         "module": "CommonJS",
         "target": "es5"

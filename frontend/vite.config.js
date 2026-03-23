@@ -14,6 +14,7 @@ export default defineConfig({
       "@assets": "/src/assets",
       "@utils": "/src/utils",
       "@stores": "/src/stores",
+      "@hooks": "/src/hooks",
     },
   },
 });

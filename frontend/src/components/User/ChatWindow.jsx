@@ -1,31 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import { IoSend, IoArrowBack } from "react-icons/io5";
-import { connectionWS } from "../../ws.js";
+import { useSocket } from "../../hooks/useSocket";
 import useUserStore from "@stores/user-store.js";
 
 const ChatWindow = ({ selectedUser, setSelectedUser, isMobile }) => {
   const [message, setMessage] = useState("");
-  const socketRef = useRef(null);
   const msgEndRef = useRef(null);
-  const { accessToken, user } = useUserStore();
+  const { user } = useUserStore();
+  const socket = useSocket();
   const [messages, setMessages] = useState([]);
   const [onlineState, setOnlineState] = useState([]);
 
   useEffect(() => {
-    // if (!socket.current) {
-    socketRef.current = connectionWS(accessToken);
-    socketRef.current.on("connection", () => {});
-    //console.log(selectedUser);
+    if (!socket) return;
     if (selectedUser) {
-      socketRef.current.emit("messages:load", selectedUser._id);
+      socket.emit("messages:load", selectedUser._id);
     }
-    socketRef.current.on("online_users", (users) => {
-      setOnlineState(users);
-    });
-
-    //===================
-    socketRef.current.on("messages:initial", ({ res }) => {
-      //console.log(res);
+    socket.on("online_users", (users) => setOnlineState(users));
+    socket.on("messages:initial", ({ res }) => {
       const formattedMsg = res.map((msg) => ({
         id: msg._id,
         sender_id: msg.senderId,
@@ -35,26 +27,22 @@ const ChatWindow = ({ selectedUser, setSelectedUser, isMobile }) => {
       }));
       setMessages(formattedMsg);
     });
-    //=========================
-    socketRef.current.on("chat-message:receive", (data) => {
-      // console.log(data);
+    socket.on("chat-message:receive", (data) => {
       setMessages((prev) => [...prev, data]);
     });
-    // }
-    return function () {
-      socketRef.current.disconnect();
+    return () => {
+      socket.off("online_users");
+      socket.off("messages:initial");
+      socket.off("chat-message:receive");
     };
-  }, [selectedUser, accessToken]);
+  }, [socket, selectedUser]);
 
   useEffect(() => {
     msgEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   const handleSendMsg = () => {
-    // if (message.trim()) {
-    //   setMessage();
-    // }
-    socketRef.current.emit("chat-message:send", {
+    socket.emit("chat-message:send", {
       receiver_id: selectedUser._id,
       message,
     });

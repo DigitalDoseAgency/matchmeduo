@@ -18,6 +18,7 @@ import useUserStore from "../../stores/user-store.js";
 import axios from "axios";
 import { API_PATHS } from "../../utils/config";
 import toast from "react-hot-toast";
+import { useSocket } from "../../hooks/useSocket";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -25,7 +26,17 @@ const Navbar = () => {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [isMobileProfileOpen, setIsMobileProfileOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const { isAuthenticated, user, accessToken, logout } = useUserStore();
+  const {
+    isAuthenticated,
+    user,
+    accessToken,
+    logout,
+    notifications,
+    setNotifications,
+    addNotification,
+  } = useUserStore();
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const socket = useSocket();
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -34,6 +45,17 @@ const Navbar = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!socket) return;
+    socket.emit("notifications:load");
+    socket.on("notifications:initial", (data) => setNotifications(data));
+    socket.on("notification:new", (notif) => addNotification(notif));
+    return () => {
+      socket.off("notifications:initial");
+      socket.off("notification:new");
+    };
+  }, [socket]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -99,8 +121,13 @@ const Navbar = () => {
             Go Premium
           </Link>
           {isAuthenticated && (
-            <Link to="/notifications">
-              <RiNotificationLine />
+            <Link to="/notifications" className="relative">
+              <RiNotificationLine size={22} />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
             </Link>
           )}
           {isAuthenticated ? (

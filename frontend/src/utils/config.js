@@ -111,6 +111,11 @@ export const API_PATHS = {
     GET_BY_ID: (id) => `/api/v1/coupon/${id}`,
     VALIDATE_COUPON: `/api/v1/coupon/validate`,
   },
+  NOTIFICATION: {
+    BROADCAST_NOTIFICATION: `/api/v1/notification/broadcast`,
+    ADMIN_GET: `/api/v1/notification/admin`,
+    DELETE_NOTIFICATION: (id) => `/api/v1/notification/${id}`,
+  },
 };
 export const getStatusColor = (status) => {
   switch (status) {

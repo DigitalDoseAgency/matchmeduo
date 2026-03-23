@@ -17,7 +17,7 @@ const MyBuddies = () => {
   const [loadingFavourites, setLoadingFavourites] = useState(false);
   const [travelledBuddies, setTravelledBuddies] = useState([]);
   const [loadingTravelled, setLoadingTravelled] = useState(false);
-  const { accessToken } = useUserStore();
+  const { accessToken, updateUser } = useUserStore();
 
   const fetchTravelledBuddy = async () => {
     setLoadingTravelled(true);
@@ -80,6 +80,7 @@ const MyBuddies = () => {
       );
       console.log(res);
       toast.success(res.data.message);
+      updateUser(res.data.data);
       setRequests((prev) => prev.filter((r) => r._id !== id));
     } catch (err) {
       console.error("Accept failed:", err);

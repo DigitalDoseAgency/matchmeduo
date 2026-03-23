@@ -355,7 +355,7 @@ const MyProfile = () => {
                                     From :
                                   </span>
                                   <span className=" font-semibold">
-                                    {trip.startCity}
+                                    {trip.startCountry}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -364,7 +364,9 @@ const MyProfile = () => {
                                     To :
                                   </span>
                                   <span className=" font-semibold">
-                                    {trip.destinationCity}
+                                    {trip.destinationState +
+                                      ", " +
+                                      trip.destinationCountry}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -515,13 +517,19 @@ const MyProfile = () => {
                       <div className="flex items-center gap-1">
                         <TbWorld className="text-neutral" />
                         <span className="font-medium text-neutral">From :</span>
-                        <span className="font-semibold">{trip.startCity}</span>
+                        <span className="font-semibold">
+                          {trip.startCountry}
+                        </span>
                       </div>
                       <div className="flex items-center gap-1">
                         <MdOutlineLocationOn className="text-neutral" />
                         <span className="font-medium text-neutral">To :</span>
                         <span className="font-semibold">
-                          {trip.destinationCity}
+                          {trip.destinationCity +
+                            ", " +
+                            trip.destinationState +
+                            ", " +
+                            trip.destinationCountry}
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
@@ -581,7 +589,7 @@ const MyProfile = () => {
                         className="btn btn-outline btn-primary btn-sm"
                         onClick={() => {
                           setShowAllTripsModal(false);
-                          handleViewInvitations(trip._id);
+                          handleViewInvitations(trip.tripRequests);
                         }}
                       >
                         View Invitations
