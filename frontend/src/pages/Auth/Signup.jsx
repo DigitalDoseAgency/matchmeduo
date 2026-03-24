@@ -178,9 +178,10 @@ const Signup = ({ onSignupSuccess }) => {
       // console.error("Error during registration:", error);
       setIsDisabled(false);
       if (error instanceof AxiosError) {
-        toast.error(error.response.data.message);
+        toast.error(error.response?.data?.message || "Registration failed");
+      } else {
+        toast.error("An unexpected error occurred");
       }
-      toast.error(error);
     }
 
     // Add your form submission logic here
@@ -362,8 +363,8 @@ const Signup = ({ onSignupSuccess }) => {
             className="select border border-white/30 bg-white text-primary w-32"
           >
             {countryCodes.map((country) => (
-              <option key={country.iso} value={country.code}>
-                {country.iso} {country.code}
+              <option key={country.iso} value={country.dial_code}>
+                {country.iso} {country.dial_code}
               </option>
             ))}
           </select>

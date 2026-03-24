@@ -21,6 +21,7 @@ import Hero from "@components/shared/Hero";
 import axios from "axios";
 import { API_PATHS } from "@utils/config";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 
 const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState({
@@ -29,6 +30,7 @@ const Dashboard = () => {
     randomUsers: [],
   });
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -278,7 +280,10 @@ const Dashboard = () => {
               </p>
             </div>
             <div className="mb-10">
-              <button className="btn bg-white text-primary md:ml-8">
+              <button
+                className="btn bg-white text-primary md:ml-8"
+                onClick={() => navigate("/discover")}
+              >
                 View more{" "}
                 <span>
                   <RxArrowRight />

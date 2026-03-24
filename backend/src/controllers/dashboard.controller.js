@@ -5,7 +5,10 @@ export const dashboardData = async (req, res) => {
   try {
     const [totalUsers, randomUsers, totalTrips] = await Promise.all([
       User.countDocuments(),
-      User.aggregate([{ $sample: { size: 4 } }]),
+      User.aggregate([
+        { $sample: { size: 4 } },
+        { $match: { verified: "verified" } },
+      ]),
       Trip.countDocuments({
         departureDate: { $lte: new Date() },
       }),
