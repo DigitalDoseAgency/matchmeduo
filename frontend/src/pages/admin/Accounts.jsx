@@ -44,7 +44,7 @@ const Accounts = () => {
     const matchesSearch =
       fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (user.email ?? "").toLowerCase().includes(searchTerm.toLowerCase());
-    const userStatus = user.verified ? "Verified" : "Unverified";
+    const userStatus = user.verified === "verified" ? "Verified" : "Unverified";
     const matchesStatus = statusFilter === "All" || userStatus === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -60,17 +60,21 @@ const Accounts = () => {
       : "Unknown";
     if (!monthMap[month])
       monthMap[month] = { month, verified: 0, unverified: 0 };
-    user.verified ? monthMap[month].verified++ : monthMap[month].unverified++;
+    user.verified === "verified"
+      ? monthMap[month].verified++
+      : monthMap[month].unverified++;
   });
   const registrationData = Object.values(monthMap);
 
   // Build pie chart data
-  const verifiedCount = users.filter((u) => u.verified).length;
+  const verifiedCount = users.filter((u) => u.verified === "verified").length;
+  const pendingCount = users.filter((u) => u.verified === "pending").length;
+
   const pieData = [
     { name: "Verified", value: verifiedCount, color: "#2A777C" },
     {
-      name: "Unverified",
-      value: users.length - verifiedCount,
+      name: "Pending",
+      value: pendingCount,
       color: "#F8B920",
     },
   ];
@@ -233,13 +237,12 @@ const Accounts = () => {
                   <td>
                     <span
                       className={`badge badge-sm ${
-                        user.verified
+                        user.verified === "verified"
                           ? "badge-primary text-white "
                           : "badge-base-300 "
                       }`}
                     >
-                      {/* {user.verified} */}
-                      {user.verified ? "Verified" : "Unverified"}
+                      {user.verified}
                     </span>
                   </td>
                   <td>

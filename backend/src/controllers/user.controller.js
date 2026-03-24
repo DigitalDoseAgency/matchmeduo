@@ -817,3 +817,17 @@ export const updateFavouriteBuddy = async (req, res) => {
     });
   }
 };
+
+export const verifiedUser = async (req, res) => {
+  try {
+    const user = await User.find({
+      verified: "verified",
+    }).select("-refreshToken -__v");
+    return res.status(200).json({ data: user });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+};

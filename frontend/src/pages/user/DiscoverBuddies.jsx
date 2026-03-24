@@ -41,7 +41,7 @@ const DiscoverBuddies = () => {
 
   const fetchData = useCallback(async () => {
     try {
-      const response = await axios.get(API_PATHS.USER.ALLUSERS);
+      const response = await axios.get(API_PATHS.USER.VERIFIED_USER);
       setBuddies(response.data.data || []);
     } catch (error) {
       console.error("Failed to fetch buddies:", error);

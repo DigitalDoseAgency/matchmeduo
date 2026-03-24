@@ -27,6 +27,7 @@ export const API_PATHS = {
   USER: {
     USER_BY_ID: (id) => `/api/v1/users/user/${id}`,
     ALLUSERS: `/api/v1/users/allusers`,
+    VERIFIED_USER: `/api/v1/users/verifiedUser`,
     UPDATE_KYCPROFILE_VERIFIED: `/api/v1/users/updateUserVerified`,
     GET_FOLLOWER_FOLLOWING: `/api/v1/users/followerfollowing`,
     GET_FAVOURITE_BUDDY: `/api/v1/users/favouritesBuddy`,

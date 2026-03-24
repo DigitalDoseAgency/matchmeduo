@@ -19,6 +19,7 @@ import {
   deleteAccount,
   getFavouriteBuddy,
   updateFavouriteBuddy,
+  verifiedUser,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJWT, verifyAdminJWT } from "../middlewares/auth.middleware.js";
@@ -39,6 +40,7 @@ router.route("/login-verification").post(loginVerification);
 router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/refresh-token").post(refreshAccessToken);
 router.route("/allUsers").get(getAllUser);
+router.route("/verifiedUser").get(verifiedUser);
 router.route("/followerfollowing").get(verifyJWT, getFollowingFollowers);
 router.route("/favouritesBuddy").get(verifyJWT, getFavouriteBuddy);
 router
