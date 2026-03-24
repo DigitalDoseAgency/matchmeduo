@@ -1,5 +1,8 @@
 import CommunityPost from "../models/communitypost.model.js";
-import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import {
+  deleteFromCloudinary,
+  uploadOnCloudinary,
+} from "../utils/cloudinary.js";
 import { sendNotification } from "../utils/notify.js";
 import { io, users } from "../socket.js";
 
@@ -64,6 +67,9 @@ export const deleteCommunityPost = async (req, res) => {
   try {
     const { id } = req.params;
     console.log(id);
+    const postimg = await CommunityPost.findOne(id);
+    const deleteurl = [deleteFromCloudinary(postimg.postImg)];
+    await Promise.all(deleteurl);
     const post = await CommunityPost.findByIdAndDelete(id);
     if (!post) {
       return res.status(404).json({ message: "Post not found" });

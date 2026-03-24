@@ -111,6 +111,11 @@ export const API_PATHS = {
     GET_BY_ID: (id) => `/api/v1/coupon/${id}`,
     VALIDATE_COUPON: `/api/v1/coupon/validate`,
   },
+  GALLERY: {
+    ADD_IMAGE: `/api/v1/gallery`,
+    GET_GALLERY: (id) => `/api/v1/gallery/${id}`,
+    DELETE_IMAGE: `/api/v1/gallery/delete-image`,
+  },
   NOTIFICATION: {
     BROADCAST_NOTIFICATION: `/api/v1/notification/broadcast`,
     ADMIN_GET: `/api/v1/notification/admin`,

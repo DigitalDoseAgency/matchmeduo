@@ -81,6 +81,9 @@ export const updateBlog = async (req, res) => {
 export const deleteBlog = async (req, res) => {
   try {
     const { id } = req.params;
+    const BlogImg = await Blog.findOne(id);
+    const deleteurl = [deleteFromCloudinary(BlogImg.blogImg)];
+    await Promise.all(deleteurl);
 
     const blog = await Blog.findByIdAndDelete(id);
     if (!blog) {

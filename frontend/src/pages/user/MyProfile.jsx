@@ -26,6 +26,7 @@ import {
   TbWorld,
 } from "react-icons/tb";
 import { HiUserGroup, HiUsers } from "react-icons/hi";
+import { useRef } from "react";
 import { useNavigate } from "react-router";
 import CommunityPost from "../../components/shared/CommunityPost";
 import Gallery from "@components/shared/Gallery";
@@ -40,6 +41,10 @@ const MyProfile = () => {
   const navigate = useNavigate();
   const [upcomingTrips, setUpcomingTrips] = useState([]);
   const [images, setImages] = useState([]);
+  const [showGalleryModal, setShowGalleryModal] = useState(false);
+  const [previewFiles, setPreviewFiles] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef(null);
   const [communityPost, setCommunityPost] = useState([]);
   const [selectedTripRequests, setSelectedTripRequests] = useState([]);
   const [showRequestsModal, setShowRequestsModal] = useState(false);
@@ -89,6 +94,68 @@ const MyProfile = () => {
     }
   };
 
+  const fetchGallery = async () => {
+    try {
+      const res = await axios.get(API_PATHS.GALLERY.GET_GALLERY(user._id));
+
+      setImages(res.data.gallery.images || []);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleFileSelect = (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    const remaining = 6 - images.length;
+    const toPreview = files.slice(0, remaining).map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }));
+    setPreviewFiles(toPreview);
+    setShowGalleryModal(true);
+    e.target.value = "";
+  };
+
+  const handleUploadImages = async () => {
+    if (!previewFiles.length) return;
+    setUploading(true);
+    const formData = new FormData();
+    previewFiles.forEach(({ file }) => formData.append("images", file));
+    try {
+      const res = await axios.post(API_PATHS.GALLERY.ADD_IMAGE, formData, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      toast.success(
+        `${previewFiles.length} image${previewFiles.length > 1 ? "s" : ""} added to gallery`,
+      );
+      setImages(res.data.data?.images || []);
+      setShowGalleryModal(false);
+      setPreviewFiles([]);
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to add images");
+    }
+    setUploading(false);
+  };
+
+  const handleDeleteImage = async (imageUrl) => {
+    try {
+      const res = await axios.delete(API_PATHS.GALLERY.DELETE_IMAGE, {
+        data: { imageUrl },
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      setImages(res.data.data?.images || []);
+      toast.success("Image deleted");
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to delete image");
+    }
+  };
+
   const fetchCommunityPosts = async () => {
     try {
       const response = await axios.get(
@@ -115,6 +182,7 @@ const MyProfile = () => {
     fetchProfile(user._id);
     fetchupcomingtrips();
     fetchCommunityPosts();
+    fetchGallery();
     setLoading(false);
   }, [user]);
   if (loading) {
@@ -444,9 +512,89 @@ const MyProfile = () => {
             </div>
           </div>
         </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={handleFileSelect}
+        />
+        <Gallery
+          images={images}
+          onAddImage={() => fileInputRef.current?.click()}
+          onDeleteImage={handleDeleteImage}
+        />
+        {/* Gallery Upload Modal */}
+        {showGalleryModal && (
+          <div className="modal modal-open backdrop-blur-sm">
+            <div className="modal-box max-w-2xl bg-white shadow-2xl rounded-2xl p-0 overflow-hidden">
+              <div className="sticky top-0 bg-linear-to-r from-primary to-secondary p-5 flex items-center justify-between">
+                <h3 className="text-xl font-bold text-white">Add to Gallery</h3>
+                <button
+                  onClick={() => {
+                    setShowGalleryModal(false);
+                    setPreviewFiles([]);
+                  }}
+                  className="btn btn-circle btn-sm bg-white/20 hover:bg-white/30 border-none text-white"
+                >
+                  <MdClose size={20} />
+                </button>
+              </div>
 
-        <Gallery images={images} />
-        {/* Coummunity section */}
+              <div className="p-6">
+                <div className="grid grid-cols-3 gap-3 mb-6">
+                  {previewFiles.map((item, index) => (
+                    <div
+                      key={index}
+                      className="relative aspect-square rounded-lg overflow-hidden group"
+                    >
+                      <img
+                        src={item.preview}
+                        alt={`preview-${index}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        onClick={() =>
+                          setPreviewFiles((prev) =>
+                            prev.filter((_, i) => i !== index),
+                          )
+                        }
+                        className="absolute top-1 right-1 btn btn-circle btn-xs bg-red-500 hover:bg-red-600 border-none text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <MdClose size={12} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex justify-end gap-3">
+                  <button
+                    className="btn btn-outline btn-sm"
+                    onClick={() => {
+                      setShowGalleryModal(false);
+                      setPreviewFiles([]);
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={handleUploadImages}
+                    disabled={!previewFiles.length || uploading}
+                  >
+                    {uploading ? (
+                      <span className="loading loading-spinner loading-xs" />
+                    ) : null}
+                    Add{" "}
+                    {previewFiles.length > 0 ? `(${previewFiles.length})` : ""}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        . {/* Coummunity section */}
         <div className="max-w-7xl mx-auto mt-6">
           <div className="card bg-white shadow-lg">
             <div className="card-body">

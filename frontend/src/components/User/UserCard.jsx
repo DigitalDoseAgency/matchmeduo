@@ -34,7 +34,7 @@ const UserCard = ({ users }) => {
 
         <button
           onClick={() =>
-            user._id === users?._id
+            user && user._id === users?._id
               ? navigate(`/myprofile`)
               : navigate(`/users/${users._id}`)
           }

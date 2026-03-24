@@ -149,7 +149,7 @@ const Signup = ({ onSignupSuccess }) => {
           "Content-Type": "multipart/form-data",
         },
       });
-      //console.log(response);
+      console.log(response);
       if (response.status === 201) {
         toast.success(response.data.message);
         setFormData({
@@ -174,13 +174,13 @@ const Signup = ({ onSignupSuccess }) => {
         onSignupSuccess();
       }
     } catch (error) {
+      console.log(error);
       // console.error("Error during registration:", error);
       setIsDisabled(false);
       if (error instanceof AxiosError) {
         toast.error(error.response.data.message);
-      } else {
-        toast.error("Something went wrong");
       }
+      toast.error(error);
     }
 
     // Add your form submission logic here

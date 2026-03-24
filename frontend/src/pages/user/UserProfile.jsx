@@ -178,12 +178,21 @@ const UserProfile = () => {
       console.log(error);
     }
   };
+  const fetchGalleryImages = async (id) => {
+    try {
+      const res = await axios.get(API_PATHS.GALLERY.GET_GALLERY(id));
+      if (res.data.gallery) setImages(res.data.gallery.images || []);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   useEffect(() => {
     fetchUserById(id);
     fetchupcomingtrips(id);
     fetchCommunityPosts(id);
     setLoading(false);
+    fetchGalleryImages(id);
   }, []);
   if (loading) {
     return (
@@ -242,7 +251,7 @@ const UserProfile = () => {
                 <MdOutlinePersonAdd size={20} /> Follow
               </button>
             )}
-            {user.following.includes(profileData._id) && (
+            {user?.following?.includes(profileData._id) && (
               <>
                 <button className="btn btn-outline btn-primary btn-sm">
                   <MdOutlineChat size={20} /> Chat
