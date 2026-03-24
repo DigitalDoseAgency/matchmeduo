@@ -18,6 +18,7 @@ import addOnsRouter from "./routes/addOns.route.js";
 import couponRouter from "./routes/coupon.route.js";
 import userRequestRouter from "./routes/userRequest.route.js";
 import notificationRouter from "./routes/notification.route.js";
+import galleryRouter from "./routes/gallery.route.js";
 
 const app = express();
 
@@ -47,6 +48,7 @@ app.use("/api/v1/addOns", addOnsRouter);
 app.use("/api/v1/coupon", couponRouter);
 app.use("/api/v1/userRequest", userRequestRouter);
 app.use("/api/v1/notification", notificationRouter);
+app.use("/api/v1/gallery", galleryRouter);
 app.get(/.*/, (req, res) => {
   res.sendFile(path.resolve("client", "index.html"));
 });

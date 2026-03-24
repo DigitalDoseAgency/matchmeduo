@@ -72,7 +72,7 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ message: "Required fields are missing" });
     }
 
-    if (country === "india" && !idType) {
+    if (country === "India" && !idType) {
       return res.status(400).json({ message: "ID type is required for India" });
     }
 
