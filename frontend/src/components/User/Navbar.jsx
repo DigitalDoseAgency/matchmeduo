@@ -102,7 +102,7 @@ const Navbar = () => {
       } ${isOpen ? "bg-white" : ""} z-100`}
     >
       <nav
-        className={`flex items-center justify-between px-8 py-2 mx-auto ${
+        className={`grid grid-cols-3 items-center px-8 py-2 w-full ${
           isScrolled ? "text-accent" : "text-white"
         }`}
       >
@@ -110,12 +110,15 @@ const Navbar = () => {
           <img src={isScrolled || isOpen ? logodark : logolight} alt="Logo" />
         </Link>
 
-        <div className="hidden md:flex items-center space-x-8 pt-4">
+        <div className="hidden md:flex items-center justify-center gap-8 pt-4">
           {navLinks.map((link) => (
-            <Link key={link.name} to={link.path}>
+            <Link key={link.name} to={link.path} className="whitespace-nowrap">
               {link.name}
             </Link>
           ))}
+        </div>
+
+        <div className="hidden md:flex items-center justify-end gap-4 pt-4">
           <Link to="/subscriptions" className={btnClass}>
             <TbCrown />
             Go Premium
