@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import path from "path";
+import { fs } from "fs";
 //routes
 import userRouter from "./routes/user.route.js";
 import tripRouter from "./routes/trip.route.js";
@@ -22,12 +23,18 @@ import galleryRouter from "./routes/gallery.route.js";
 
 const app = express();
 
+const dir = "./uploads";
+
+if (!fs.existsSync(dir)) {
+  fs.mkdirSync(dir, { recursive: true });
+}
+
 app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use("/", express.static("client"));
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // app.get("/", function (_, res) {
 //   res.send({ checkHealth: "done" });
