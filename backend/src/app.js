@@ -2,7 +2,12 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import path from "path";
-import { fs } from "fs";
+import { fileURLToPath } from "url";
+import * as fs from "node:fs";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 //routes
 import userRouter from "./routes/user.route.js";
 import tripRouter from "./routes/trip.route.js";
