@@ -122,6 +122,12 @@ export const API_PATHS = {
     ADMIN_GET: `/api/v1/notification/admin`,
     DELETE_NOTIFICATION: (id) => `/api/v1/notification/${id}`,
   },
+  USER_SUBSCRIPTIONS: {
+    CREATE_ORDER: `/api/v1/userSubscriptions/create-order`,
+    VERIFY_PAYMENT: `/api/v1/userSubscriptions/verify-payment`,
+    FREE_SUBSCRIPTION: `/api/v1/userSubscriptions/free-subscription`,
+    GET_ALL: `/api/v1/userSubscriptions/all`,
+  },
 };
 export const getStatusColor = (status) => {
   switch (status) {
