@@ -83,6 +83,7 @@ const userSchema = new mongoose.Schema(
       default: "public",
       enum: ["public", "private", "friends_only"],
     },
+    subscription: { type: mongoose.Schema.Types.ObjectId, ref: "UserSubscriptions", default: null },
     active: { type: Boolean, default: true },
     verified: {
       type: String,
