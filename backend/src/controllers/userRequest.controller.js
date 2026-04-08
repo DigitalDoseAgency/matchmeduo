@@ -43,9 +43,9 @@ export const createRequest = async (req, res) => {
   }
 };
 
-export const getRequests = async (req, res) => {
+export const getSpecificUserRequests = async (req, res) => {
   try {
-    const receiverId = req.user._id;
+    const receiverId = req.params.id;
     const requests = await UserRequest.find({ receiverId }).populate(
       "senderId",
       "firstname lastname profilephoto country shortbio",

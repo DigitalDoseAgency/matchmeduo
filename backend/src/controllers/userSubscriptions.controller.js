@@ -144,6 +144,19 @@ export const freeSubscription = async (req, res) => {
   }
 };
 
+export const getUserSubscriptionsByUserId = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const subscriptions = await UserSubscriptions.find({ user: userId })
+      .populate("subscriptions", "planName")
+      .sort({ createdAt: -1 });
+    return res.status(200).json({ data: subscriptions });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: error });
+  }
+};
+
 export const getAllUserSubscriptions = async (req, res) => {
   try {
     const subscriptions = await UserSubscriptions.find()

@@ -181,8 +181,18 @@ export const getCommunityStats = async (req, res) => {
 
     const totalPosts = await CommunityPost.countDocuments();
     const totalLikes = await CommunityPost.aggregate([
-      { $project: { likesCount: { $size: "$likes" } } },
-      { $group: { _id: null, total: { $sum: "$likesCount" } } },
+      {
+        $project: {
+          likesCount: { $size: "$likes" },
+          guestLikes: { $ifNull: ["$guestLikes", 0] },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: { $add: ["$likesCount", "$guestLikes"] } },
+        },
+      },
     ]);
 
     const leaderboard = await CommunityPost.aggregate([

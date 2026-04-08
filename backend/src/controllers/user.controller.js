@@ -1,12 +1,14 @@
 import { User } from "../models/user.model.js";
+import { UserRequest } from "../models/userRequest.model.js";
 import {
   deleteFromCloudinary,
   uploadOnCloudinary,
 } from "../utils/cloudinary.js";
 import jwt from "jsonwebtoken";
-import { REFRESH_TOKEN_SECRET } from "../utils/constant.js";
+import { REFRESH_TOKEN_SECRET, FRONTEND_URL } from "../utils/constant.js";
 import { sendEmail } from "../utils/nodemailer.js";
 import { sendSMS } from "../utils/twilio.js";
+import fs from "fs";
 
 const verifynumberotp = {};
 function generateOTP() {
@@ -149,6 +151,11 @@ export const loginUser = async (req, res) => {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
+      if (!user.active) {
+        return res.status(403).json({
+          message: "Your account has been deactivated. Please contact support.",
+        });
+      }
       if (user.verified !== "verified") {
         return res.status(401).json({ message: "You are not verified user" });
       }
@@ -183,8 +190,11 @@ export const loginUser = async (req, res) => {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-
-      const otp = generateOTP();
+      if (!user.active) {
+        return res.status(403).json({
+          message: "Your account has been deactivated. Please contact support.",
+        });
+      }
       verifynumberotp[mobile] = {
         otp,
         expiresAt: new Date() * 1000 * 60 * 15,
@@ -447,11 +457,26 @@ export const updateIdDocverificationStatus = async (req, res) => {
     }
 
     const emailSubject = "MatchmeDuo KYC ID-Document Verification Update";
-    const emailMessage = isVerified
-      ? "Congratulations! Your ID document is verified in Matchmeduo."
-      : "Your ID document verification has failed in Matchmeduo.";
-
-    sendEmail(user.email, emailSubject, emailMessage);
+    if (isVerified) {
+      sendEmail(
+        user.email,
+        emailSubject,
+        "Congratulations! Your ID document is verified in Matchmeduo.",
+      );
+    } else {
+      const editLink = `${FRONTEND_URL}/edit-registration/${user._id}`;
+      const html = `
+        <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:8px">
+          <h2 style="color:#dc2626">KYC Rejected</h2>
+          <p>Hi <strong>${user.firstname}</strong>,</p>
+          <p>Unfortunately, your <strong>ID document</strong> verification has been rejected by our admin team.</p>
+          <p>Please re-upload a clear, valid copy of your ID document using the link below:</p>
+          <a href="${editLink}" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#0f766e;color:#fff;border-radius:6px;text-decoration:none;font-weight:bold">Re-submit Registration Documents</a>
+          <p style="color:#6b7280;font-size:13px">If the button doesn't work, copy and paste this link: <br/>${editLink}</p>
+          <p>Regards,<br/>MatchMeDuo Team</p>
+        </div>`;
+      sendEmail(user.email, emailSubject, null, html);
+    }
 
     return res.status(200).json({
       message: `ID document verification ${isVerified ? "verified" : "rejected"}`,
@@ -481,11 +506,26 @@ export const updatePassportVerificationStatus = async (req, res) => {
     }
 
     const emailSubject = "MatchmeDuo KYC Passport Verification Update";
-    const emailMessage = isVerified
-      ? "Congratulations! Your passport is verified in Matchmeduo."
-      : "Your passport verification has failed in Matchmeduo.";
-
-    sendEmail(user.email, emailSubject, emailMessage);
+    if (isVerified) {
+      sendEmail(
+        user.email,
+        emailSubject,
+        "Congratulations! Your passport is verified in Matchmeduo.",
+      );
+    } else {
+      const editLink = `${FRONTEND_URL}/edit-registration/${user._id}`;
+      const html = `
+        <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:8px">
+          <h2 style="color:#dc2626">KYC Rejected</h2>
+          <p>Hi <strong>${user.firstname}</strong>,</p>
+          <p>Unfortunately, your <strong>passport</strong> verification has been rejected by our admin team.</p>
+          <p>Please re-upload a clear, valid copy of your passport using the link below:</p>
+          <a href="${editLink}" style="display:inline-block;margin:16px 0;padding:12px 24px;background:#0f766e;color:#fff;border-radius:6px;text-decoration:none;font-weight:bold">Re-submit Registration Documents</a>
+          <p style="color:#6b7280;font-size:13px">If the button doesn't work, copy and paste this link: <br/>${editLink}</p>
+          <p>Regards,<br/>MatchMeDuo Team</p>
+        </div>`;
+      sendEmail(user.email, emailSubject, null, html);
+    }
 
     return res.status(200).json({
       message: `Passport verification ${isVerified ? "verified" : "rejected"}`,
@@ -672,22 +712,60 @@ export const updateTravelPreferences = async (req, res) => {
   }
 };
 
+export const toggleActiveStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findById(id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    user.active = !user.active;
+    await user.save({ validateBeforeSave: false });
+
+    sendEmail(
+      user.email,
+      "MatchMeDuo Account Status Update",
+      `Hi ${user.firstname},\n\nYour MatchMeDuo account has been ${user.active ? "activated" : "deactivated"} by the admin.\n\n${user.active ? "You can now log in and use the app." : "You can no longer access the app. If you think this was a mistake, please contact our support team."}\n\nRegards,\nMatchMeDuo Team`,
+    );
+
+    return res.status(200).json({
+      message: `Account ${user.active ? "activated" : "Deactivated"} successfully`,
+      active: user.active,
+    });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
 export const deleteAccount = async (req, res) => {
   try {
-    const userId = req.user._id;
+    const userId = req.params.id;
     const user = await User.findById(userId);
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    if (user.profilephoto) {
-      await deleteFromCloudinary(user.profilephoto);
-    }
-    if (user.coverImage) {
-      await deleteFromCloudinary(user.coverImage);
+    // Delete Cloudinary images
+    if (user.profilephoto) await deleteFromCloudinary(user.profilephoto);
+    if (user.coverImage) await deleteFromCloudinary(user.coverImage);
+
+    // Delete local doc files from uploads folder
+    for (const filePath of [user.passport, user.idDoc]) {
+      if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
     }
 
+    // Delete all user requests involving this user
+    await UserRequest.deleteMany({
+      $or: [{ senderId: userId }, { receiverId: userId }],
+    });
+
+    sendEmail(
+      user.email,
+      "MatchMeDuo Account Deleted",
+      `Hi ${user.firstname},\n\nYour MatchMeDuo account has been permanently deleted by the admin.\n\nIf you think this was a mistake, please contact our support team.\n\nRegards,\nMatchMeDuo Team`,
+    );
     await User.findByIdAndDelete(userId);
 
     return res.status(200).json({ message: "Account deleted successfully" });
@@ -815,6 +893,45 @@ export const updateFavouriteBuddy = async (req, res) => {
       message: "Internal server error",
       error: error.message,
     });
+  }
+};
+
+export const editRegistration = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findById(id).select("-password -refreshToken -__v");
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const updateData = { ...req.body };
+
+    // Handle passport re-upload
+    if (req.files?.passport?.[0]?.path) {
+      if (user.passport && fs.existsSync(user.passport))
+        fs.unlinkSync(user.passport);
+      updateData.passport = req.files.passport[0].path;
+      updateData.passportVerified = "pending";
+    }
+    // Handle idDoc re-upload
+    if (req.files?.idDoc?.[0]?.path) {
+      if (user.idDoc && fs.existsSync(user.idDoc)) fs.unlinkSync(user.idDoc);
+      updateData.idDoc = req.files.idDoc[0].path;
+      updateData.idDocVerified = "pending";
+    }
+
+    // Reset overall verified status to pending so admin re-reviews
+    updateData.verified = "pending";
+
+    const updated = await User.findByIdAndUpdate(id, updateData, {
+      new: true,
+    }).select("-password -refreshToken -__v");
+
+    return res.status(200).json({
+      message: "Registration updated successfully. Awaiting admin review.",
+    });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
