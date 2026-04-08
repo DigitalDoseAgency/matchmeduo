@@ -19,8 +19,8 @@
   --color-secondary-content: oklch(94% 0.028 342.258);
   --color-accent: #2A777C;
   --color-accent-content: oklch(38% 0.063 188.416);
-  --color-neutral: #2A777C;
-  --color-neutral-content: oklch(92% 0.004 286.32);
+  --color-neutral: #606060;
+  --color-neutral-content: oklch(74% 0.160 232.661);
   --color-info: #7E9EA0;
   --color-info-content: oklch(29% 0.066 243.157);
   --color-success: oklch(76% 0.177 163.223);
@@ -60,12 +60,6 @@
     overflow-x: hidden !important;
   }
 }
-/* *::-webkit-scrollbar{
-   display: none;
-   scrollbar-width: none;
-   width: 0;
-   height: 0;
-   background: transparent;
-} */
+
 
 

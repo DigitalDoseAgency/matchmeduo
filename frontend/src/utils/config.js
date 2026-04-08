@@ -21,7 +21,7 @@ export const API_PATHS = {
   },
   USER_REQUEST: {
     CREATE: `/api/v1/userRequest`,
-    GET_REQUESTS: `/api/v1/userRequest`,
+    GET_REQUESTS: (id) => `/api/v1/userRequest/${id}`,
     UPDATE_REQUESTS: (id) => `/api/v1/userRequest/${id}`,
   },
   USER: {
@@ -39,7 +39,9 @@ export const API_PATHS = {
     UPDATE_COVER_IMAGE: `/api/v1/users/update-cover-image`,
     UPDATE_TRAVELPREFERNCE: `/api/v1/users/update-travel-preferences`,
     UPDATE_FAVOURITE_BUDDY: `/api/v1/users/updateFavourites`,
-    DELETE_ACCOUNT: `/api/v1/users`,
+    DELETE_ACCOUNT: (id) => `/api/v1/users/${id}`,
+    TOGGLE_ACTIVE: (id) => `/api/v1/users/${id}/toggle-active`,
+    EDIT_REGISTRATION: (id) => `/api/v1/users/edit-registration/${id}`,
   },
   DASHBOARD: {
     USER_DASHBOARD: `/api/v1/dashboard`,
@@ -127,6 +129,16 @@ export const API_PATHS = {
     VERIFY_PAYMENT: `/api/v1/userSubscriptions/verify-payment`,
     FREE_SUBSCRIPTION: `/api/v1/userSubscriptions/free-subscription`,
     GET_ALL: `/api/v1/userSubscriptions/all`,
+    GET_BY_USER: (userId) => `/api/v1/userSubscriptions/user/${userId}`,
+  },
+  HERO_CMS: {
+    GET: `/api/v1/heroCMS`,
+    GET_BY_PAGE: (pageName) => `/api/v1/heroCMS/${pageName}`,
+    UPSERT: `/api/v1/heroCMS`,
+  },
+  FEATURED_DESTINATIONS: {
+    GET: `/api/v1/featuredDestination`,
+    UPSERT: `/api/v1/featuredDestination`,
   },
 };
 export const getStatusColor = (status) => {

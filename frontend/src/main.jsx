@@ -47,6 +47,7 @@ import Coupons from "@pages/admin/Coupons.jsx";
 import CouponsUsageLog from "@pages/admin/CouponsUsageLog.jsx";
 import CouponsList from "@pages/admin/CouponsList.jsx";
 import CouponsForm from "@pages/admin/CouponsForm.jsx";
+import EditRegistration from "@pages/user/EditRegistration.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -78,6 +79,7 @@ createRoot(document.getElementById("root")).render(
         </Route>
         <Route path="/chat" element={<Chat />} />
         <Route path="/auth" element={<UserAuth />} />
+        <Route path="/edit-registration/:id" element={<EditRegistration />} />
         <Route path="/admin/auth" element={<AdminLogin />} />
         <Route
           path="/admin"

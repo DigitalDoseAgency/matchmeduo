@@ -17,7 +17,7 @@ const MyBuddies = () => {
   const [loadingFavourites, setLoadingFavourites] = useState(false);
   const [travelledBuddies, setTravelledBuddies] = useState([]);
   const [loadingTravelled, setLoadingTravelled] = useState(false);
-  const { accessToken, updateUser } = useUserStore();
+  const { accessToken, updateUser, user } = useUserStore();
 
   const fetchTravelledBuddy = async () => {
     setLoadingTravelled(true);
@@ -52,9 +52,12 @@ const MyBuddies = () => {
   const fetchRequests = async () => {
     setLoadingRequests(true);
     try {
-      const res = await axios.get(API_PATHS.USER_REQUEST.GET_REQUESTS, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
+      const res = await axios.get(
+        API_PATHS.USER_REQUEST.GET_REQUESTS(user._id),
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
+      );
 
       setRequests(res.data.data || []);
     } catch (err) {

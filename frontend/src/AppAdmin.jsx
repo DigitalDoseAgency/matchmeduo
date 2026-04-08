@@ -35,12 +35,12 @@ const AppAdmin = () => {
       </div>
       <div className="flex-1 ml-64 flex flex-col">
         <nav className="bg-white shadow p-4 flex justify-between items-center">
-          <p className="font-semibold">Admin Panel</p>
+          <p className="font-semibold text-primary ml-4">Admin Panel</p>
           <div className="flex items-center gap-4">
-            <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
+            <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center text-white text-sm font-medium">
               {admin.adminname.slice(0, 1)}
             </div>
-            <span className="text-sm">{admin.adminname}</span>
+            <span className=" text-accent">{admin.adminname}</span>
             <button
               onClick={handleLogout}
               className="flex items-center gap-1.5 text-sm text-red-500 hover:text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors"
