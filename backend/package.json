@@ -12,6 +12,7 @@
     "dev": "nodemon  src/index.js"
   },
   "dependencies": {
+    "@paypal/paypal-server-sdk": "^2.2.0",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.8.0",
     "cookie-parser": "^1.4.7",
@@ -23,6 +24,7 @@
     "multer": "^2.0.2",
     "node-cron": "^4.2.1",
     "nodemailer": "^7.0.12",
+    "razorpay": "^2.9.6",
     "socket.io": "^4.8.3",
     "twilio": "^5.12.0"
   },

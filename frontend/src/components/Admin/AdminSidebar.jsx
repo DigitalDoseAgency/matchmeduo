@@ -13,6 +13,7 @@ import {
   MdSupport,
   MdSell,
 } from "react-icons/md";
+import AdminLogo from "@assets/AdminLogo.png";
 
 const AdminSidebar = () => {
   const location = useLocation();
@@ -42,11 +43,12 @@ const AdminSidebar = () => {
     <aside className="w-64 h-screen bg-primary text-white flex flex-col overflow-y-auto scrollbar-hide">
       {/* Logo Section */}
       <div className="p-6 flex items-center">
-        <h2 className="text-xl font-bold">MatchMeDuo</h2>
+        {/* <h2 className="text-xl font-bold">MatchMeDuo</h2> */}
+        <img src={AdminLogo} alt="Logo" />
       </div>
 
       {/* Menu Items */}
-      <nav className="flex-1 py-4 ">
+      <nav className="flex-1 pb-4 ">
         <ul className="space-y-1">
           {menuItems.map((item) => (
             <li key={item.path}>
@@ -65,7 +67,6 @@ const AdminSidebar = () => {
           ))}
         </ul>
       </nav>
-
     </aside>
   );
 };

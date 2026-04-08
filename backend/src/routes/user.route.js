@@ -20,9 +20,15 @@ import {
   getFavouriteBuddy,
   updateFavouriteBuddy,
   verifiedUser,
+  toggleActiveStatus,
+  editRegistration,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
-import { verifyJWT, verifyAdminJWT } from "../middlewares/auth.middleware.js";
+import {
+  verifyJWT,
+  verifyAdminJWT,
+  verifyUserOrAdmin,
+} from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
@@ -63,9 +69,18 @@ router
 router
   .route("/update-travel-preferences")
   .patch(verifyJWT, updateTravelPreferences);
-router.route("/").delete(verifyJWT, deleteAccount);
+router.route("/:id").delete(verifyUserOrAdmin, deleteAccount);
+router.route("/:id/toggle-active").patch(verifyAdminJWT, toggleActiveStatus);
 
 router.route("/user/:id").get(getUserById);
 router.route("/updateFavourites").patch(verifyJWT, updateFavouriteBuddy);
+router.route("/edit-registration/:id").patch(
+  upload.fields([
+    { name: "profilePhoto", maxCount: 1 },
+    { name: "passport", maxCount: 1 },
+    { name: "idDoc", maxCount: 1 },
+  ]),
+  editRegistration,
+);
 
 export default router;

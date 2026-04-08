@@ -183,17 +183,17 @@ const BlogManagement = () => {
           Blog Overview
         </h2>
         <div className="grid grid-cols-3 gap-4">
-          <div className="p-4 bg-blue-50 rounded-lg">
+          <div className="p-4 bg-blue-50 rounded-lg border border-base-300">
             <p className="text-sm text-gray-600">Total Blogs</p>
             <p className="text-2xl font-bold text-gray-800">{blogs.length}</p>
           </div>
-          <div className="p-4 bg-green-50 rounded-lg">
+          <div className="p-4 bg-green-50 rounded-lg border border-base-300">
             <p className="text-sm text-gray-600">Published</p>
             <p className="text-2xl font-bold text-gray-800">
               {blogs.filter((b) => b.status === "Published").length}
             </p>
           </div>
-          <div className="p-4 bg-yellow-50 rounded-lg">
+          <div className="p-4 bg-yellow-50 rounded-lg border border-base-300">
             <p className="text-sm text-gray-600">Drafts</p>
             <p className="text-2xl font-bold text-gray-800">
               {blogs.filter((b) => b.status === "Draft").length}
@@ -205,7 +205,9 @@ const BlogManagement = () => {
       {/* Blogs List */}
       <div className="bg-white rounded-lg shadow-sm p-6">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold text-gray-800">Blogs List</h2>
+          <h2 className="text-2xl font-semibold text-primary font-urbanist">
+            Blogs List
+          </h2>
           <button
             onClick={() => setIsModalOpen(true)}
             className="btn btn-sm bg-teal-600 hover:bg-teal-700 text-white border-none"
@@ -216,7 +218,7 @@ const BlogManagement = () => {
         <div className="overflow-x-auto">
           <table className="table w-full">
             <thead>
-              <tr>
+              <tr className="text-accent">
                 <th>ID</th>
                 <th>Title</th>
                 <th>Date</th>
@@ -227,22 +229,22 @@ const BlogManagement = () => {
             <tbody>
               {blogs.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="text-center py-4 text-gray-500">
+                  <td colSpan="5" className="text-center py-4 text-info">
                     No Blogs Available
                   </td>
                 </tr>
               ) : (
                 blogs.map((blog) => (
                   <tr key={blog._id}>
-                    <td>{blog._id}</td>
+                    <td>ID-{blog._id.slice(-4).toUpperCase()}</td>
                     <td>{blog.title}</td>
                     <td>{new Date(blog.createdAt).toLocaleDateString()}</td>
                     <td>
                       <span
-                        className={`badge ${
+                        className={`badge text-white ${
                           blog.status === "Published"
-                            ? "badge-success"
-                            : "badge-warning"
+                            ? "bg-green-600 "
+                            : "bg-yellow-500 "
                         }`}
                       >
                         {blog.status}
@@ -250,21 +252,21 @@ const BlogManagement = () => {
                     </td>
                     <td className="space-x-2">
                       <button
-                        className="btn hover:text-blue-600"
+                        className="text-gray-600 hover:text-blue-600"
                         title="View"
                         onClick={() => handleViewClick(blog)}
                       >
                         <MdVisibility size={20} />
                       </button>
                       <button
-                        className="btn hover:text-blue-600"
+                        className="text-gray-600 hover:text-blue-600"
                         title="Edit"
                         onClick={() => handleEditClick(blog)}
                       >
                         <MdEdit size={20} />
                       </button>
                       <button
-                        className="btn hover:text-red-600"
+                        className="text-gray-600 hover:text-red-600"
                         title="Delete"
                         onClick={() => handleDeleteClick(blog._id)}
                       >
@@ -441,16 +443,9 @@ const BlogManagement = () => {
         <div className="modal modal-open">
           <div className="modal-box max-w-3xl">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="font-bold text-2xl text-gray-800">Blog Details</h3>
-              {/* <button
-                onClick={() => {
-                  setIsViewModalOpen(false);
-                  setViewBlog(null);
-                }}
-                className="btn btn-sm btn-circle btn-ghost"
-              >
-                <MdClose size={20} />
-              </button> */}
+              <h3 className="font-bold text-2xl text-primary font-urbanist">
+                Blog Details
+              </h3>
             </div>
 
             <div className="space-y-6">
@@ -467,14 +462,14 @@ const BlogManagement = () => {
 
               {/* Title and Status */}
               <div className="flex justify-between items-start">
-                <h2 className="text-2xl font-bold text-gray-800">
+                <h2 className="text-2xl font-bold text-accent font-urbanist">
                   {viewBlog.title}
                 </h2>
                 <span
-                  className={`badge badge-lg ${
+                  className={`badge badge-lg text-white ${
                     viewBlog.status === "Published"
-                      ? "badge-success"
-                      : "badge-warning"
+                      ? "bg-green-600"
+                      : "bg-yellow-500"
                   }`}
                 >
                   {viewBlog.status}
@@ -482,25 +477,25 @@ const BlogManagement = () => {
               </div>
 
               {/* Content */}
-              <div className="bg-gray-50 rounded-lg p-6">
-                <h4 className="font-semibold text-gray-800 mb-3">Content</h4>
-                <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+              <div className="bg-base-200/50 rounded-lg p-6">
+                <h4 className="font-semibold text-accent mb-3">Content</h4>
+                <p className="text-info leading-relaxed whitespace-pre-wrap">
                   {viewBlog.content}
                 </p>
               </div>
               {/* Tag */}
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-gray-700">Tag:</span>
-                <span className="badge badge-outline badge-lg">
+                <span className="font-semibold text-accent">Tag:</span>
+                <span className="badge bg-base-200 text-primary">
                   {viewBlog.tag}
                 </span>
               </div>
 
               {/* Date */}
 
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <span className="font-semibold">Published on:</span>
-                <span>
+              <div className="flex items-center gap-2 text-sm ">
+                <span className="font-semibold text-accent">Published on:</span>
+                <span className="text-primary">
                   {new Date(viewBlog.createdAt).toLocaleDateString("en-US", {
                     year: "numeric",
                     month: "long",
@@ -516,7 +511,7 @@ const BlogManagement = () => {
                   setIsViewModalOpen(false);
                   setViewBlog(null);
                 }}
-                className="btn bg-teal-600 hover:bg-teal-700 text-white border-none"
+                className="btn bg-accent  text-white border-none"
               >
                 Close
               </button>

@@ -1,14 +1,23 @@
 import { Subscription } from "../models/subscription.model.js";
-import { Payments as Payment } from "../models/payment.model.js";
+import { UserSubscriptions } from "../models/userSubscriptions.model.js";
 import { User } from "../models/user.model.js";
 import { Notification } from "../models/notification.model.js";
 import { io, users } from "../socket.js";
 
 export const createPlan = async (req, res) => {
   try {
-    const { planName, duration, price, offerPrice, subText, benefits, addOns } = req.body;
+    const { planName, duration, price, offerPrice, subText, benefits, addOns } =
+      req.body;
 
-    const subscription = new Subscription({ planName, duration, price, offerPrice, subText, benefits, addOns });
+    const subscription = new Subscription({
+      planName,
+      duration,
+      price,
+      offerPrice,
+      subText,
+      benefits,
+      addOns,
+    });
     await subscription.save();
 
     // Broadcast notification — single doc with all userIds
@@ -16,21 +25,44 @@ export const createPlan = async (req, res) => {
     const allUserIds = allUsers.map((u) => u._id);
     const inrOffer = offerPrice?.find((p) => p.currency === "INR")?.value;
     const inrOriginal = price?.find((p) => p.currency === "INR")?.value;
-    const priceText = inrOffer ? `₹${inrOffer}` : inrOriginal ? `₹${inrOriginal}` : "";
+    const priceText = inrOffer
+      ? `₹${inrOffer}`
+      : inrOriginal
+        ? `₹${inrOriginal}`
+        : "";
     const message = `🌟 New Plan "${planName}" is now available${priceText ? ` for ${priceText}` : ""}! ${subText || "Upgrade your experience today."}`;
     const meta = { planId: subscription._id, planName };
 
-    const notification = await Notification.create({ userIds: allUserIds, type: "subscription", message, meta });
+    const notification = await Notification.create({
+      userIds: allUserIds,
+      type: "subscription",
+      message,
+      meta,
+    });
 
-    const payload = { _id: notification._id, type: "subscription", message, meta, isRead: false, createdAt: notification.createdAt };
+    const payload = {
+      _id: notification._id,
+      type: "subscription",
+      message,
+      meta,
+      isRead: false,
+      createdAt: notification.createdAt,
+    };
     allUserIds.forEach((uid) => {
       const socketId = users.get(uid.toString());
       if (socketId) io.to(socketId).emit("notification:new", payload);
     });
 
-    res.status(201).json({ message: "Subscription plan created successfully", data: subscription });
+    res.status(201).json({
+      message: "Subscription plan created successfully",
+      data: subscription,
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: "Error creating subscription plan", error: error.message });
+    res.status(500).json({
+      success: false,
+      message: "Error creating subscription plan",
+      error: error.message,
+    });
   }
 };
 
@@ -126,7 +158,7 @@ export const getSubscriptionStats = async (req, res) => {
     const currentYear = new Date().getFullYear();
 
     // Monthly revenue from payments
-    const monthlyRevenue = await Payment.aggregate([
+    const monthlyRevenue = await UserSubscriptions.aggregate([
       {
         $match: {
           status: "captured",
@@ -165,7 +197,7 @@ export const getSubscriptionStats = async (req, res) => {
     });
 
     // Plan distribution
-    const planCounts = await Payment.aggregate([
+    const planCounts = await UserSubscriptions.aggregate([
       { $match: { status: "captured", subscription: { $ne: null } } },
       { $group: { _id: "$subscription", count: { $sum: 1 } } },
       {
@@ -210,13 +242,11 @@ export const getSubscriptionStats = async (req, res) => {
       },
     });
   } catch (error) {
-    res
-      .status(500)
-      .json({
-        success: false,
-        message: "Error fetching stats",
-        error: error.message,
-      });
+    res.status(500).json({
+      success: false,
+      message: "Error fetching stats",
+      error: error.message,
+    });
   }
 };
 

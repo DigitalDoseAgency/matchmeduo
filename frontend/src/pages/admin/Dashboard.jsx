@@ -81,10 +81,12 @@ const alerts = [
 ];
 
 const StatCard = ({ icon, label, value }) => (
-  <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col gap-2">
-    <div className="text-gray-400 text-xl">{icon}</div>
-    <p className="text-gray-500 text-xs font-medium">{label}</p>
-    <h3 className="text-2xl font-bold text-gray-800">{value}</h3>
+  <div className="bg-white rounded-xl p-5 border border-base-300 flex flex-col gap-2 font-urbanist">
+    <div className="bg-base-300/75 border border-secondary rounded-xl p-2 w-fit">
+      <div className="text-2xl font-bold text-primary">{icon}</div>
+    </div>
+    <p className="text-accent  font-semibold ">{label}</p>
+    <h3 className="text-2xl font-bold text-primary">{value}</h3>
   </div>
 );
 
@@ -108,13 +110,13 @@ const Dashboard = () => {
   }, [accessToken]);
 
   const pieData = [
-    { name: "Pending", value: stats?.pendingKYC ?? 0, color: "#f59e0b" },
-    { name: "Rejected", value: stats?.rejectedKYC ?? 0, color: "#ef4444" },
-    { name: "Verified", value: stats?.verifiedKYC ?? 0, color: "#22c55e" },
+    { name: "Pending", value: stats?.pendingKYC ?? 0, color: "#F59F0A" },
+    { name: "Rejected", value: stats?.rejectedKYC ?? 0, color: "#EF4343" },
+    { name: "Verified", value: stats?.verifiedKYC ?? 0, color: "#16A249" },
   ];
 
   return (
-    <div className="bg-slate-50 min-h-screen p-6 md:p-8 font-sans w-full">
+    <div className="bg-base-200 min-h-screen p-6 md:p-8 w-full">
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard
@@ -142,13 +144,15 @@ const Dashboard = () => {
       {/* Row 2: Line Chart + Pie Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
         {/* User Growth */}
-        <div className="lg:col-span-2 bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-          <h2 className="text-gray-800 font-semibold mb-1">User Growth</h2>
-          <p className="text-gray-400 text-xs mb-4">
+        <div className="lg:col-span-2 bg-white rounded-xl p-5 font-urbanist border border-base-300">
+          <h2 className="text-primary font-semibold  mb-1 text-xl">
+            User Growth
+          </h2>
+          <p className="text-accent  mb-4">
             User engagement has steadily increased, with peak activity during
             July and October.
           </p>
-          <div className="h-[240px]">
+          <div className="h-68">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={userGrowthData}
@@ -163,12 +167,12 @@ const Dashboard = () => {
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#9ca3af", fontSize: 11 }}
+                  tick={{ fill: "#2A777C", fontSize: 12 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#9ca3af", fontSize: 11 }}
+                  tick={{ fill: "#2A777C", fontSize: 14 }}
                   tickFormatter={(v) => `${v / 1000}k`}
                 />
                 <Tooltip
@@ -214,19 +218,19 @@ const Dashboard = () => {
                   className="w-6 h-0.5"
                   style={{ backgroundColor: color }}
                 ></div>
-                <span className="text-gray-500 text-xs">{label}</span>
+                <span className="text-accent ">{label}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Partner Verification Status */}
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col">
-          <h2 className="text-gray-800 font-semibold mb-4">
+        <div className="bg-white rounded-xl p-5  border border-base-300 flex flex-col font-urbanist">
+          <h2 className="text-primary font-semibold text-xl mb-4">
             Partner Verification Status
           </h2>
           <div className="flex-1 flex items-center justify-center">
-            <div className="h-[180px] w-full">
+            <div className="h-50 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -265,9 +269,11 @@ const Dashboard = () => {
                     className="w-3 h-3 rounded-full"
                     style={{ backgroundColor: item.color }}
                   ></div>
-                  <span className="text-gray-500 text-sm">{item.name}</span>
+                  <span className="font-semibold" style={{ color: item.color }}>
+                    {item.name}
+                  </span>
                 </div>
-                <span className="text-gray-700 text-sm font-semibold">
+                <span className={`text-primary text-sm font-semibold`}>
                   {item.value}
                 </span>
               </div>
@@ -277,14 +283,16 @@ const Dashboard = () => {
       </div>
 
       {/* Row 3: Bar Chart + System Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 font-urbanist">
         {/* B2B Trends */}
-        <div className="lg:col-span-2 bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-          <h2 className="text-gray-800 font-semibold mb-1">B2B Trends</h2>
-          <p className="text-gray-400 text-xs mb-4">
+        <div className="lg:col-span-2 bg-white rounded-xl p-5  border border-base-300 ">
+          <h2 className="text-primary text-xl font-semibold mb-1">
+            B2B Trends
+          </h2>
+          <p className="text-accent mb-4">
             Travel and Hotel categories dominate demand during holiday seasons.
           </p>
-          <div className="h-[240px]">
+          <div className="h-68">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={b2bData}
@@ -336,25 +344,25 @@ const Dashboard = () => {
                   className="w-3 h-3 rounded-full"
                   style={{ backgroundColor: color }}
                 ></div>
-                <span className="text-gray-500 text-xs">{label}</span>
+                <span className="text-accent">{label}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* System Alerts */}
-        <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-          <h2 className="text-gray-800 font-semibold mb-4">System Alerts</h2>
+        <div className="bg-white rounded-xl p-5 border border-base-300 ">
+          <h2 className="text-primary text-xl font-semibold mb-4">
+            System Alerts
+          </h2>
           <div className="flex flex-col gap-2">
             {alerts.map((alert, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 bg-gray-50 rounded-lg px-3 py-2.5"
+                className="flex items-center gap-3 bg-bordergray/20 text-accent rounded-lg px-3 py-2.5"
               >
-                <span className="text-gray-400 text-base shrink-0">
-                  {alert.icon}
-                </span>
-                <span className="text-gray-600 text-xs">{alert.text}</span>
+                <span className=" text-base shrink-0">{alert.icon}</span>
+                <span className="">{alert.text}</span>
               </div>
             ))}
           </div>

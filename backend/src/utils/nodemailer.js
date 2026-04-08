@@ -9,13 +9,13 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const sendEmail = async (to, subject, text) => {
+const sendEmail = async (to, subject, text, html = null) => {
   try {
     const mailOptions = {
       from: APP_EMAIL,
       to,
       subject,
-      text,
+      ...(html ? { html } : { text }),
       secure: true,
     };
 

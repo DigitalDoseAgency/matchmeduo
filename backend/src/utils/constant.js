@@ -16,3 +16,6 @@ export const APP_OAUTH_SECRET = process.env.APP_OAUTH_SECRET;
 export const TWILIO_SID = process.env.TWILIO_SID;
 export const TWILIO_TOKEN = process.env.TWILIO_TOKEN;
 export const TWILIO_PHONE_NUMBER = process.env.TWILIO_PHONE_NUMBER;
+export const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID;
+export const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
+export const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";

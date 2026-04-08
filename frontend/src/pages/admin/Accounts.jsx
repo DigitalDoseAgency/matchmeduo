@@ -1,16 +1,16 @@
 import { API_PATHS } from "@utils/config";
 import axios from "axios";
 import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { MdSearch, MdVisibility, MdEdit, MdDelete } from "react-icons/md";
 import { useNavigate } from "react-router";
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
   PieChart,
   Pie,
@@ -20,10 +20,22 @@ import {
 const Accounts = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [dateRange, setDateRange] = useState("20 June");
+
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState([]);
   const navigate = useNavigate();
+
+  const deleteUser = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this user?")) return;
+    try {
+      const res = await axios.delete(API_PATHS.USER.DELETE_ACCOUNT(id));
+      toast.success(res.data.message || "User deleted successfully");
+      setUsers((prev) => prev.filter((u) => u._id !== id));
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to delete user");
+    }
+  };
 
   const fetchuser = async () => {
     try {
@@ -44,27 +56,53 @@ const Accounts = () => {
     const matchesSearch =
       fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (user.email ?? "").toLowerCase().includes(searchTerm.toLowerCase());
-    const userStatus = user.verified === "verified" ? "Verified" : "Unverified";
+    const userStatus = user.verified === "verified" ? "Verified" : "Pending";
     const matchesStatus = statusFilter === "All" || userStatus === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
-  // Build line chart data: group users by month of createdAt
-  const monthMap = {};
+  // Build chart data: group users by day of createdAt
+  const dayMap = {};
   users.forEach((user) => {
-    const month = user.createdAt
-      ? new Date(user.createdAt).toLocaleString("default", {
-          month: "short",
-          year: "2-digit",
-        })
-      : "Unknown";
-    if (!monthMap[month])
-      monthMap[month] = { month, verified: 0, unverified: 0 };
+    if (!user.createdAt) return;
+    const date = new Date(user.createdAt);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const label = date.toLocaleString("default", {
+      day: "2-digit",
+      month: "short",
+    });
+    if (!dayMap[key])
+      dayMap[key] = { key, month: label, verified: 0, unverified: 0 };
     user.verified === "verified"
-      ? monthMap[month].verified++
-      : monthMap[month].unverified++;
+      ? dayMap[key].verified++
+      : dayMap[key].unverified++;
   });
-  const registrationData = Object.values(monthMap);
+
+  // Ensure today is always included
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayLabel = new Date().toLocaleString("default", {
+    day: "2-digit",
+    month: "short",
+  });
+  if (!dayMap[todayKey])
+    dayMap[todayKey] = {
+      key: todayKey,
+      month: todayLabel,
+      verified: 0,
+      unverified: 0,
+    };
+
+  const allMonths = Object.values(dayMap).sort((a, b) =>
+    a.key.localeCompare(b.key),
+  );
+  const monthKeys = allMonths.map((m) => m.key);
+
+  const effectiveFrom = monthKeys[0] || "";
+  const effectiveTo = todayKey;
+
+  const registrationData = allMonths.filter(
+    (m) => m.key >= effectiveFrom && m.key <= effectiveTo,
+  );
 
   // Build pie chart data
   const verifiedCount = users.filter((u) => u.verified === "verified").length;
@@ -87,73 +125,96 @@ const Accounts = () => {
     );
   }
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="p-6 bg-base-200 min-h-screen">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">Accounts</h1>
-          <div className="flex items-center gap-2 mt-2">
-            <span className="text-sm text-gray-600">Active Users</span>
-            <span className="badge badge-primary">{users.length}</span>
-          </div>
-        </div>
-      </div>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 bg-white rounded p-5 border border-base-300 font-urbanist">
         {/* Line Chart - Users registered per month */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-lg shadow-sm">
-          <h2 className="text-sm font-semibold text-gray-600 mb-4">
-            User Registrations
+        <div className="lg:col-span-2">
+          <h2 className="font-bold text-primary text-2xl mb-3 pl-7">
+            Accounts
           </h2>
-          <ResponsiveContainer width="100%" height={240}>
-            <LineChart data={registrationData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-              <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip />
-              <Legend />
-              <Line
-                type="monotone"
-                dataKey="verified"
-                stroke="#2A777C"
-                strokeWidth={2}
-                dot={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="unverified"
-                stroke="#F8B920"
-                strokeWidth={2}
-                dot={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <div className="flex items-center justify-between mb-5 pl-7">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 rounded bg-primary"></div>
+              <span className="text-sm text-accent">Active Users</span>
+            </div>
+          </div>
+          <div className="h-70">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={registrationData}>
+                <defs>
+                  <linearGradient
+                    id="colorVerified"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="5%" stopColor="#2A777C" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#2A777C" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#f0f0f0"
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fill: "#2A777C", fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fill: "#2A777C", fontSize: 14 }}
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
+                <Tooltip />
+                <Area
+                  type="monotone"
+                  dataKey="verified"
+                  stroke="#2A777C"
+                  strokeWidth={2.5}
+                  fill="url(#colorVerified)"
+                  dot={false}
+                  activeDot={{
+                    r: 6,
+                    fill: "#2A777C",
+                    stroke: "#fff",
+                    strokeWidth: 2,
+                  }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         {/* Donut Chart - Verified vs Unverified */}
-        <div className="bg-white p-6 rounded-lg shadow-sm">
-          <h2 className="text-sm font-semibold text-gray-600 mb-4">
-            Verification Status
-          </h2>
+        <div className=" p-6 ">
           <div className="flex flex-col items-center">
-            <ResponsiveContainer width="100%" height={160}>
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={45}
-                  outerRadius={70}
-                  dataKey="value"
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell key={index} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+            <div className="h-55 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={45}
+                    outerRadius={70}
+                    dataKey="value"
+                  >
+                    {pieData.map((entry, index) => (
+                      <Cell key={index} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
             <div className="flex gap-4 mt-2">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-accent rounded-full"></div>
@@ -167,29 +228,34 @@ const Accounts = () => {
           </div>
           <div className="grid grid-cols-3 gap-4 mt-4 text-center">
             <div>
-              <div className="text-lg font-bold">{users.length}</div>
-              <div className="text-xs text-gray-500">Total</div>
+              <div className="text-lg font-bold text-primary">
+                {users.length}
+              </div>
+              <div className="text-accent">Total</div>
             </div>
             <div>
-              <div className="text-lg font-bold">{pieData[0]?.value ?? 0}</div>
-              <div className="text-xs text-gray-500">Verified</div>
+              <div className="text-lg font-bold text-primary">
+                {pieData[0]?.value ?? 0}
+              </div>
+              <div className="text-accent">Verified </div>
             </div>
             <div>
-              <div className="text-lg font-bold">{pieData[1]?.value ?? 0}</div>
-              <div className="text-xs text-gray-500">Unverified</div>
+              <div className="text-lg font-bold text-primary">
+                {pieData[1]?.value ?? 0}
+              </div>
+              <div className="text-accent">Unverified</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Filters and Search */}
-      <div className="bg-white p-4 rounded-lg shadow-sm mb-6">
-        <div className="flex flex-wrap gap-4 items-center justify-between">
+      <div className="bg-white  rounded-lg border border-base-300  ">
+        {/* Filters and Search */}
+        <div className="flex flex-wrap gap-4 items-center justify-between p-6">
           <div className="flex items-center gap-2">
-            <MdSearch className="text-gray-400" />
             <input
               type="text"
-              placeholder="Search for users"
+              placeholder={`Search for users`}
               className="input input-bordered input-sm w-64"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -203,37 +269,39 @@ const Accounts = () => {
             >
               <option value="All">All</option>
               <option value="Verified">Verified</option>
-              <option value="Unverified">Unverified</option>
+              <option value="Pending">Pending</option>
             </select>
           </div>
         </div>
-      </div>
 
-      {/* Users Table */}
-      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        {/* Users Table */}
+        {/* <div className=" overflow-hidden"> */}
         <div className="overflow-x-auto">
           <table className="table table-zebra w-full">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="text-left font-medium ">User ID</th>
-                <th className="text-left font-medium ">User Name</th>
-                <th className="text-left font-medium ">Email ID</th>
-                <th className="text-left font-medium ">Contact no.</th>
-                <th className="text-left font-medium ">Status</th>
-                <th className="text-center font-medium ">Action</th>
+            <thead className="bg-gray-50 ">
+              <tr className="text-center mb-5 text-accent">
+                <th className=" font-medium ">User ID</th>
+                <th className=" font-medium ">User Name</th>
+                <th className=" font-medium ">Email ID</th>
+                <th className=" font-medium ">Contact no.</th>
+                <th className=" font-medium ">Status</th>
+                <th className="font-medium ">Action</th>
               </tr>
             </thead>
             <tbody>
               {filteredUsers.map((user) => (
-                <tr key={user._id} className="hover:bg-gray-50">
-                  <td className="text-sm text-gray-600">
+                <tr
+                  key={user._id}
+                  className="text-neutral text-center hover:bg-gray-50"
+                >
+                  <td className="text-sm ">
                     MMD-{user._id.slice(-4).toUpperCase()}
                   </td>
                   <td className="text-sm font-medium">
                     {user.firstname + " " + user.lastname}
                   </td>
-                  <td className="text-sm text-gray-600">{user.email}</td>
-                  <td className="text-sm text-gray-600">{user.number}</td>
+                  <td className="text-sm ">{user.email}</td>
+                  <td className="text-sm ">{user.number}</td>
                   <td>
                     <span
                       className={`badge badge-sm ${
@@ -246,19 +314,20 @@ const Accounts = () => {
                     </span>
                   </td>
                   <td>
-                    <div className="flex ">
+                    <div className="flex items-center justify-center gap-2">
                       <button
-                        className="btn btn-ghost  text-gray-400 hover:text-blue-600"
+                        className="btn btn-ghost   hover:text-blue-600"
                         onClick={() =>
                           navigate(`/admin/userdetails/${user._id}`)
                         }
                       >
                         <MdVisibility size={18} />
                       </button>
-                      <button className="btn btn-ghost  text-gray-400 hover:text-green-600">
-                        <MdEdit size={18} />
-                      </button>
-                      <button className="btn btn-ghost  text-gray-400 hover:text-red-600">
+
+                      <button
+                        className="btn btn-ghost hover:text-red-600"
+                        onClick={() => deleteUser(user._id)}
+                      >
                         <MdDelete size={18} />
                       </button>
                     </div>
@@ -268,6 +337,7 @@ const Accounts = () => {
             </tbody>
           </table>
         </div>
+        {/* </div> */}
       </div>
     </div>
   );

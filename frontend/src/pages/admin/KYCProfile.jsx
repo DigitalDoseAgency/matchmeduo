@@ -118,7 +118,7 @@ const KYCProfile = () => {
       return (
         <div className="text-center text-gray-500">
           <div className="w-16 h-16 mx-auto mb-2 bg-gray-300 rounded-lg flex items-center justify-center">
-            <span className="text-2xl">📄</span>
+            <span className="text-2xl"></span>
           </div>
           <p>No {altText.toLowerCase()} uploaded</p>
         </div>
@@ -136,15 +136,15 @@ const KYCProfile = () => {
         />
       );
     } else {
-      return (
-        <div className="text-center">
-          <div className="w-16 h-16 mx-auto mb-2 bg-red-100 rounded-lg flex items-center justify-center">
-            <span className="text-2xl text-red-600">📄</span>
-          </div>
-          <p className="text-sm text-gray-600">PDF Document</p>
-          <p className="text-xs text-gray-500">{altText}</p>
-        </div>
-      );
+      // return (
+      //   <div className="text-center">
+      //     <div className="w-16 h-16 mx-auto mb-2 bg-red-100 rounded-lg flex items-center justify-center">
+      //       <span className="text-2xl text-red-600">📄</span>
+      //     </div>
+      //     <p className="text-sm text-gray-600">PDF Document</p>
+      //     <p className="text-xs text-gray-500">{altText}</p>
+      //   </div>
+      // );
     }
   };
   if (loading) {
@@ -156,80 +156,59 @@ const KYCProfile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-4xl mx-auto">
-        {/* Header Section */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="flex items-center space-x-4">
-            <div className="space-y-2 ">
-              <img
-                src={user.profilephoto}
-                alt="Profile"
-                className="w-20 h-20 rounded-full object-cover mx-auto"
-              />
-              <div
-                className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(user.verified)}`}
-              >
-                KYC {user.verified}
-              </div>
+    <div className="min-h-screen bg-base-200 p-6">
+      {/* <div className="max-w-4xl mx-auto"> */}
+      {/* Header Section */}
+      <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <div className="flex items-center space-x-4">
+          <div className="space-y-2 ">
+            <img
+              src={user.profilephoto}
+              alt="Profile"
+              className="w-20 h-20 rounded-full object-cover mx-auto"
+            />
+            <div
+              className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(user.verified)}`}
+            >
+              KYC {user.verified}
             </div>
-            <div className="flex-1">
-              <h1 className="text-2xl font-semibold text-primary">
-                {user.firstname + " " + user.lastname}
-              </h1>
-              {/* <p className="text-gray-500">User ID: {user._id}</p> */}
-              <div className="mt-2 space-y-1 text-accent">
-                <p className=" flex items-center">
-                  <span className="mr-2">
-                    <MdPhone />
-                  </span>
-                  {user.number}
-                </p>
-                <p className=" flex items-center">
-                  <span className="mr-2">
-                    <MdOutlineEmail />
-                  </span>
-                  {user.email}
-                </p>
-                <p className=" flex items-center">
-                  <span className="mr-2">
-                    <MdDateRange />
-                  </span>
-                  Account created:{" "}
-                  {new Date(user.createdAt).toLocaleDateString("en-US", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </p>
-              </div>
+          </div>
+          <div className="flex-1">
+            <h1 className="text-2xl font-semibold text-primary">
+              {user.firstname + " " + user.lastname}
+            </h1>
+            {/* <p className="text-gray-500">User ID: {user._id}</p> */}
+            <div className="mt-2 space-y-1 text-accent">
+              <p className=" flex items-center">
+                <span className="mr-2">
+                  <MdPhone />
+                </span>
+                {user.number}
+              </p>
+              <p className=" flex items-center">
+                <span className="mr-2">
+                  <MdOutlineEmail />
+                </span>
+                {user.email}
+              </p>
+              <p className=" flex items-center">
+                <span className="mr-2">
+                  <MdDateRange />
+                </span>
+                Account created:{" "}
+                {new Date(user.createdAt).toLocaleDateString("en-US", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </p>
             </div>
-            <div className="flex space-x-3">
-              {user.verified === "pending" && (
-                <>
-                  <button
-                    onClick={() => handleVerifyUser({ status: "verified" })}
-                    className="bg-green-700  text-white px-4 py-2 rounded-lg flex items-center space-x-2"
-                  >
-                    <span>
-                      <IoCheckmarkCircleOutline size={20} />
-                    </span>
-                    <span>Verify User KYC</span>
-                  </button>
-                  <button
-                    onClick={() => handleVerifyUser({ status: "rejected" })}
-                    className="text-red-600 border border-red-600 px-4 py-2 rounded-lg flex items-center space-x-2"
-                  >
-                    <span>
-                      <IoCloseCircleOutline size={20} />
-                    </span>
-                    <span>Reject KYC</span>
-                  </button>
-                </>
-              )}
-              {user.verified === "rejected" && (
+          </div>
+          <div className="flex space-x-3">
+            {user.verified === "pending" && (
+              <>
                 <button
-                  onClick={handleVerifyUser}
+                  onClick={() => handleVerifyUser({ status: "verified" })}
                   className="bg-green-700  text-white px-4 py-2 rounded-lg flex items-center space-x-2"
                 >
                   <span>
@@ -237,125 +216,134 @@ const KYCProfile = () => {
                   </span>
                   <span>Verify User KYC</span>
                 </button>
-              )}
-            </div>
+                <button
+                  onClick={() => handleVerifyUser({ status: "rejected" })}
+                  className="text-red-600 border border-red-600 px-4 py-2 rounded-lg flex items-center space-x-2"
+                >
+                  <span>
+                    <IoCloseCircleOutline size={20} />
+                  </span>
+                  <span>Reject KYC</span>
+                </button>
+              </>
+            )}
+            {user.verified === "rejected" && (
+              <button
+                onClick={handleVerifyUser}
+                className="bg-green-700  text-white px-4 py-2 rounded-lg flex items-center space-x-2"
+              >
+                <span>
+                  <IoCheckmarkCircleOutline size={20} />
+                </span>
+                <span>Verify User KYC</span>
+              </button>
+            )}
           </div>
         </div>
+      </div>
 
-        {/* Document Sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
-              Passport
+      {/* Document Sections */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-lg border-base-300 p-6">
+          <h2 className="text-lg font-semibold text-primary mb-4 font-urbanist">
+            Passport
+          </h2>
+          <div className="bg-gray-100 rounded-lg h-64 flex items-center justify-center mb-4">
+            {renderDocument(user.passport, "Passport")}
+          </div>
+          <div className="flex space-x-2 justify-center items-center">
+            <button
+              onClick={() =>
+                handleDownloadFile(`${BASE_URL}/${user.passport}`, "passport")
+              }
+              className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+            >
+              <span>
+                <MdFileDownload />
+              </span>
+              <span>Download</span>
+            </button>
+            {user.passportVerified === "pending" && (
+              <>
+                <button
+                  className="flex-1 bg-green-100 hover:bg-green-200 text-green-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+                  onClick={() => handlePassportVerified({ status: "verified" })}
+                >
+                  <span>✓</span>
+                  <span>Approve</span>
+                </button>
+                <button
+                  className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+                  onClick={() => handlePassportVerified({ status: "rejected" })}
+                >
+                  <span>✕</span>
+                  <span>Reject</span>
+                </button>
+              </>
+            )}
+            {user.passportVerified === "verified" && (
+              <div className="badge badge-success cursor-default">Verified</div>
+            )}
+            {user.passportVerified === "rejected" && (
+              <div className="badge badge-error cursor-default">Rejected</div>
+            )}
+          </div>
+        </div>
+        {user.country === "India" && (
+          <div className="bg-white rounded-lg border border-base-300 p-6">
+            <h2 className="text-lg font-semibold text-primary mb-4 font-urbanist">
+              {user.idType}
             </h2>
             <div className="bg-gray-100 rounded-lg h-64 flex items-center justify-center mb-4">
-              {renderDocument(user.passport, "Passport")}
+              {renderDocument(user.idDoc, user.idType)}
             </div>
-            <div className="flex space-x-2">
+            <div className="flex justify-center items-center space-x-3">
               <button
                 onClick={() =>
-                  handleDownloadFile(`${BASE_URL}/${user.passport}`, "passport")
+                  handleDownloadFile(
+                    `${BASE_URL}/${user.idDoc}`,
+                    `${user.idType}`,
+                  )
                 }
                 className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
               >
                 <span>
+                  {" "}
                   <MdFileDownload />
                 </span>
                 <span>Download</span>
               </button>
-              {user.passportVerified === "pending" && (
+              {user.idDocVerified === "pending" && (
                 <>
                   <button
                     className="flex-1 bg-green-100 hover:bg-green-200 text-green-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
-                    onClick={() =>
-                      handlePassportVerified({ status: "verified" })
-                    }
+                    onClick={() => handleIdDocverified({ status: "verified" })}
                   >
                     <span>✓</span>
                     <span>Approve</span>
                   </button>
                   <button
                     className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
-                    onClick={() =>
-                      handlePassportVerified({ status: "rejected" })
-                    }
+                    onClick={() => handleIdDocverified({ status: "rejected" })}
                   >
                     <span>✕</span>
                     <span>Reject</span>
                   </button>
                 </>
               )}
-              {user.passportVerified === "verified" && (
+              {user.idDocVerified === "verified" && (
                 <div className="badge badge-success cursor-default">
                   Verified
                 </div>
               )}
-              {user.passportVerified === "rejected" && (
+              {user.idDocVerified === "rejected" && (
                 <div className="badge badge-error cursor-default">Rejected</div>
               )}
             </div>
           </div>
-          {user.country === "India" && (
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                {user.idType}
-              </h2>
-              <div className="bg-gray-100 rounded-lg h-64 flex items-center justify-center mb-4">
-                {renderDocument(user.idDoc, user.idType)}
-              </div>
-              <div className="flex space-x-3">
-                <button
-                  onClick={() =>
-                    handleDownloadFile(
-                      `${BASE_URL}/${user.idDoc}`,
-                      `${user.idType}`,
-                    )
-                  }
-                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
-                >
-                  <span>
-                    {" "}
-                    <MdFileDownload />
-                  </span>
-                  <span>Download</span>
-                </button>
-                {user.idDocVerified === "pending" && (
-                  <>
-                    <button
-                      className="flex-1 bg-green-100 hover:bg-green-200 text-green-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
-                      onClick={() =>
-                        handleIdDocverified({ status: "verified" })
-                      }
-                    >
-                      <span>✓</span>
-                      <span>Approve</span>
-                    </button>
-                    <button
-                      className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
-                      onClick={() =>
-                        handleIdDocverified({ status: "rejected" })
-                      }
-                    >
-                      <span>✕</span>
-                      <span>Reject</span>
-                    </button>
-                  </>
-                )}
-                {user.idDocVerified === "verified" && (
-                  <div className="badge badge-success cursor-default">
-                    Verified
-                  </div>
-                )}
-                {user.idDocVerified === "rejected" && (
-                  <div className="badge badge-error cursor-default">
-                    Rejected
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
+        )}
       </div>
+      {/* </div> */}
     </div>
   );
 };

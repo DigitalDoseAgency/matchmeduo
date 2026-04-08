@@ -1,41 +1,44 @@
 import mongoose from "mongoose";
 
-const paymentSchema = new mongoose.Schema(
+const userSubscriptionSchema = new mongoose.Schema(
   {
-    razorpay_order_id: {
-      type: String,
-      required: true,
-    },
-    razorpay_payment_id: {
-      type: String,
-      required: true,
-    },
-    razorpay_signature: {
-      type: String,
-      required: true,
-    },
+    order_id: { type: String, default: null },
+    payment_id: { type: String, default: null },
+    signature: { type: String, default: null },
     amount: {
       type: Number,
       required: true,
     },
     currency: { type: String, required: true },
     status: { type: String, required: true },
+    paymentMethod: { type: String, default: null },
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
-    subscription: {
+    subscriptions: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Subscription",
+      ref: "Subscriptions",
     },
     addOns: [{ type: mongoose.Schema.Types.ObjectId, ref: "AddOns" }],
     coupon: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Coupon",
     },
+    startDate: {
+      type: Date,
+      required: true,
+    },
+    endDate: {
+      type: Date,
+      required: true,
+    },
   },
   { timestamps: true },
 );
 
-export const Payments = mongoose.model("Payments", paymentSchema);
+export const UserSubscriptions = mongoose.model(
+  "UserSubscriptions",
+  userSubscriptionSchema,
+);

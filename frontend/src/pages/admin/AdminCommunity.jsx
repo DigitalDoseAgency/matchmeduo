@@ -341,7 +341,7 @@ const AdminCommunity = () => {
                             </div>
                           </td>
                           <td className="py-3 px-4 text-sm text-gray-700">
-                            {post.likes?.length || 0}
+                            {post.likes?.length + post.guestLikes || 0}
                           </td>
                           <td className="py-3 px-4 text-sm text-gray-700">
                             {post.shareCount || 0}
@@ -386,13 +386,13 @@ const AdminCommunity = () => {
           </div>
 
           {/* Right Section - Controls */}
-          {activeTab === "Leaderboard" && (
+          {/* {activeTab === "Leaderboard" && (
             <div className="w-80 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
               <h3 className="text-lg font-semibold text-gray-800 mb-6">
                 Leaderboard Controls
               </h3>
 
-              {/* Points Calculation */}
+               Points Calculation 
               <div className="mb-6">
                 <label className="text-sm font-medium text-gray-700 mb-2 block">
                   Points calculation
@@ -404,7 +404,7 @@ const AdminCommunity = () => {
                 </select>
               </div>
 
-              {/* Time Reset */}
+               Time Reset 
               <div className="mb-6">
                 <label className="text-sm font-medium text-gray-700 mb-3 block">
                   Time reset
@@ -457,19 +457,19 @@ const AdminCommunity = () => {
                 </div>
               </div>
 
-              {/* Export Buttons */}
+             Export Buttons 
               <div className="space-y-2">
                 <button className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm text-teal-600 border border-teal-600 rounded-lg hover:bg-teal-50">
-                  {/* <Download className="text-sm" /> */}
+                   <Download className="text-sm" /> 
                   Export weekly
                 </button>
                 <button className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm text-teal-600 border border-teal-600 rounded-lg hover:bg-teal-50">
-                  {/* <Download className="text-sm" /> */}
+                   <Download className="text-sm" /> 
                   Export monthly
                 </button>
               </div>
             </div>
-          )}
+          )} */}
         </div>
       </div>
     </div>
