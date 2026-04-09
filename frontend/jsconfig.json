@@ -10,7 +10,8 @@
             "@hooks/*":["./src/hooks/*"]
         },
         "module": "CommonJS",
-        "target": "es5"
+        "target": "es5",
+        "ignoreDeprecations": "6.0"
     },
     "exclude": ["node_modules", "dist"]
 }

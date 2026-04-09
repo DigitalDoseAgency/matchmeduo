@@ -1,5 +1,5 @@
-import logolight from "../../assets/logolight.png";
-import logodark from "../../assets/logodark.png";
+import logolight from "@assets/logolight.png";
+import logodark from "@assets/logodark.png";
 import { Link, useNavigate } from "react-router";
 import {
   TbBrandWechat,
@@ -14,11 +14,11 @@ import { RiNotificationLine } from "react-icons/ri";
 import { useEffect, useState, useRef } from "react";
 import { IoMdClose, IoMdMenu } from "react-icons/io";
 import { FaChevronDown } from "react-icons/fa";
-import useUserStore from "../../stores/user-store.js";
+import useUserStore from "@stores/user-store.js";
 import axios from "axios";
-import { API_PATHS } from "../../utils/config";
+import { API_PATHS } from "@utils/config";
 import toast from "react-hot-toast";
-import { useSocket } from "../../hooks/useSocket";
+import { useSocket } from "@hooks/useSocket";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -107,10 +107,14 @@ const Navbar = () => {
         }`}
       >
         <Link to="/" className="ml-4">
-          <img src={isScrolled || isOpen ? logodark : logolight} alt="Logo" />
+          <img
+            src={isScrolled || isOpen ? logodark : logolight}
+            alt="Logo"
+            className="h-8 w-auto"
+          />
         </Link>
 
-        <div className="hidden md:flex items-center justify-center gap-8 pt-4">
+        <div className="hidden lg:flex items-center justify-center gap-8 pt-4">
           {navLinks.map((link) => (
             <Link key={link.name} to={link.path} className="whitespace-nowrap">
               {link.name}
@@ -118,7 +122,7 @@ const Navbar = () => {
           ))}
         </div>
 
-        <div className="hidden md:flex items-center justify-end gap-4 pt-4">
+        <div className="hidden lg:flex items-center justify-end gap-4 pt-4">
           <Link to="/subscriptions" className={btnClass}>
             <TbCrown />
             Go Premium
@@ -205,12 +209,17 @@ const Navbar = () => {
           )}
         </div>
         {/* Mobile Menu */}
-        <div className="md:hidden flex items-center space-x-4">
+        <div className="lg:hidden col-span-2 flex items-center justify-end space-x-4">
           <Link
             to="/notifications"
-            className={`${isOpen ? "hidden" : "block"}`}
+            className={`relative ${isOpen ? "hidden" : "block"}`}
           >
             <RiNotificationLine className="text-xl" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
           </Link>
           <button onClick={() => setIsOpen(!isOpen)} className="text-2xl">
             {isOpen ? (

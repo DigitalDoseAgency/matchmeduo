@@ -22,10 +22,24 @@ const Trips = () => {
   const { isAuthenticated, user } = useUserStore();
   const navigate = useNavigate();
   const [trips, setTrips] = useState([]);
+  const [heroData, setHeroData] = useState({
+    title: "",
+    subtitle: "",
+    image: "",
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchAllTrips();
+    const init = async () => {
+      await Promise.all([
+        fetchAllTrips(),
+        axios
+          .get(API_PATHS.HERO_CMS.GET_BY_PAGE("trips"))
+          .then((res) => setHeroData(res.data.data || {}))
+          .catch(() => {}),
+      ]);
+    };
+    init();
   }, []);
 
   const getTransportIcon = (transport) => {
@@ -64,10 +78,9 @@ const Trips = () => {
   return (
     <>
       <Hero
-        title={"Plan Your Trip ✈️"}
-        subtitle={
-          "Create your perfect journey and find compatible travel companions. Get instant cost estimates and start your adventure."
-        }
+        title={heroData.title || "Plan Your Trip ✈️"}
+        subtitle={heroData.subtitle}
+        backgroundImage={heroData.image}
       >
         <button
           className="btn shadow-none text-primary mb-20"
@@ -216,7 +229,7 @@ const Trips = () => {
                             <div className="flex items-center gap-2 mb-2">
                               <FaRupeeSign className="text-green-500 text-sm" />
                               <span className="text-sm font-semibold text-gray-700">
-                                ₹{trip.budgetRange?.toLocaleString()}
+                                {trip.budgetRange?.toLocaleString()}
                               </span>
                             </div>
                             <div className="bg-linear-to-r from-green-100 to-blue-100 rounded-lg p-2 mt-2">
@@ -245,16 +258,16 @@ const Trips = () => {
                                 Preferences
                               </span>
                             </div>
-                            <p className="text-sm text-gray-600 mb-1">
+                            <p className="text-sm text-gray-600 mb-2">
                               <span className="font-medium">Gender:</span>{" "}
                               {trip.travelBuddyGender}
                             </p>
                             <p className="text-sm text-gray-600">
-                              <span className="font-medium">Community:</span>
+                              <span className="font-medium">Community</span>
 
-                              <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                              <p className="text-xs bg-blue-100 text-blue-800 w-fit mt-2 px-2 py-1 rounded-full">
                                 {trip.travelBuddyCommunity}
-                              </span>
+                              </p>
                             </p>
                           </div>
                         </div>
@@ -266,8 +279,10 @@ const Trips = () => {
                           className="btn btn-primary px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2"
                           onClick={() =>
                             navigate(
-                              user._id === trip.userId._id
-                                ? `/myprofile`
+                              isAuthenticated
+                                ? user._id === trip.userId._id
+                                  ? `/myprofile`
+                                  : `/users/${trip.userId?._id}`
                                 : `/users/${trip.userId?._id}`,
                             )
                           }

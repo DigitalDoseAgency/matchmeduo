@@ -7,9 +7,6 @@ import {
   HiOutlineChatBubbleLeftRight,
   HiOutlineMagnifyingGlass,
 } from "react-icons/hi2";
-import mountain from "@assets/mountain.png";
-import urban from "@assets/urban.png";
-import tropical from "@assets/tropical.png";
 import { CiHeart } from "react-icons/ci";
 import { GoComment } from "react-icons/go";
 import { LuHotel, LuShare } from "react-icons/lu";
@@ -29,20 +26,38 @@ const Dashboard = () => {
     totalTrips: 0,
     randomUsers: [],
   });
+  const [destinations, setDestinations] = useState([]);
+  const [heroData, setHeroData] = useState({
+    title: "",
+    subtitle: "",
+    image: "",
+  });
+  const [communityPosts, setCommunityPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await axios.get(API_PATHS.DASHBOARD.USER_DASHBOARD);
-        setDashboardData(response.data.data);
-        setLoading(false);
-      } catch (error) {
-        console.log(error);
-      }
-    };
+  const fetchData = async () => {
+    try {
+      const dashboardRes = await axios.get(API_PATHS.DASHBOARD.USER_DASHBOARD);
+      const destinationsRes = await axios.get(
+        API_PATHS.FEATURED_DESTINATIONS.GET,
+      );
+      const heroRes = await axios.get(
+        API_PATHS.HERO_CMS.GET_BY_PAGE("Homepage"),
+      );
+      const communityRes = await axios.get(API_PATHS.COMMUNITY.GET_ALL_POSTS);
+      setCommunityPosts(communityRes.data.data || []);
 
+      setDashboardData(dashboardRes.data.data);
+      setDestinations(destinationsRes.data.data || []);
+      setHeroData(heroRes.data.data || {});
+      setLoading(false);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
     fetchData();
   }, []);
   const perfectTripFeatures = [
@@ -99,20 +114,6 @@ const Dashboard = () => {
     },
   ];
 
-  const destinations = [
-    {
-      title: "Tropical Paradise",
-      image: tropical,
-    },
-    {
-      title: "Mountain Adventures",
-      image: mountain,
-    },
-    {
-      title: "Urban Exploration",
-      image: urban,
-    },
-  ];
   const communitypost = [
     {
       name: "Bobur",
@@ -240,12 +241,16 @@ const Dashboard = () => {
     <>
       {/* Hero Content */}
       <Hero
-        title="Find Your Perfect Travel Companion"
-        subtitle="Match with like-minded travelers and explore the world together.
-            Share experiences, discover hidden gems, and create unforgettable
-            memories."
+        title={heroData.title || "Find Your Perfect Travel Companion"}
+        subtitle={heroData.subtitle}
+        backgroundImage={heroData.image}
       >
-        <button className="btn font-urbanist">Find Travel Buddy</button>
+        <button
+          className="btn font-urbanist"
+          onClick={() => navigate("/discover")}
+        >
+          Find Travel Buddy
+        </button>
 
         <div className="grid grid-cols-3 md:gap-12 mb-20 mt-10 font-urbanist">
           <div className="flex flex-col">
@@ -475,31 +480,39 @@ const Dashboard = () => {
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 max-w-6xl mx-auto">
-          {communitypost.map((t, index) => (
+          {communityPosts.slice(0, 3).map((post, index) => (
             <div key={index} className="card bg-base-100   p-6 rounded-xl">
               <div className="flex items-center gap-3 mb-4">
                 <div className="avatar">
                   <div className="w-10 rounded-full bg-slate-200">
-                    {/* <img src={https://i.pravatar.cc/150?u=${t.name}} alt="avatar" /> */}
+                    <img src={post.author.profilephoto} alt="avatar" />
                   </div>
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">{t.name}</h4>
-                  <p className="text-xs text-slate-500">{t.handle}</p>
+                  <h4 className="font-bold text-sm">
+                    {post.author.firstname} {post.author.lastname}
+                  </h4>
+                  {/* <p className="text-xs text-slate-500">{post.author.handle}</p> */}
                 </div>
               </div>
-              <p className="text-sm leading-relaxed mb-4">{t.text}</p>
+              <p className="text-sm leading-relaxed mb-4">{post.content}</p>
               <p className="text-[10px] text-slate-400 border-b pb-3 mb-3">
-                {t.time}
+                {new Date(post.createdAt).toTimeString().slice(0, 5)} ·{" "}
+                {new Date(post.createdAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "2-digit",
+                })}
               </p>
               <div className="flex justify-start gap-6 text-slate-400">
                 {/* Simplified icons using text/emojis for logic flow */}
                 <span className="flex items-center gap-1 text-xs hover:text-primary cursor-pointer">
-                  <CiHeart />8
+                  <CiHeart />
+                  {(post.likes?.length || 0) + (post.guestLikes || 0)}
                 </span>
-                <span className="flex items-center gap-1 text-xs hover:text-primary cursor-pointer">
+                {/* <span className="flex items-center gap-1 text-xs hover:text-primary cursor-pointer">
                   <GoComment /> 10
-                </span>
+                </span> */}
                 <span className="flex items-center gap-1 text-xs hover:text-primary cursor-pointer">
                   <LuShare /> Share
                 </span>
@@ -524,7 +537,10 @@ const Dashboard = () => {
                 Participate in travel challenges, climb the leaderboard, and
                 unlock exclusive badges and rewards. Make every journey count!
               </p>
-              <button className="btn bg-primary  text-white px-8 rounded-lg">
+              <button
+                className="btn bg-primary  text-white px-8 rounded-lg"
+                onClick={() => navigate("/community")}
+              >
                 Join Our Community
               </button>
             </div>

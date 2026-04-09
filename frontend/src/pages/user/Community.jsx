@@ -207,7 +207,7 @@ const Community = () => {
             return matchesSearch;
           })
         : posts
-    : posts.slice(0, 5);
+    : posts;
 
   useEffect(() => {
     fetchPosts();
