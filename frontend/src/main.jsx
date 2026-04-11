@@ -48,6 +48,7 @@ import CouponsUsageLog from "@pages/admin/CouponsUsageLog.jsx";
 import CouponsList from "@pages/admin/CouponsList.jsx";
 import CouponsForm from "@pages/admin/CouponsForm.jsx";
 import EditRegistration from "@pages/user/EditRegistration.jsx";
+import AllBuddies from "@pages/user/AllBuddies.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -72,6 +73,7 @@ createRoot(document.getElementById("root")).render(
           <Route path="/userSetting" element={<UserSettings />} />
           <Route path="/blog/:id" element={<BlogDetails />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
+          <Route path="/allbuddies" element={<AllBuddies />} />
           <Route
             path="/subscriptionPayment"
             element={<SubscriptionPayment />}

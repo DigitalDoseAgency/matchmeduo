@@ -38,7 +38,7 @@ const Signup = ({ onSignupSuccess }) => {
 
     if (field === "countryCode") {
       const selectedCountry = countryCodes.find(
-        (country) => country.dial_code === value,
+        (country) => country.code === value,
       );
       if (selectedCountry) {
         setFormData((prev) => ({
@@ -59,11 +59,12 @@ const Signup = ({ onSignupSuccess }) => {
   };
 
   const handleMobileChange = (value) => {
-    if (/^\d*$/.test(value) && value.length <= 10) {
-      handleInputChange("mobile", value);
-    } else if (!/^\d*$/.test(value)) {
+    if (!/^\d*$/.test(value)) {
       setErrors((prev) => ({ ...prev, mobile: "Only numbers are allowed" }));
+      return;
     }
+    if (formData.countryCode === "+91" && value.length > 10) return;
+    handleInputChange("mobile", value);
   };
 
   const validateStep1 = () => {
@@ -85,7 +86,7 @@ const Signup = ({ onSignupSuccess }) => {
     else if (formData.age < 18 || formData.age > 100)
       newErrors.age = "Age must be between 18 and 100";
     if (!formData.gender) newErrors.gender = "Gender is required";
-    if (formData.mobile.length !== 10)
+    if (formData.countryCode === "+91" && formData.mobile.length !== 10)
       newErrors.mobile = "Mobile number must be 10 digits";
 
     setErrors(newErrors);
@@ -363,8 +364,8 @@ const Signup = ({ onSignupSuccess }) => {
             className="select border border-white/30 bg-white text-primary w-32"
           >
             {countryCodes.map((country) => (
-              <option key={country.iso} value={country.dial_code}>
-                {country.iso} {country.dial_code}
+              <option key={country.iso} value={country.code}>
+                {country.iso} {country.code}
               </option>
             ))}
           </select>

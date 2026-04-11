@@ -1,12 +1,12 @@
 import React from "react";
 import landingherobg from "../../assets/landingPage.png";
 
-const Hero = ({ title, subtitle, children }) => {
+const Hero = ({ title, subtitle, backgroundImage, children }) => {
   return (
     <div
       className="w-full bg-cover bg-center bg-no-repeat "
       style={{
-        backgroundImage: `url(${landingherobg})`,
+        backgroundImage: `url(${backgroundImage || landingherobg})`,
       }}
     >
       <div className="flex flex-col items-center justify-center text-center text-white px-4 bg-primary/70">

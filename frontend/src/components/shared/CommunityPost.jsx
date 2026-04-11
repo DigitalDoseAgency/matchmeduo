@@ -1,5 +1,6 @@
 import React from "react";
 import { MdLocationPin } from "react-icons/md";
+import toast from "react-hot-toast";
 
 const CommunityPost = ({
   user,
@@ -13,7 +14,16 @@ const CommunityPost = ({
   isOwner,
   onEdit,
   onDelete,
+  postId,
 }) => {
+  const handleShare = () => {
+    const url = `${window.location.origin}/community?post=${postId}`;
+    navigator.clipboard.writeText(url).then(() => {
+      toast.success("Link copied to clipboard!");
+    }).catch(() => {
+      toast.error("Failed to copy link");
+    });
+  };
   return (
     <div className="card bg-base-100 shadow-lg border border-base-200 w-full max-w-2xl mx-auto">
       <div className="card-body p-4 sm:p-6">
@@ -97,7 +107,7 @@ const CommunityPost = ({
             </span>
           </button>
 
-          <button className="flex items-center gap-2 text-base-content/60 hover:text-blue-500 transition-colors">
+          <button onClick={handleShare} className="flex items-center gap-2 text-base-content/60 hover:text-blue-500 transition-colors">
             <svg
               className="w-5 h-5"
               fill="none"

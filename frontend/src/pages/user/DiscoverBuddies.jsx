@@ -9,10 +9,17 @@ import { GoLock, GoVerified } from "react-icons/go";
 import { BsLightningCharge } from "react-icons/bs";
 import axios from "axios";
 import { API_PATHS } from "@utils/config";
+import useUserStore from "@stores/user-store";
+import { useNavigate } from "react-router";
 
 const DiscoverBuddies = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [buddies, setBuddies] = useState([]);
+  const [heroData, setHeroData] = useState({
+    title: "",
+    subtitle: "",
+    image: "",
+  });
   const [filters, setFilters] = useState({
     country: "",
     city: "",
@@ -25,6 +32,10 @@ const DiscoverBuddies = () => {
     maxBudget: "",
   });
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [appliedFilters, setAppliedFilters] = useState(null);
+  const { isAuthenticated } = useUserStore();
+  const navigate = useNavigate();
 
   const updateFilter = useCallback((key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -41,8 +52,12 @@ const DiscoverBuddies = () => {
 
   const fetchData = useCallback(async () => {
     try {
+      const heroRes = await axios.get(
+        API_PATHS.HERO_CMS.GET_BY_PAGE("DiscoverBuddy"),
+      );
       const response = await axios.get(API_PATHS.USER.VERIFIED_USER);
       setBuddies(response.data.data || []);
+      setHeroData(heroRes.data.data || {});
     } catch (error) {
       console.error("Failed to fetch buddies:", error);
       setBuddies([]);
@@ -142,6 +157,42 @@ const DiscoverBuddies = () => {
     [],
   );
 
+  const filteredBuddies = useMemo(() => {
+    return buddies.filter((user) => {
+      const q = searchQuery.toLowerCase();
+      if (q) {
+        const fullName = `${user.firstname} ${user.lastname}`.toLowerCase();
+        if (
+          !fullName.includes(q) &&
+          !user.country?.toLowerCase().includes(q) &&
+          !user.states?.toLowerCase().includes(q)
+        )
+          return false;
+      }
+      if (appliedFilters) {
+        const { country, genderPreference, age, language } = appliedFilters;
+        if (country && user.country?.toLowerCase() !== country) return false;
+        if (
+          genderPreference &&
+          genderPreference !== "any" &&
+          user.gender !== genderPreference
+        )
+          return false;
+        if (
+          language &&
+          !user.languages?.map((l) => l.toLowerCase()).includes(language)
+        )
+          return false;
+        if (age) {
+          const [min, max] =
+            age === "46+" ? [46, Infinity] : age.split("-").map(Number);
+          if (user.age < min || user.age > max) return false;
+        }
+      }
+      return true;
+    });
+  }, [buddies, searchQuery, appliedFilters]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex justify-center items-center">
@@ -154,11 +205,12 @@ const DiscoverBuddies = () => {
     <>
       {/* Hero section */}
       <Hero
-        title="Find Your Perfect Travel Companion"
-        subtitle="Connect with verified travelers who share your interests, travel style, and destinations. Safe, smart, and designed for unforgettable adventures."
+        title={heroData.title || ""}
+        subtitle={heroData.subtitle}
+        backgroundImage={heroData.image}
       >
         {/* Search Form */}
-        <div className="card bg-base-300 max-w-5xl mx-auto mt-8 mb-20">
+        <div className="card bg-base-300 max-w-5xl min-w-2xl mx-auto mt-8 mb-20">
           <div className="card-body">
             <div className="card-title text-primary flex justify-between w-full">
               <h3>Find Travel Buddy</h3>
@@ -169,39 +221,14 @@ const DiscoverBuddies = () => {
                 <IoFilterOutline />
                 <span>Filters</span>
               </button>
-            </div>{" "}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-info">
-              <div className="form-control">
-                <label className="input input-bordered input-info flex items-center">
-                  <IoLocationOutline />
-                  <input
-                    type="text"
-                    placeholder="Start location"
-                    className="grow"
-                  />
-                </label>
-              </div>
-              <div className="form-control">
-                <label className="input input-bordered input-info flex items-center">
-                  <IoLocationOutline />
-                  <input
-                    type="text"
-                    placeholder="Destination"
-                    className="grow"
-                  />
-                </label>
-              </div>
-              <div className="form-control">
-                <label className="input input-bordered input-info flex items-center">
-                  <input type="date" placeholder="From Date" className="grow" />
-                </label>
-              </div>
-              <div className="form-control">
-                <label className="input input-bordered input-info flex items-center">
-                  <input type="date" placeholder="To Date" className="grow" />
-                </label>
-              </div>
             </div>
+            <input
+              type="text"
+              placeholder="Search by name or location..."
+              className="input input-bordered w-full text-primary mt-2"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
             <div className="card-actions justify-center mt-3">
               <button className="btn btn-primary">Search Buddy</button>
             </div>
@@ -314,60 +341,6 @@ const DiscoverBuddies = () => {
                   ))}
                 </select>
               </div>
-
-              {/* Food Preferences */}
-              <div className="form-control">
-                <label className="label">
-                  <span className="text-primary font-semibold">
-                    Food Preference
-                  </span>
-                </label>
-                <div className="flex flex-col gap-2">
-                  {filterOptions.foodPrefs.map((option) => (
-                    <label
-                      key={option}
-                      className="label cursor-pointer justify-start gap-3"
-                    >
-                      <input
-                        type="checkbox"
-                        className="checkbox checkbox-primary"
-                        checked={filters.foodPreferences.includes(option)}
-                        onChange={() =>
-                          toggleArrayFilter("foodPreferences", option)
-                        }
-                      />
-                      <span className="label-text">{option}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              {/* Activity Status */}
-              <div className="form-control">
-                <label className="label">
-                  <span className="text-primary font-semibold">
-                    Activity Status
-                  </span>
-                </label>
-                <div className="flex flex-col gap-2">
-                  {filterOptions.activities.map((option) => (
-                    <label
-                      key={option}
-                      className="label cursor-pointer justify-start gap-3"
-                    >
-                      <input
-                        type="checkbox"
-                        className="checkbox checkbox-primary"
-                        checked={filters.activityStatus.includes(option)}
-                        onChange={() =>
-                          toggleArrayFilter("activityStatus", option)
-                        }
-                      />
-                      <span className="label-text">{option}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
             </div>
 
             {/* Language Preference */}
@@ -394,7 +367,7 @@ const DiscoverBuddies = () => {
             </div>
 
             {/* Budget Range */}
-            <div className="form-control mt-4">
+            {/* <div className="form-control mt-4">
               <label className="label">
                 <span className="text-primary font-semibold">Budget Range</span>
               </label>
@@ -415,18 +388,35 @@ const DiscoverBuddies = () => {
                   onChange={(e) => updateFilter("maxBudget", e.target.value)}
                 />
               </div>
-            </div>
+            </div> */}
 
             <div className="modal-action mt-6">
               <button
                 className="btn btn-ghost"
-                onClick={() => setIsFilterOpen(false)}
+                onClick={() => {
+                  setFilters({
+                    country: "",
+                    city: "",
+                    genderPreference: "",
+                    age: "",
+                    foodPreferences: [],
+                    activityStatus: [],
+                    language: "",
+                    minBudget: "",
+                    maxBudget: "",
+                  });
+                  setAppliedFilters(null);
+                  setIsFilterOpen(false);
+                }}
               >
-                Cancel
+                Clear
               </button>
               <button
                 className="btn btn-primary"
-                onClick={() => setIsFilterOpen(false)}
+                onClick={() => {
+                  setAppliedFilters({ ...filters });
+                  setIsFilterOpen(false);
+                }}
               >
                 Apply Filters
               </button>
@@ -437,13 +427,28 @@ const DiscoverBuddies = () => {
 
       {/* Travel buddies list */}
       <div className="bg-base-300 md:py-18 md:px-28 py-8 px-4">
-        <h1 className="text-primary text-2xl md:text-3xl font-urbanist font-bold tracking-wider text-center mb-6">
-          Travel Buddies
-        </h1>
+        <div className="relative flex items-center justify-center mb-6">
+          <h1 className="text-primary text-2xl md:text-3xl font-urbanist font-bold tracking-wider">
+            Travel Buddies
+          </h1>
+          <button
+            className="btn btn-outline btn-sm btn-primary absolute right-0"
+            onClick={() => navigate("/allbuddies")}
+          >
+            View More
+          </button>
+        </div>
+        {/* Buddies list */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 justify-items-center">
-          {buddies.map((user) => (
-            <UserCard users={user} key={user._id} />
-          ))}
+          {filteredBuddies.length > 0 ? (
+            filteredBuddies
+              .slice(0, 8)
+              .map((user) => <UserCard users={user} key={user._id} />)
+          ) : (
+            <p className="col-span-full text-center text-accent py-10">
+              No buddies found matching your criteria.
+            </p>
+          )}
         </div>
         {/* Email Alert Form */}
         <div className="flex justify-center mt-12">
@@ -561,7 +566,12 @@ const DiscoverBuddies = () => {
               Have a destination in mind? Post your trip with itinerary, budget,
               and style, and matching users will find you instantly.
             </p>
-            <button className="btn btn-accent text-white px-6">
+            <button
+              className="btn btn-accent text-white px-6"
+              onClick={() => {
+                isAuthenticated ? navigate("/trip/new") : navigate("/auth");
+              }}
+            >
               Post Your Trip
             </button>
           </div>
