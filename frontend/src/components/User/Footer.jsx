@@ -94,10 +94,10 @@ const Footer = () => {
       {/* Bottom Bar */}
       <div className="max-w-7xl mx-auto pt-8 mt-8 border-t border-white/20 flex flex-col lg:flex-row justify-between items-center gap-6">
         <p className="text-sm opacity-80">
-          © 2025 MATCHMEDUO All Rights Reserved
+          © 2026 MATCHMEDUO All Rights Reserved
         </p>
 
-        <div className="flex flex-col sm:flex-row items-center gap-4">
+        {/* <div className="flex flex-col sm:flex-row items-center gap-4">
           <span className="font-semibold text-xs tracking-wide">
             DOWNLOAD APP
           </span>
@@ -105,7 +105,7 @@ const Footer = () => {
             <AppButton emoji="📱" store="App Store" action="Download on" />
             <AppButton emoji="🤖" store="Google Play" action="Get it on" />
           </div>
-        </div>
+        </div> */}
       </div>
     </footer>
   );

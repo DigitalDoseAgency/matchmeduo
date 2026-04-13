@@ -8,7 +8,6 @@ import {
   HiOutlineMagnifyingGlass,
 } from "react-icons/hi2";
 import { CiHeart } from "react-icons/ci";
-import { GoComment } from "react-icons/go";
 import { LuHotel, LuShare } from "react-icons/lu";
 import { PiMedalLight } from "react-icons/pi";
 import { GiAirplaneDeparture, GiMountainClimbing } from "react-icons/gi";
@@ -713,7 +712,14 @@ const Dashboard = () => {
                   Can't find the answer to question? Send us an email and we'll
                   get back to you as soon as possible
                 </p>
-                <button className="btn bg-primary btn-sm font-normal text-white border-none  w-fit px-8 mt-5">
+                <button
+                  className="btn bg-primary btn-sm font-normal text-white border-none  w-fit px-8 mt-5"
+                  onClick={() =>
+                    window.open(
+                      "https://mail.google.com/mail/?view=cm&fs=1&to=matchmeduo@gmail.com",
+                    )
+                  }
+                >
                   Send email
                 </button>
               </div>

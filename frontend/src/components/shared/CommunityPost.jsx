@@ -18,14 +18,17 @@ const CommunityPost = ({
 }) => {
   const handleShare = () => {
     const url = `${window.location.origin}/community?post=${postId}`;
-    navigator.clipboard.writeText(url).then(() => {
-      toast.success("Link copied to clipboard!");
-    }).catch(() => {
-      toast.error("Failed to copy link");
-    });
+    navigator.clipboard
+      .writeText(url)
+      .then(() => {
+        toast.success("Link copied to clipboard!");
+      })
+      .catch(() => {
+        toast.error("Failed to copy link");
+      });
   };
   return (
-    <div className="card bg-base-100 shadow-lg border border-base-200 w-full max-w-2xl mx-auto">
+    <div className="card bg-base-100 shadow-lg border border-base-200 w-full max-w-2xl mx-auto h-full">
       <div className="card-body p-4 sm:p-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -64,9 +67,7 @@ const CommunityPost = ({
         </div>
 
         {/* Content */}
-        <p className="text-sm sm:text-base text-base-content leading-relaxed">
-          {content}
-        </p>
+        <p className="text-sm sm:text-base">{content}</p>
 
         {/* Image */}
         {image && (
@@ -107,7 +108,10 @@ const CommunityPost = ({
             </span>
           </button>
 
-          <button onClick={handleShare} className="flex items-center gap-2 text-base-content/60 hover:text-blue-500 transition-colors">
+          <button
+            onClick={handleShare}
+            className="flex items-center gap-2 text-base-content/60 hover:text-blue-500 transition-colors"
+          >
             <svg
               className="w-5 h-5"
               fill="none"
@@ -126,10 +130,16 @@ const CommunityPost = ({
 
           {isOwner && (
             <div className="flex gap-2 ml-auto">
-              <button onClick={onEdit} className="btn btn-sm btn-outline btn-primary">
+              <button
+                onClick={onEdit}
+                className="btn btn-sm btn-outline btn-primary"
+              >
                 Edit
               </button>
-              <button onClick={onDelete} className="btn btn-sm btn-outline btn-error">
+              <button
+                onClick={onDelete}
+                className="btn btn-sm btn-outline btn-error"
+              >
                 Delete
               </button>
             </div>

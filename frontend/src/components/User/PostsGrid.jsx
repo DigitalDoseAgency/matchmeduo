@@ -7,9 +7,9 @@ const PostsGrid = ({ posts, isAuthenticated, user, guestLikedPosts = [], handleL
 
   return (
     <div className="relative">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start" style={{gridAutoRows: '1fr'}}>
         {posts.map((post, index) => (
-          <div key={post._id}>
+          <div key={post._id} className="h-full">
             <CommunityPost
               user={{
                 name: `${post.author.firstname} ${post.author.lastname}`,
