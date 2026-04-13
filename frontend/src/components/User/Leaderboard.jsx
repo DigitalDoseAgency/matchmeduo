@@ -147,10 +147,15 @@ const Leaderboard = ({ isAuthenticated }) => {
                         : user.name}
                     </h3>
                     <div className="flex gap-2">
-                      <button className="btn btn-sm btn-outline border-teal-700 text-teal-700 hover:bg-teal-50">
+                      <button
+                        className="btn btn-sm btn-outline border-primary text-accent hover:bg-teal-50"
+                        onClick={() => {
+                          navigate(`/users/${user.author._id}`);
+                        }}
+                      >
                         View Profile
                       </button>
-                      <button className="btn btn-sm bg-teal-700 text-white hover:bg-teal-800 border-none">
+                      <button className="btn btn-sm bg-accent text-white hover:bg-teal-800 border-none">
                         Follow
                       </button>
                     </div>

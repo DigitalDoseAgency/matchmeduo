@@ -331,6 +331,12 @@ const CouponsList = () => {
                   { day: "numeric", month: "short", year: "numeric" },
                 )}
               />
+              {viewCoupon.selectedPlans?.length > 0 && (
+                <Row
+                  label="Applicable Plans"
+                  value={viewCoupon.selectedPlans.map((p) => p.planName).join(", ")}
+                />
+              )}
             </div>
             <div className="flex justify-end mt-5">
               <button

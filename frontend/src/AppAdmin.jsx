@@ -44,7 +44,7 @@ const AppAdmin = () => {
             <button
               onClick={handleLogout}
               className="flex items-center gap-1.5 text-sm text-red-500 hover:text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors"
-            >
+            >     
               <MdLogout size={18} />
               Logout
             </button>

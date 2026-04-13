@@ -206,7 +206,7 @@ const ContactUs = () => {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="btn bg-teal-600 hover:bg-teal-700 text-white w-full border-none"
+                  className="btn bg-accent hover:bg-teal-700 text-white w-full border-none"
                 >
                   Send Message
                 </button>

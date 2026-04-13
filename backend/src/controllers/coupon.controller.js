@@ -14,16 +14,30 @@ export const createCoupon = async (req, res) => {
     const message = `🎉 New coupon "${coupon.couponCode}" is live! ${coupon.discountType === "percentage" ? `${coupon.discountValue}% off` : `Flat ₹${coupon.INRPrice} off`}. Use it on your next subscription!`;
     const meta = { couponId: coupon._id, couponCode: coupon.couponCode };
 
-    const notification = await Notification.create({ userIds: allUserIds, type: "coupon", message, meta });
+    const notification = await Notification.create({
+      userIds: allUserIds,
+      type: "coupon",
+      message,
+      meta,
+    });
 
     // Emit real-time to online users
-    const payload = { _id: notification._id, type: "coupon", message, meta, isRead: false, createdAt: notification.createdAt };
+    const payload = {
+      _id: notification._id,
+      type: "coupon",
+      message,
+      meta,
+      isRead: false,
+      createdAt: notification.createdAt,
+    };
     allUserIds.forEach((uid) => {
       const socketId = users.get(uid.toString());
       if (socketId) io.to(socketId).emit("notification:new", payload);
     });
 
-    res.status(201).json({ message: "Coupon created successfully", data: coupon });
+    res
+      .status(201)
+      .json({ message: "Coupon created successfully", data: coupon });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -33,6 +47,7 @@ export const getAllCoupons = async (req, res) => {
     const coupons = await Coupon.find()
       .populate("selectedPlans", "planName")
       .sort({ createdAt: -1 });
+    //
     res.status(200).json({ data: coupons });
   } catch (error) {
     res.status(400).json({ message: error.message });
