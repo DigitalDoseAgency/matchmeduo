@@ -14,7 +14,7 @@ const couponSchema = new mongoose.Schema(
     INRPrice: { type: Number },
     USDPrice: { type: Number },
     selectedPlans: [
-      { type: mongoose.Schema.Types.ObjectId, ref: "Subscription" },
+      { type: mongoose.Schema.Types.ObjectId, ref: "Subscriptions" },
     ],
     totalUsageLimit: { type: Number },
     perUserLimit: { type: Number },
