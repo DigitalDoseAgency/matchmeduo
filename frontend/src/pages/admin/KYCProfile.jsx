@@ -107,46 +107,6 @@ const KYCProfile = () => {
     }
   };
 
-  const isImageFile = (filename) => {
-    if (!filename) return false;
-    const imageExtensions = [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"];
-    return imageExtensions.some((ext) => filename.toLowerCase().includes(ext));
-  };
-
-  const renderDocument = (docPath, altText) => {
-    if (!docPath) {
-      return (
-        <div className="text-center text-gray-500">
-          <div className="w-16 h-16 mx-auto mb-2 bg-gray-300 rounded-lg flex items-center justify-center">
-            <span className="text-2xl"></span>
-          </div>
-          <p>No {altText.toLowerCase()} uploaded</p>
-        </div>
-      );
-    }
-
-    const fullPath = `${BASE_URL}/${docPath}`;
-
-    if (isImageFile(docPath)) {
-      return (
-        <img
-          src={fullPath}
-          alt={altText}
-          className="max-h-full max-w-full object-contain rounded"
-        />
-      );
-    } else {
-      // return (
-      //   <div className="text-center">
-      //     <div className="w-16 h-16 mx-auto mb-2 bg-red-100 rounded-lg flex items-center justify-center">
-      //       <span className="text-2xl text-red-600">📄</span>
-      //     </div>
-      //     <p className="text-sm text-gray-600">PDF Document</p>
-      //     <p className="text-xs text-gray-500">{altText}</p>
-      //   </div>
-      // );
-    }
-  };
   if (loading) {
     return (
       <div className="min-h-screen flex justify-center items-center">
@@ -249,7 +209,11 @@ const KYCProfile = () => {
             Passport
           </h2>
           <div className="bg-gray-100 rounded-lg h-64 flex items-center justify-center mb-4">
-            {renderDocument(user.passport, "Passport")}
+            <img
+              src={`${BASE_URL}/${user.passport}`}
+              alt="Passport"
+              className="max-h-full max-w-full object-contain rounded"
+            />
           </div>
           <div className="flex space-x-2 justify-center items-center">
             <button
@@ -295,7 +259,11 @@ const KYCProfile = () => {
               {user.idType}
             </h2>
             <div className="bg-gray-100 rounded-lg h-64 flex items-center justify-center mb-4">
-              {renderDocument(user.idDoc, user.idType)}
+              <img
+                src={`${BASE_URL}/${user.idDoc}`}
+                alt={user.idType}
+                className="max-h-full max-w-full object-contain rounded"
+              />
             </div>
             <div className="flex justify-center items-center space-x-3">
               <button
