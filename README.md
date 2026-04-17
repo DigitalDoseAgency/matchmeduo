@@ -117,22 +117,30 @@ Frontend runs at `http://localhost:5173`
 
 ## 6. Production Deployment (Manual)
 
-Before pushing to `main`, build the frontend locally and copy the output into the backend so the Express server can serve it as static files:
+Whenever you make frontend changes, run the build command — it **automatically outputs directly into `backend/client/`**, no manual copy needed.
 
 ```bash
-# 1. Build the frontend
 cd frontend
+
+# using npm
 npm run build
 
-# 2. Copy the dist output into backend/client
-# Windows
-xcopy /E /Y dist\ ..\ backend\client\
-
-# macOS / Linux
-cp -r dist/* ../backend/client/
+# or using bun
+bun run build
 ```
 
-The backend serves the `client/` folder as static files, so after this step a single `npm start` inside `backend/` serves the full app.
+The Vite build is configured with `--outDir ../backend/client --emptyOutDir`, so the compiled frontend lands straight into the backend's static files folder.
+
+After building, commit **both** `frontend/` and `backend/client/` and push to your branch:
+
+```bash
+# from the repo root
+git add frontend/ backend/client/
+git commit -m "build: update production frontend build"
+git push origin <your-branch-name>
+```
+
+> The backend serves the `client/` folder as static files, so a single `npm start` inside `backend/` serves the full app.
 
 ## 7. CI/CD
 

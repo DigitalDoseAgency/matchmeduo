@@ -41,8 +41,6 @@ app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use("/", express.static("client"));
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // app.get("/", function (_, res) {
 //   res.send({ checkHealth: "done" });
@@ -68,8 +66,17 @@ app.use("/api/v1/userSubscriptions", userSubscriptionsRouter);
 app.use("/api/v1/heroCMS", heroCMSRouter);
 app.use("/api/v1/featuredDestination", featuredDestinationRouter);
 
-app.get(/.*/, (req, res) => {
-  res.sendFile(path.resolve("client", "index.html"));
+// app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// app.use("/", express.static("client"));
+
+// app.get(/.*/, (req, res) => {
+//   res.sendFile(path.resolve("client", "index.html"));
+// });
+app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
+app.use("/", express.static(path.join(__dirname, "..", "client")));
+
+app.get(/^(?!\/uploads|\/api).*$/, (req, res) => {
+  res.sendFile(path.resolve(__dirname, "..", "client", "index.html"));
 });
 
 export { app };

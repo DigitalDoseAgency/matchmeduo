@@ -1,7 +1,7 @@
 export const SERVER_HOST = import.meta.env.VITE_SERVER_HOST || "localhost";
 export const SERVER_PORT = import.meta.env.VITE_SERVER_PORT || 3000;
-export const BASE_URL = import.meta.env.DEV
-  ? "matchmeduo.com"
+export const BASE_URL = import.meta.env.PROD
+  ? "https://matchmeduo.com"
   : `http://${SERVER_HOST}:${SERVER_PORT}`;
 export const API_PATHS = {
   AUTH: {
@@ -157,16 +157,19 @@ export const getStatusColor = (status) => {
 };
 export const handleDownloadFile = async (url, filename) => {
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { mode: "cors" });
+    if (!response.ok) throw new Error("Network response was not ok");
     const blob = await response.blob();
+    const ext = url.split("?")[0].split(".").pop();
     const link = document.createElement("a");
     link.href = window.URL.createObjectURL(blob);
-    link.download = filename;
+    link.download = `${filename}.${ext}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(link.href);
   } catch (error) {
     console.error("Download failed:", error);
+    window.open(url, "_blank");
   }
 };
