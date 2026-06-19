@@ -74,6 +74,7 @@ createRoot(document.getElementById("root")).render(
           <Route path="/blog/:id" element={<BlogDetails />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/allbuddies" element={<AllBuddies />} />
+
           <Route
             path="/subscriptionPayment"
             element={<SubscriptionPayment />}
@@ -124,7 +125,6 @@ createRoot(document.getElementById("root")).render(
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
-
     <Toaster toastOptions={{ className: "", style: { fontSize: "13px" } }} />
   </StrictMode>,
 );

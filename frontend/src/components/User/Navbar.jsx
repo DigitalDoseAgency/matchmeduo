@@ -331,7 +331,7 @@ const Navbar = () => {
                     </Link>
                   )}
                   <Link
-                    to="/premium"
+                    to="/subscriptions"
                     className="btn bg-white text-accent border-accent w-full"
                     onClick={closeMenu}
                   >

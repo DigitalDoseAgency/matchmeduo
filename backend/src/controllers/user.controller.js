@@ -4,8 +4,7 @@ import {
   deleteFromCloudinary,
   uploadOnCloudinary,
 } from "../utils/cloudinary.js";
-import jwt from "jsonwebtoken";
-import { REFRESH_TOKEN_SECRET, FRONTEND_URL } from "../utils/constant.js";
+import { FRONTEND_URL } from "../utils/constant.js";
 import { sendEmail } from "../utils/nodemailer.js";
 import { sendSMS } from "../utils/twilio.js";
 import fs from "fs";
@@ -15,27 +14,18 @@ function generateOTP() {
   const NUMBERS = "0123456789";
   let otp = "";
   for (let i = 0; i < 4; i++) {
-    const randomNumberIdx = Math.round(Math.random() * NUMBERS.length - 1);
+    const randomNumberIdx = Math.floor(Math.random() * NUMBERS.length);
     otp += NUMBERS[randomNumberIdx];
   }
   return otp;
 }
 
-const generateAccessAndRefereshTokens = async (userId) => {
-  try {
-    const user = await User.findById(userId);
-    const accessToken = user.generateAccessToken();
-    const refreshToken = user.generateRefreshToken();
-
-    user.refreshToken = refreshToken;
-    await user.save({ validateBeforeSave: false });
-
-    return { accessToken, refreshToken };
-  } catch (error) {
-    return res.status(500).json({
-      message: "Something went wrong while generating refresh and access token",
-    });
+const generateAccessTokenHelper = async (userId) => {
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new Error("User not found");
   }
+  return user.generateAccessToken();
 };
 
 export const registerUser = async (req, res) => {
@@ -84,12 +74,18 @@ export const registerUser = async (req, res) => {
     }
 
     const profilephotoPath = req.files?.profilePhoto?.[0]?.path;
+    const passportpath = req.files?.passport?.[0]?.path;
+    const idDocpath = req.files?.idDoc?.[0]?.path;
 
     if (!profilephotoPath) {
       return res.status(400).json({ message: "Profile photo is required" });
     }
-    const passportpath = req.files?.passport?.[0]?.path;
-    const idDocpath = req.files?.idDoc?.[0]?.path;
+    if (!passportpath) {
+      return res.status(400).json({ message: "Passport is required" });
+    }
+    if (country === "India" && !idDocpath) {
+      return res.status(400).json({ message: "ID document is required for India" });
+    }
     const uploads = [uploadOnCloudinary(profilephotoPath, "UserProfileImages")];
 
     const [profilephoto] = await Promise.all(uploads);
@@ -125,7 +121,6 @@ export const registerUser = async (req, res) => {
 
     // const userResponse = user.toObject();
     // delete userResponse.password;
-    // delete userResponse.refreshToken;
     if (user) {
       return res.status(201).json({
         message:
@@ -164,21 +159,17 @@ export const loginUser = async (req, res) => {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
-      const { accessToken, refreshToken } =
-        await generateAccessAndRefereshTokens(user._id);
+      const accessToken = await generateAccessTokenHelper(user._id);
       const userResponse = user.toObject();
       delete userResponse.password;
-      delete userResponse.refreshToken;
 
       const options = { secure: true };
       return res
-        .cookie("refreshToken", refreshToken, options)
         .cookie("accessToken", accessToken, options)
         .json({
           message: "User logged in successfully",
           data: userResponse,
           accessToken,
-          refreshToken,
         });
     }
 
@@ -195,9 +186,10 @@ export const loginUser = async (req, res) => {
           message: "Your account has been deactivated. Please contact support.",
         });
       }
+      const otp = generateOTP();
       verifynumberotp[mobile] = {
         otp,
-        expiresAt: new Date() * 1000 * 60 * 15,
+        expiresAt: Date.now() + 15 * 60 * 1000,
       };
 
       try {
@@ -208,7 +200,7 @@ export const loginUser = async (req, res) => {
         return res.json({ message: "OTP sent to your mobile number" });
       } catch (error) {
         console.log("Something wrong:", error);
-        return res.status(400).json({ message: error });
+        return res.status(400).json({ message: error.message || error });
       }
     }
   } catch (error) {
@@ -243,23 +235,19 @@ export const loginVerification = async (req, res) => {
     }
 
     if (verifyData.otp === otp && Date.now() < verifyData.expiresAt) {
-      const { accessToken, refreshToken } =
-        await generateAccessAndRefereshTokens(user._id);
+      const accessToken = await generateAccessTokenHelper(user._id);
       const userResponse = user.toObject();
       delete userResponse.password;
-      delete userResponse.refreshToken;
 
       const options = { secure: true };
       delete verifynumberotp[mobile];
 
       return res
-        .cookie("refreshToken", refreshToken, options)
         .cookie("accessToken", accessToken, options)
         .json({
           message: "User logged in successfully",
           data: userResponse,
           accessToken,
-          refreshToken,
         });
     } else {
       return res.status(400).json({ message: "Invalid or expired OTP" });
@@ -274,17 +262,6 @@ export const loginVerification = async (req, res) => {
 };
 
 export const logoutUser = async (req, res) => {
-  await User.findByIdAndUpdate(
-    req.user._id,
-    {
-      $set: {
-        refreshToken: undefined,
-      },
-    },
-    {
-      new: true,
-    },
-  );
   const options = {
     httpOnly: true,
     secure: true,
@@ -292,42 +269,10 @@ export const logoutUser = async (req, res) => {
   return res
     .status(200)
     .clearCookie("accessToken", options)
-    .clearCookie("refreshToken", options)
     .json({ message: "User logged out successfully" });
 };
 
-export const refreshAccessToken = async (req, res) => {
-  const incomingRefreshToken =
-    req.cookies.refreshToken || req.body.refreshToken;
-  if (!incomingRefreshToken) {
-    return res.status(401).json({ message: "Unauthorized access" });
-  }
-  try {
-    const decodedToken = jwt.verify(incomingRefreshToken, REFRESH_TOKEN_SECRET);
-    const user = await User.findById(decodedToken?._id);
-    if (!user) {
-      return res.status(401).json({ message: "Invalid refresh token" });
-    }
-    if (incomingRefreshToken !== user.refreshToken) {
-      return res
-        .status(401)
-        .json({ message: "Refresh token is expired or used" });
-    }
-    const options = {
-      httpOnly: true,
-      secure: true,
-    };
-    const { accessToken, newRefreshToken } =
-      await generateAccessAndRefereshTokens(user._id);
-    return res.status(200).json({
-      accessToken,
-      refreshToken: newRefreshToken,
-      message: "Access token refreshed",
-    });
-  } catch (error) {
-    return res.status(401).json({ message: "Invalid refresh token", error });
-  }
-};
+
 
 export const getUserById = async (req, res) => {
   try {
@@ -335,7 +280,7 @@ export const getUserById = async (req, res) => {
     const user = await User.findById(id)
       .populate("followers", "firstname lastname profilephoto")
       .populate("following", "firstname lastname profilephoto")
-      .select("-refreshToken -__v");
+      .select("-__v");
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -350,7 +295,7 @@ export const getUserById = async (req, res) => {
 
 export const getAllUser = async (req, res) => {
   try {
-    const users = await User.find().select("-refreshToken -__v");
+    const users = await User.find().select("-__v");
     return res.json({ data: users });
   } catch (error) {
     return res.status(500).json({
@@ -406,7 +351,7 @@ export const updateVerificationStatus = async (req, res) => {
       id,
       { verified: status },
       { new: true },
-    ).select("-refreshToken -__v");
+    ).select("-__v");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -450,7 +395,7 @@ export const updateIdDocverificationStatus = async (req, res) => {
       id,
       { idDocVerified: isVerified ? "verified" : "rejected" },
       { new: true },
-    ).select("-refreshToken -__v");
+    ).select("-__v");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -499,7 +444,7 @@ export const updatePassportVerificationStatus = async (req, res) => {
       id,
       { passportVerified: isVerified ? "verified" : "rejected" },
       { new: true },
-    ).select("-refreshToken -__v");
+    ).select("-__v");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -546,7 +491,7 @@ export const updateUserProfile = async (req, res) => {
     const user = await User.findByIdAndUpdate(userId, updateData, {
       new: true,
       runValidators: true,
-    }).select("-password -refreshToken -__v");
+    }).select("-password -__v");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -625,7 +570,7 @@ export const updateProfileImage = async (req, res) => {
       userId,
       { profilephoto: profileImage.url },
       { new: true },
-    ).select("-password -refreshToken -__v");
+    ).select("-password -__v");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -667,7 +612,7 @@ export const updateCoverImage = async (req, res) => {
       userId,
       { coverImage: coverImage.url },
       { new: true },
-    ).select("-password -refreshToken -__v");
+    ).select("-password -__v");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -694,7 +639,7 @@ export const updateTravelPreferences = async (req, res) => {
       userId,
       { interests, languages },
       { new: true },
-    ).select("-password -refreshToken -__v");
+    ).select("-password -__v");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -820,7 +765,7 @@ export const deactivateAccount = async (req, res) => {
       userId,
       { active: false },
       { new: true },
-    ).select("-password -refreshToken -__v");
+    ).select("-password -__v");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -899,7 +844,7 @@ export const updateFavouriteBuddy = async (req, res) => {
 export const editRegistration = async (req, res) => {
   try {
     const { id } = req.params;
-    const user = await User.findById(id).select("-password -refreshToken -__v");
+    const user = await User.findById(id).select("-password -__v");
     if (!user) return res.status(404).json({ message: "User not found" });
 
     const updateData = { ...req.body };
@@ -923,7 +868,7 @@ export const editRegistration = async (req, res) => {
 
     const updated = await User.findByIdAndUpdate(id, updateData, {
       new: true,
-    }).select("-password -refreshToken -__v");
+    }).select("-password -__v");
 
     return res.status(200).json({
       message: "Registration updated successfully. Awaiting admin review.",
@@ -939,7 +884,7 @@ export const verifiedUser = async (req, res) => {
   try {
     const user = await User.find({
       verified: "verified",
-    }).select("-refreshToken -__v");
+    }).select("-__v");
     return res.status(200).json({ data: user });
   } catch (error) {
     return res.status(500).json({

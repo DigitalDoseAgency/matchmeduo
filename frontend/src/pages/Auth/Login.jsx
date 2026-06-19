@@ -79,8 +79,8 @@ const Login = () => {
       otp: otp.join(""),
     });
     if (response.status === 200) {
-      const { data, accessToken, refreshToken } = response.data;
-      login(data, accessToken, refreshToken);
+      const { data, accessToken } = response.data;
+      login(data, accessToken);
       toast.success(response.data.message);
       navigate("/");
     } else {

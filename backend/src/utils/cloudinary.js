@@ -27,16 +27,19 @@ const uploadOnCloudinary = async (localFilePath, folderName) => {
     return response;
   } catch (error) {
     console.error("Upload error:", error);
-    // if (fs.existsSync(localFilePath)) {
-    //   fs.unlinkSync(localFilePath);
-    // }
+    if (fs.existsSync(localFilePath)) {
+      fs.unlinkSync(localFilePath);
+    }
     return null;
   }
 };
 
 const deleteFromCloudinary = async (url) => {
   try {
-    const parts = url.split("/upload/")[1].split("/").slice(1);
+    if (!url || typeof url !== "string") return null;
+    const uploadParts = url.split("/upload/");
+    if (uploadParts.length < 2) return null;
+    const parts = uploadParts[1].split("/").slice(1);
     const publicId = parts.join("/").replace(/\.[^.]+$/, "");
 
     const response = await cloudinary.uploader.destroy(publicId, {

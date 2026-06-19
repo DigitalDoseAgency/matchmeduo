@@ -11,10 +11,10 @@ export const createCommunityPost = async (req, res) => {
     const { content, location } = req.body;
 
     const author = req.user._id;
-    const PostImagePath = req.file.path;
-    if (!PostImagePath) {
+    if (!req.file || !req.file.path) {
       return res.status(400).json({ message: "Post image is required." });
     }
+    const PostImagePath = req.file.path;
     const upload = [uploadOnCloudinary(PostImagePath, "communityPosts")];
     const [postImg] = await Promise.all(upload);
     if (!postImg) {
@@ -67,9 +67,13 @@ export const deleteCommunityPost = async (req, res) => {
   try {
     const { id } = req.params;
     console.log(id);
-    const postimg = await CommunityPost.findOne(id);
-    const deleteurl = [deleteFromCloudinary(postimg.postImg)];
-    await Promise.all(deleteurl);
+    const postimg = await CommunityPost.findById(id);
+    if (!postimg) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+    if (postimg.postImg) {
+      await deleteFromCloudinary(postimg.postImg);
+    }
     const post = await CommunityPost.findByIdAndDelete(id);
     if (!post) {
       return res.status(404).json({ message: "Post not found" });

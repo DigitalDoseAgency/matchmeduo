@@ -8,12 +8,12 @@ export const createGallery = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    const imgpath1 = req.files[0]?.path;
-    const imgpath2 = req.files[1]?.path;
-    const imgpath3 = req.files[2]?.path;
-    const imgpath4 = req.files[3]?.path;
-    const imgpath5 = req.files[4]?.path;
-    const imgpath6 = req.files[5]?.path;
+    const imgpath1 = req.files?.[0]?.path;
+    const imgpath2 = req.files?.[1]?.path;
+    const imgpath3 = req.files?.[2]?.path;
+    const imgpath4 = req.files?.[3]?.path;
+    const imgpath5 = req.files?.[4]?.path;
+    const imgpath6 = req.files?.[5]?.path;
     const [img1, img2, img3, img4, img5, img6] = await Promise.all([
       uploadOnCloudinary(imgpath1, "UserGallery"),
       uploadOnCloudinary(imgpath2, "UserGallery"),

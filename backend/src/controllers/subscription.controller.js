@@ -161,7 +161,7 @@ export const getSubscriptionStats = async (req, res) => {
     const monthlyRevenue = await UserSubscriptions.aggregate([
       {
         $match: {
-          status: "captured",
+          status: "success",
           createdAt: {
             $gte: new Date(`${currentYear}-01-01`),
             $lte: new Date(`${currentYear}-12-31`),
@@ -198,7 +198,7 @@ export const getSubscriptionStats = async (req, res) => {
 
     // Plan distribution
     const planCounts = await UserSubscriptions.aggregate([
-      { $match: { status: "captured", subscription: { $ne: null } } },
+      { $match: { status: "success", subscription: { $ne: null } } },
       { $group: { _id: "$subscription", count: { $sum: 1 } } },
       {
         $lookup: {
@@ -222,9 +222,9 @@ export const getSubscriptionStats = async (req, res) => {
 
     // Summary stats
     const totalUsers = await User.countDocuments();
-    const premiumUsers = await Payment.distinct("user", { status: "captured" });
-    const totalRevenue = await Payment.aggregate([
-      { $match: { status: "captured" } },
+    const premiumUsers = await UserSubscriptions.distinct("user", { status: "success" });
+    const totalRevenue = await UserSubscriptions.aggregate([
+      { $match: { status: "success" } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]);
     const popularPlan =

@@ -6,7 +6,29 @@ import {
 
 export const createFeaturedDestination = async (req, res) => {
   try {
-    const { destinations } = req.body;
+    let destinations = [];
+    if (Array.isArray(req.body.destinations)) {
+      destinations = req.body.destinations;
+    } else if (req.body.destinations && typeof req.body.destinations === "object") {
+      destinations = Object.values(req.body.destinations);
+    } else {
+      const keys = Object.keys(req.body);
+      const destMap = {};
+      keys.forEach((key) => {
+        const match = key.match(/^destinations\[(\d+)\]\[(\w+)\]$/);
+        if (match) {
+          const index = parseInt(match[1]);
+          const field = match[2];
+          if (!destMap[index]) {
+            destMap[index] = {};
+          }
+          destMap[index][field] = req.body[key];
+        }
+      });
+      destinations = Object.keys(destMap)
+        .sort((a, b) => a - b)
+        .map((index) => destMap[index]);
+    }
     const filesMap = {};
     const rawFiles = req.files || (req.file ? [req.file] : []);
     rawFiles.forEach((f) => { filesMap[f.fieldname] = f; });

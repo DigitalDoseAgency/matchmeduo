@@ -2,7 +2,6 @@ import { Router } from "express";
 import {
   loginUser,
   logoutUser,
-  refreshAccessToken,
   registerUser,
   loginVerification,
   getUserById,
@@ -44,7 +43,6 @@ router.route("/register").post(
 router.route("/login").post(loginUser);
 router.route("/login-verification").post(loginVerification);
 router.route("/logout").post(verifyJWT, logoutUser);
-router.route("/refresh-token").post(refreshAccessToken);
 router.route("/allUsers").get(getAllUser);
 router.route("/verifiedUser").get(verifiedUser);
 router.route("/followerfollowing").get(verifyJWT, getFollowingFollowers);

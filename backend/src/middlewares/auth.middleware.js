@@ -12,7 +12,7 @@ export const verifyJWT = async (req, res, next) => {
       return res.status(401).json({ message: "Unauthorized request" });
     }
     const decodedToken = jwt.verify(token, ACCESS_TOKEN_SECRET);
-    const user = await User.findById(decodedToken._id).select("-refreshToken");
+    const user = await User.findById(decodedToken._id);
     if (!user) {
       return res.status(401).json({ message: "Invalid Access Token" });
     }
@@ -31,9 +31,7 @@ export const verifyAdminJWT = async (req, res, next) => {
       return res.status(401).json({ message: "Unauthorized request" });
     }
     const decodedToken = jwt.verify(token, ACCESS_TOKEN_SECRET);
-    const admin = await Admin.findById(decodedToken._id).select(
-      "-refreshToken",
-    );
+    const admin = await Admin.findById(decodedToken._id);
     if (!admin) {
       return res.status(401).json({ message: "Invalid Access Token" });
     }
@@ -53,15 +51,13 @@ export const verifyUserOrAdmin = async (req, res, next) => {
     }
     const decodedToken = jwt.verify(token, ACCESS_TOKEN_SECRET);
 
-    const user = await User.findById(decodedToken._id).select("-refreshToken");
+    const user = await User.findById(decodedToken._id);
     if (user) {
       req.user = user;
       return next();
     }
 
-    const admin = await Admin.findById(decodedToken._id).select(
-      "-refreshToken",
-    );
+    const admin = await Admin.findById(decodedToken._id);
     if (admin) {
       req.admin = admin;
       return next();

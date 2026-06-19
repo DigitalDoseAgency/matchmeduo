@@ -186,19 +186,19 @@ export const verifyPayment = async (req, res) => {
     let paymentMethod = null;
 
     if (currency === "USD") {
-      const captureResult = await paypalOrders.captureOrder({
+      const { body: captureResultBody } = await paypalOrders.captureOrder({
         id: paypal_order_id,
         body: {},
       });
-      console.log(captureResult);
-      // if (captureResult.result.status !== "COMPLETED") {
-      //   return res.status(400).json({ message: "Payment verification failed" });
-      // }
+      console.log(captureResultBody);
+      if (captureResultBody.status !== "COMPLETED") {
+        return res.status(400).json({ message: "Payment verification failed" });
+      }
       paymentMethod = "paypal";
 
       await createUserSubscription({
         order_id: paypal_order_id,
-        payment_id: captureResult.id,
+        payment_id: captureResultBody.id,
         amount,
         currency,
         paymentMethod,

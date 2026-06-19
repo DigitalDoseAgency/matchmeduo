@@ -58,7 +58,6 @@ export const API_PATHS = {
     LOGIN: `/api/v1/admin/login`,
     LOGOUT: `/api/v1/admin/logout`,
     REGISTER: `/api/v1/admin/register`,
-    REFRESH_TOKEN: `/api/v1/admin/refresh-token`,
     GET_ALL: `/api/v1/admin/all`,
     GET_BY_ID: (id) => `/api/v1/admin/${id}`,
     UPDATE: (id) => `/api/v1/admin/${id}`,

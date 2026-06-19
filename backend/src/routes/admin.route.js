@@ -3,7 +3,6 @@ import {
   registerAdmin,
   loginAdmin,
   logoutAdmin,
-  refreshAccessToken,
   getAllAdmins,
   getAdminById,
   updateAdmin,
@@ -16,7 +15,6 @@ const router = Router();
 router.route("/register").post(verifyAdminJWT, registerAdmin);
 router.route("/login").post(loginAdmin);
 router.route("/logout").post(verifyAdminJWT, logoutAdmin);
-router.route("/refresh-token").post(refreshAccessToken);
 router.route("/all").get(verifyAdminJWT, getAllAdmins);
 
 router.route("/:id").get(verifyAdminJWT, getAdminById);

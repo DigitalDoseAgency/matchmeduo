@@ -22,18 +22,10 @@ window.onload = () => {
 
 const initialUser = JSON.parse(localStorage.getItem("user"));
 const initialAccessToken = getCookie("accessToken");
-const initialRefreshToken = getCookie("refreshToken");
-
-// console.log("Store initialization:", {
-//   initialUser,
-//   initialAccessToken,
-//   initialRefreshToken,
-// });
 
 const useUserStore = create((set) => ({
   user: initialUser,
   accessToken: initialAccessToken,
-  refreshToken: initialRefreshToken,
   isAuthenticated: initialUser != null,
   isValidating: false,
   notifications: [],
@@ -42,7 +34,6 @@ const useUserStore = create((set) => ({
     set({
       user,
       accessToken: getCookie("accessToken"),
-      refreshToken: getCookie("refreshToken"),
       isAuthenticated: true,
     });
   },
@@ -52,7 +43,6 @@ const useUserStore = create((set) => ({
     set({
       user: null,
       accessToken: null,
-      refreshToken: null,
       isAuthenticated: false,
       notifications: [],
     });

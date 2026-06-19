@@ -7,22 +7,14 @@ config();
 
 const port = process.env.PORT || 8000;
 
-const httpServer = app.listen(port, (err) => {
-  if (err) {
-    console.error(err);
-    process.exit(1);
-  }
-
-  console.log(`Server started at http://0.0.0.0:${port}`);
-});
-connectSocket(httpServer);
 connectDb()
-  .then(
-    app.listen(port, () => {
-      console.log(`Server at http://localhost:${port}`);
-      // Start the message cleanup cron job
-    }),
-  )
+  .then(() => {
+    const httpServer = app.listen(port, () => {
+      console.log(`Server started at http://localhost:${port}`);
+    });
+    connectSocket(httpServer);
+  })
   .catch((err) => {
-    console.log("MongoDB connection failed", err);
+    console.error("MongoDB connection failed", err);
+    process.exit(1);
   });

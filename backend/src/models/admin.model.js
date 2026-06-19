@@ -4,8 +4,6 @@ import bcrypt from "bcrypt";
 import {
   ACCESS_TOKEN_EXPIRY,
   ACCESS_TOKEN_SECRET,
-  REFRESH_TOKEN_EXPIRY,
-  REFRESH_TOKEN_SECRET,
 } from "../utils/constant.js";
 
 const adminSchema = new mongoose.Schema(
@@ -23,7 +21,6 @@ const adminSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    refreshToken: { type: String },
   },
   { timestamps: true },
 );
@@ -51,10 +48,5 @@ adminSchema.methods.generateAccessToken = function () {
   );
 };
 
-adminSchema.methods.generateRefreshToken = function () {
-  return jwt.sign({ _id: this._id }, REFRESH_TOKEN_SECRET, {
-    expiresIn: REFRESH_TOKEN_EXPIRY,
-  });
-};
 
 export const Admin = mongoose.model("Admin", adminSchema);

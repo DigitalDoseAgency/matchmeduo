@@ -7,6 +7,9 @@ export const uploadFile = async (req, res) => {
   try {
     // const { ticketId, message, senderId, receiverId } = req.body;
 
+    if (!req.file || !req.file.path) {
+      return res.status(400).json({ success: false, message: "No file uploaded" });
+    }
     const file = req.file.path;
     return res.status(200).json({ success: true, file });
   } catch (error) {

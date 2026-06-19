@@ -19,6 +19,19 @@ export const broadcastNotification = async (req, res) => {
       meta,
     });
 
+    const payload = {
+      _id: notification._id,
+      type: "admin_add",
+      message,
+      meta,
+      isRead: false,
+      createdAt: notification.createdAt,
+    };
+    userIds.forEach((uid) => {
+      const socketId = users.get(uid.toString());
+      if (socketId) io.to(socketId).emit("notification:new", payload);
+    });
+
     return res
       .status(201)
       .json({ message: "Notification sent", data: notification });

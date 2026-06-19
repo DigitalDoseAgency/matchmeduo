@@ -9,10 +9,10 @@ export const createBlog = async (req, res) => {
     if (!title || !tag || !content) {
       return res.status(400).json({ message: "All fields are required" });
     }
-    const BlogImagePath = req.file.path;
-    if (!BlogImagePath) {
+    if (!req.file || !req.file.path) {
       return res.status(400).json({ message: "Blog image is required." });
     }
+    const BlogImagePath = req.file.path;
     const upload = [uploadOnCloudinary(BlogImagePath, "Blogs")];
     const [BlogImg] = await Promise.all(upload);
     if (!BlogImg) {
@@ -81,10 +81,13 @@ export const updateBlog = async (req, res) => {
 export const deleteBlog = async (req, res) => {
   try {
     const { id } = req.params;
-    const BlogImg = await Blog.findOne(id);
-    const deleteurl = [deleteFromCloudinary(BlogImg.blogImg)];
-    await Promise.all(deleteurl);
-
+    const BlogImg = await Blog.findById(id);
+    if (!BlogImg) {
+      return res.status(404).json({ message: "Blog not found" });
+    }
+    if (BlogImg.blogImg) {
+      await deleteFromCloudinary(BlogImg.blogImg);
+    }
     const blog = await Blog.findByIdAndDelete(id);
     if (!blog) {
       return res.status(404).json({ message: "Blog not found" });

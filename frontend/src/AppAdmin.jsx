@@ -33,7 +33,9 @@ const AppAdmin = () => {
       <div className="fixed left-0 top-0 h-full">
         <AdminSidebar />
       </div>
+
       <div className="flex-1 ml-64 flex flex-col">
+        {/* Navbar */}
         <nav className="bg-white shadow p-4 flex justify-between items-center">
           <p className="font-semibold text-primary ml-4">Admin Panel</p>
           <div className="flex items-center gap-4">
@@ -44,12 +46,13 @@ const AppAdmin = () => {
             <button
               onClick={handleLogout}
               className="flex items-center gap-1.5 text-sm text-red-500 hover:text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors"
-            >     
+            >
               <MdLogout size={18} />
               Logout
             </button>
           </div>
         </nav>
+        {/* Main Content */}
         <main className="flex-1 overflow-y-auto">
           <Outlet />
         </main>

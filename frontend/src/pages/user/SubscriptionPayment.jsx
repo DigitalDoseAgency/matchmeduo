@@ -178,7 +178,7 @@ const SubscriptionPayment = () => {
         prefill: {
           name: user.firstname,
           email: user.email,
-          contact: user.phone,
+          contact: user.number,
         },
         theme: {
           color: "#0B4B54",
@@ -544,7 +544,7 @@ const SubscriptionPayment = () => {
                     { headers: { Authorization: `Bearer ${accessToken}` } },
                   );
                   console.log(res);
-                  const order = JSON.parse(res.data.Order);
+                  const order = typeof res.data.Order === "string" ? JSON.parse(res.data.Order) : res.data.Order;
                   return order.id;
                 }}
                 onApprove={async (data) => {
