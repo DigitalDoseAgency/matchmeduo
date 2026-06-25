@@ -27,7 +27,7 @@ const AdminSidebar = () => {
       icon: MdVerifiedUser,
     },
     { path: "/admin/community", label: "Community", icon: MdGroup },
-    { path: "#", label: "B2B", icon: MdBusiness },
+    { path: "/admin/b2b", label: "B2B", icon: MdBusiness },
     { path: "/admin/websiteCMS", label: "Website CMS", icon: MdWeb },
     { path: "/admin/settings", label: "Settings", icon: MdSettings },
     {

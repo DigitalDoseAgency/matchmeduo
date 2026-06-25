@@ -127,12 +127,12 @@ const Dashboard = () => {
         <StatCard
           icon={<TbBuildingStore />}
           label="Total B2B Listings"
-          value="5458"
+          value={stats ? stats.totalB2BListings.toLocaleString() : "—"}
         />
         <StatCard
           icon={<TbArrowsShuffle />}
           label="Total Matches"
-          value="1458"
+          value={stats ? stats.totalMatches.toLocaleString() : "—"}
         />
         <StatCard
           icon={<TbShieldCheck />}
@@ -295,7 +295,7 @@ const Dashboard = () => {
           <div className="h-68">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={b2bData}
+                data={stats?.b2bTrends || b2bData}
                 margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
                 barSize={6}
                 barCategoryGap="30%"
@@ -315,7 +315,7 @@ const Dashboard = () => {
                   axisLine={false}
                   tickLine={false}
                   tick={{ fill: "#9ca3af", fontSize: 11 }}
-                  tickFormatter={(v) => `${v / 1000}k`}
+                  tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v)}
                 />
                 <Tooltip
                   contentStyle={{
@@ -323,7 +323,7 @@ const Dashboard = () => {
                     border: "none",
                     boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
                   }}
-                  formatter={(v) => [`${(v / 1000).toFixed(1)}k`]}
+                  formatter={(v) => [v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v]}
                 />
                 <Bar dataKey="travel" fill="#f97316" radius={[2, 2, 0, 0]} />
                 <Bar dataKey="hotel" fill="#38bdf8" radius={[2, 2, 0, 0]} />

@@ -9,7 +9,10 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/index.js",
-    "dev": "nodemon  src/index.js"
+    "dev": "nodemon  src/index.js",
+    "db:seed-partners": "node src/db/seedPartners.js",
+    "db:seed-listings": "node src/db/seedListings.js",
+    "db:seed": "npm run db:seed-partners && npm run db:seed-listings"
   },
   "dependencies": {
     "@paypal/paypal-server-sdk": "^2.2.0",

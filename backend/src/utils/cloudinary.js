@@ -52,4 +52,20 @@ const deleteFromCloudinary = async (url) => {
   }
 };
 
-export { uploadOnCloudinary, deleteFromCloudinary };
+const uploadBase64ToCloudinary = async (base64String, folderName) => {
+  try {
+    if (!base64String || typeof base64String !== "string" || !base64String.startsWith("data:image")) {
+      return null;
+    }
+    const response = await cloudinary.uploader.upload(base64String, {
+      folder: folderName,
+      resource_type: "image",
+    });
+    return response.secure_url;
+  } catch (error) {
+    console.error("Base64 room image upload error:", error);
+    return null;
+  }
+};
+
+export { uploadOnCloudinary, deleteFromCloudinary, uploadBase64ToCloudinary };

@@ -71,7 +71,7 @@ const Navbar = () => {
     { name: "Home", path: "/" },
     { name: "Discover Buddy", path: "/discover" },
     { name: "Trips", path: "/trips" },
-    { name: "Travel Deals", path: "#" },
+    { name: "Travel Deals", path: "/traveldeals" },
     { name: "Community", path: "/community" },
   ];
   const btnClass = `btn shadow-none ${

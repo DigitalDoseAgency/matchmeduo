@@ -141,6 +141,21 @@ export const API_PATHS = {
     GET: `/api/v1/featuredDestination`,
     UPSERT: `/api/v1/featuredDestination`,
   },
+  PARTNER: {
+    CREATE: `/api/v1/partners`,
+    GET_ALL: `/api/v1/partners`,
+    GET_STATS: `/api/v1/partners/stats`,
+    GET_BY_ID: (id) => `/api/v1/partners/${id}`,
+    UPDATE: (id) => `/api/v1/partners/${id}`,
+    DELETE: (id) => `/api/v1/partners/${id}`,
+  },
+  LISTING: {
+    CREATE: `/api/v1/listings`,
+    GET_ALL: `/api/v1/listings`,
+    GET_BY_ID: (id) => `/api/v1/listings/${id}`,
+    UPDATE: (id) => `/api/v1/listings/${id}`,
+    DELETE: (id) => `/api/v1/listings/${id}`,
+  },
 };
 export const getStatusColor = (status) => {
   switch (status) {

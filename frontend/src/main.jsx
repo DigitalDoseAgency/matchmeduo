@@ -1,6 +1,6 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import AppClient from "./AppClient.jsx";
 import Dashboard from "@pages/user/Dashboard.jsx";
 import AdminDashboard from "@pages/admin/Dashboard";
@@ -49,10 +49,26 @@ import CouponsList from "@pages/admin/CouponsList.jsx";
 import CouponsForm from "@pages/admin/CouponsForm.jsx";
 import EditRegistration from "@pages/user/EditRegistration.jsx";
 import AllBuddies from "@pages/user/AllBuddies.jsx";
+import TravelDeals from "@pages/user/TravelDeals.jsx";
+import TravelDealDetails from "@pages/user/TravelDealDetails.jsx";
+import B2b from "@pages/admin/B2b.jsx";
+import ListingForm from "@pages/admin/ListingForm.jsx";
+
+// Scroll to top on route change
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+};
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<AppClient />}>
           <Route path="" element={<Dashboard />} />
@@ -74,6 +90,8 @@ createRoot(document.getElementById("root")).render(
           <Route path="/blog/:id" element={<BlogDetails />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/allbuddies" element={<AllBuddies />} />
+          <Route path="/traveldeals" element={<TravelDeals />} /> 
+          <Route path="/traveldeals/:id" element={<TravelDealDetails />} /> 
 
           <Route
             path="/subscriptionPayment"
@@ -121,6 +139,8 @@ createRoot(document.getElementById("root")).render(
           <Route path="coupons/all" element={<CouponsList />} />
           <Route path="couponForm" element={<CouponsForm />} />
           <Route path="coupons/Usagelog" element={<CouponsUsageLog />} />
+          <Route path="b2b" element={<B2b />} />
+          <Route path="listingForm" element={<ListingForm />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

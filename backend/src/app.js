@@ -28,6 +28,8 @@ import galleryRouter from "./routes/gallery.route.js";
 import userSubscriptionsRouter from "./routes/userSubscriptions.route.js";
 import heroCMSRouter from "./routes/heroCMS.route.js";
 import featuredDestinationRouter from "./routes/featuredDestination.route.js";
+import partnerRouter from "./routes/partner.route.js";
+import listingRouter from "./routes/listing.route.js";
 
 const app = express();
 
@@ -65,6 +67,8 @@ app.use("/api/v1/gallery", galleryRouter);
 app.use("/api/v1/userSubscriptions", userSubscriptionsRouter);
 app.use("/api/v1/heroCMS", heroCMSRouter);
 app.use("/api/v1/featuredDestination", featuredDestinationRouter);
+app.use("/api/v1/partners", partnerRouter);
+app.use("/api/v1/listings", listingRouter);
 
 // app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 // app.use("/", express.static("client"));
