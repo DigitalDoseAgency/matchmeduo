@@ -1,5 +1,5 @@
 import { Admin } from "../models/admin.model.js";
-
+import { logAdminActivity } from "../utils/activityLogger.js";
 
 const generateAccessTokenHelper = async (adminId) => {
   const admin = await Admin.findById(adminId);
@@ -12,7 +12,6 @@ const generateAccessTokenHelper = async (adminId) => {
 export const registerAdmin = async (req, res) => {
   try {
     const { adminname, email, password, role } = req.body;
-    // console.log(adminname, email, password);
     if (!adminname || !email || !password) {
       return res.status(400).json({ message: "All fields are required" });
     }
@@ -33,6 +32,15 @@ export const registerAdmin = async (req, res) => {
       "-password",
     );
 
+    await logAdminActivity({
+      req,
+      action: "create",
+      module: "admin",
+      entityType: "admin",
+      entityId: createdAdmin._id,
+      updatedValues: createdAdmin
+    });
+
     return res
       .status(201)
       .json({ message: "Admin registered successfully", data: createdAdmin });
@@ -51,11 +59,22 @@ export const loginAdmin = async (req, res) => {
 
     const admin = await Admin.findOne({ email });
     if (!admin) {
+      await logAdminActivity({
+        action: "login_failed",
+        module: "auth",
+        customData: { email, reason: "Admin account not found" }
+      });
       return res.status(404).json({ message: "Admin not found" });
     }
 
     const isPasswordValid = await admin.isPasswordCorrect(password);
     if (!isPasswordValid) {
+      await logAdminActivity({
+        adminId: admin._id,
+        action: "login_failed",
+        module: "auth",
+        customData: { email, reason: "Incorrect password" }
+      });
       return res.status(401).json({ message: "Password Wrong" });
     }
 
@@ -66,6 +85,15 @@ export const loginAdmin = async (req, res) => {
     );
 
     const options = { secure: true };
+
+    await logAdminActivity({
+      adminId: admin._id,
+      action: "login",
+      module: "auth",
+      entityType: "admin",
+      entityId: admin._id,
+      customData: { email: admin.email, name: admin.adminname }
+    });
 
     return res
       .status(200)
@@ -83,6 +111,16 @@ export const loginAdmin = async (req, res) => {
 export const logoutAdmin = async (req, res) => {
   try {
     const options = { secure: true };
+
+    if (req.admin) {
+      await logAdminActivity({
+        req,
+        action: "logout",
+        module: "auth",
+        entityType: "admin",
+        entityId: req.admin._id
+      });
+    }
 
     return res
       .status(200)
@@ -122,6 +160,8 @@ export const updateAdmin = async (req, res) => {
     const { id } = req.params;
     const { adminname, email, role } = req.body;
 
+    const oldAdmin = await Admin.findById(id).select("-password");
+
     const admin = await Admin.findByIdAndUpdate(
       id,
       { adminname, email, role },
@@ -131,6 +171,16 @@ export const updateAdmin = async (req, res) => {
     if (!admin) {
       return res.status(404).json({ message: "Admin not found" });
     }
+
+    await logAdminActivity({
+      req,
+      action: "update",
+      module: "admin",
+      entityType: "admin",
+      entityId: admin._id,
+      previousValues: oldAdmin,
+      updatedValues: admin
+    });
 
     return res
       .status(200)
@@ -147,11 +197,23 @@ export const deleteAdmin = async (req, res) => {
     if (currentAdmin.toString() === id) {
       return res.status(400).json({ message: "You cannot delete yourself" });
     }
-    const admin = await Admin.findByIdAndDelete(id);
 
-    if (!admin) {
+    const adminToDelete = await Admin.findById(id).select("-password");
+    if (!adminToDelete) {
       return res.status(404).json({ message: "Admin not found" });
     }
+
+    const admin = await Admin.findByIdAndDelete(id);
+
+    await logAdminActivity({
+      req,
+      action: "delete",
+      module: "admin",
+      entityType: "admin",
+      entityId: id,
+      previousValues: adminToDelete
+    });
+
     return res.status(200).json({ message: "Admin deleted successfully" });
   } catch (error) {
     return res.status(500).json({ message: error.message });

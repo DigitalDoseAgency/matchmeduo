@@ -14,12 +14,6 @@ const getCookie = (name) => {
   return null;
 };
 
-window.onload = () => {
-  if (getCookie("accessToken") === null) {
-    localStorage.removeItem("user");
-  }
-};
-
 const initialUser = JSON.parse(localStorage.getItem("user"));
 const initialAccessToken = getCookie("accessToken");
 

@@ -110,9 +110,8 @@ const Dashboard = () => {
   }, [accessToken]);
 
   const pieData = [
-    { name: "Pending", value: stats?.pendingKYC ?? 0, color: "#F59F0A" },
-    { name: "Rejected", value: stats?.rejectedKYC ?? 0, color: "#EF4343" },
-    { name: "Verified", value: stats?.verifiedKYC ?? 0, color: "#16A249" },
+    { name: "Pending", value: stats?.pendingPartners ?? 0, color: "#F59F0A" },
+    { name: "Verified", value: stats?.verifiedPartners ?? 0, color: "#16A249" },
   ];
 
   return (

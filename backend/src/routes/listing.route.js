@@ -4,10 +4,19 @@ import {
   getAllListings,
   getListingById,
   deleteListing,
-  updateListing
+  updateListing,
+  bulkListingsOperation,
+  getSearchSuggestions,
+  recordListingClick,
+  saveListing,
+  removeSavedListing,
+  getSavedListings,
+  logListingView,
+  getFavoriteAnalytics
 } from "../controllers/listing.controller.js";
-import { verifyAdminJWT } from "../middlewares/auth.middleware.js";
+import { verifyAdminJWT, verifyJWT, optionalVerifyJWT } from "../middlewares/auth.middleware.js";
 import { upload } from "../middlewares/multer.middleware.js";
+import { authorizeRoles } from "../middlewares/rbac.middleware.js";
 
 const router = Router();
 
@@ -19,14 +28,66 @@ const uploadFields = upload.fields([
 // Collection routes
 router
   .route("/")
-  .post(verifyAdminJWT, uploadFields, createListing)
-  .get(getAllListings);
+  .post(
+    verifyAdminJWT,
+    authorizeRoles("super_admin", "admin", "B2B_manager"),
+    uploadFields,
+    createListing
+  )
+  .get(optionalVerifyJWT, getAllListings);
+
+// Bulk operations (must be before :id to prevent collision)
+router
+  .route("/bulk")
+  .post(
+    verifyAdminJWT,
+    authorizeRoles("super_admin", "admin", "B2B_manager"),
+    bulkListingsOperation
+  );
+
+// Discovery routes (must be before :id to prevent collision)
+router
+  .route("/discover/suggestions")
+  .get(getSearchSuggestions);
+
+// Discovery click logging
+router
+  .route("/discover/click")
+  .post(recordListingClick);
+
+// Saved listings & Favorites analytics (must be before :id to prevent collision)
+router
+  .route("/saved/all")
+  .get(verifyJWT, getSavedListings);
+
+router
+  .route("/analytics/favorites")
+  .get(getFavoriteAnalytics);
+
+// View tracking and save/unsave actions
+router
+  .route("/:id/save")
+  .post(verifyJWT, saveListing)
+  .delete(verifyJWT, removeSavedListing);
+
+router
+  .route("/:id/view")
+  .post(optionalVerifyJWT, logListingView);
 
 // Document routes
 router
   .route("/:id")
   .get(getListingById)
-  .delete(verifyAdminJWT, deleteListing)
-  .patch(verifyAdminJWT, uploadFields, updateListing);
+  .delete(
+    verifyAdminJWT,
+    authorizeRoles("super_admin", "admin", "B2B_manager"),
+    deleteListing
+  )
+  .patch(
+    verifyAdminJWT,
+    authorizeRoles("super_admin", "admin", "B2B_manager"),
+    uploadFields,
+    updateListing
+  );
 
 export default router;

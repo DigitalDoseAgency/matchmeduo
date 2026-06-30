@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import Login from "./Login";
 import Signup from "./Signup";
 import authbg from "@assets/authbg.png";
 
 const index = () => {
-  const [isLogin, setIsLogin] = useState(true);
+  const [searchParams] = useSearchParams();
+  const ref = searchParams.get("ref");
+  const [isLogin, setIsLogin] = useState(!ref);
   return (
     <div className="min-h-screen">
       {/* Hero Section with Background Image */}

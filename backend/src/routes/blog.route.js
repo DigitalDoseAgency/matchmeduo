@@ -12,13 +12,27 @@ import {
   verifyUserOrAdmin,
 } from "../middlewares/auth.middleware.js";
 import { upload } from "../middlewares/multer.middleware.js";
+import { authorizeRoles } from "../middlewares/rbac.middleware.js";
 
 const router = Router();
 
-router.route("/").post(verifyAdminJWT, upload.single("blogImg"), createBlog);
+router.route("/").post(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin", "content_manager"),
+  upload.single("blogImg"),
+  createBlog
+);
 router.route("/").get(getAllBlogs);
 router.route("/:id").get(getBlogById);
-router.route("/:id").delete(verifyAdminJWT, deleteBlog);
-router.route("/:id").patch(verifyAdminJWT, updateBlog);
+router.route("/:id").delete(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin", "content_manager"),
+  deleteBlog
+);
+router.route("/:id").patch(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin", "content_manager"),
+  updateBlog
+);
 
 export default router;

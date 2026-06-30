@@ -13,13 +13,17 @@ import { PiMedalLight } from "react-icons/pi";
 import { GiAirplaneDeparture, GiMountainClimbing } from "react-icons/gi";
 import { IoFastFoodOutline } from "react-icons/io5";
 import { VscPreview } from "react-icons/vsc";
+import { FaStar } from "react-icons/fa";
 import Hero from "@components/shared/Hero";
 import axios from "axios";
 import { API_PATHS } from "@utils/config";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
+import useUserStore from "@stores/user-store";
+import toast from "react-hot-toast";
 
 const Dashboard = () => {
+  const { isAuthenticated, accessToken } = useUserStore();
   const [dashboardData, setDashboardData] = useState({
     totalUsers: 0,
     totalTrips: 0,
@@ -34,6 +38,28 @@ const Dashboard = () => {
   const [communityPosts, setCommunityPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+
+  // Personalization states
+  const [personalization, setPersonalization] = useState({
+    recommendedListings: [],
+    recentlyViewed: [],
+    trendingListings: []
+  });
+  const [personalizationLoading, setPersonalizationLoading] = useState(false);
+  const [rewardsData, setRewardsData] = useState(null);
+  const [communityWidgets, setCommunityWidgets] = useState(null);
+
+  useEffect(() => {
+    axios.get(API_PATHS.COMMUNITY_PROFILES.WIDGETS)
+      .then(res => {
+        if (res.data.success) {
+          setCommunityWidgets(res.data.data);
+        }
+      })
+      .catch(err => console.error("Error fetching community widgets:", err));
+  }, []);
+
+
 
   const fetchData = async () => {
     try {
@@ -59,6 +85,23 @@ const Dashboard = () => {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Fetch personalization data dynamically
+  useEffect(() => {
+    setPersonalizationLoading(true);
+    const config = {};
+    if (accessToken) {
+      config.headers = { Authorization: `Bearer ${accessToken}` };
+    }
+    axios.get(API_PATHS.PERSONALIZATION, config)
+      .then(res => {
+        if (res.data.success) {
+          setPersonalization(res.data.data);
+        }
+      })
+      .catch(err => console.error("Error fetching personalization:", err))
+      .finally(() => setPersonalizationLoading(false));
+  }, [isAuthenticated, accessToken]);
   const perfectTripFeatures = [
     {
       id: 1,
@@ -270,6 +313,9 @@ const Dashboard = () => {
           </div>
         </div>
       </Hero>
+
+
+
       {/* Discover travel buddies */}
       <div className="bg-base-300 md:py-18 md:px-28 py-18">
         <div className="text-center">
@@ -347,6 +393,89 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Community Gamification Widgets */}
+      {communityWidgets && (
+        <div className="bg-slate-100 py-14 px-4 border-t border-b border-slate-200/50 text-left">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center pb-8">
+              <h2 className="font-playfair text-[#236b72] text-2xl md:text-3xl font-bold">Rising Community Stars</h2>
+              <p className="font-urbanist text-accent text-sm mt-1">Connect with our most active reviewers, explorers, and ambassadors.</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {/* Trending Reviewers */}
+              <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs">
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 pb-2 border-b border-slate-200/60 flex items-center gap-2">
+                  📝 Trending Reviewers
+                </h3>
+                <div className="space-y-4">
+                  {communityWidgets.trendingReviewers?.map((u) => (
+                    <div key={u.userId} className="flex items-center justify-between">
+                      <Link to={`/profile/${u.username}`} className="flex items-center gap-3 cursor-pointer">
+                        <img src={u.profilephoto} alt={u.name} className="w-9 h-9 rounded-full object-cover border border-slate-200" />
+                        <div>
+                          <span className="font-bold text-slate-800 text-xs hover:text-[#236b72] hover:underline block">{u.name}</span>
+                          <span className="text-[10px] text-slate-400 block font-mono">⭐ {u.score} rep</span>
+                        </div>
+                      </Link>
+                      <span className="text-[10px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-full">
+                        {u.count} reviews
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Rising Explorers */}
+              <div className="bg-white p-6 rounded-3xl border border-slate-150 shadow-xs">
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 pb-2 border-b border-slate-200/60 flex items-center gap-2">
+                  👁️ Rising Explorers
+                </h3>
+                <div className="space-y-4">
+                  {communityWidgets.risingExplorers?.map((u) => (
+                    <div key={u.userId} className="flex items-center justify-between">
+                      <Link to={`/profile/${u.username}`} className="flex items-center gap-3 cursor-pointer">
+                        <img src={u.profilephoto} alt={u.name} className="w-9 h-9 rounded-full object-cover border border-slate-200" />
+                        <div>
+                          <span className="font-bold text-slate-800 text-xs hover:text-[#236b72] hover:underline block">{u.name}</span>
+                          <span className="text-[10px] text-slate-400 block font-mono">⭐ {u.score} rep</span>
+                        </div>
+                      </Link>
+                      <span className="text-[10px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-full">
+                        {u.count} views
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Top Ambassadors */}
+              <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs">
+                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 pb-2 border-b border-slate-200/60 flex items-center gap-2">
+                  🤝 Top Ambassadors
+                </h3>
+                <div className="space-y-4">
+                  {communityWidgets.topAmbassadors?.map((u) => (
+                    <div key={u.userId} className="flex items-center justify-between">
+                      <Link to={`/profile/${u.username}`} className="flex items-center gap-3 cursor-pointer">
+                        <img src={u.profilephoto} alt={u.name} className="w-9 h-9 rounded-full object-cover border border-slate-200" />
+                        <div>
+                          <span className="font-bold text-slate-800 text-xs hover:text-[#236b72] hover:underline block">{u.name}</span>
+                          <span className="text-[10px] text-slate-400 block font-mono">⭐ {u.score} rep</span>
+                        </div>
+                      </Link>
+                      <span className="text-[10px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-full">
+                        {u.count} refs
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Need for perfect trip */}
       <div className="md:py-18 md:px-28 py-16 px-10">
         <div className="text-center pb-10">
@@ -467,6 +596,230 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Marketplace Personalization Sections */}
+      {(!personalizationLoading && 
+        (personalization.recommendedListings?.length > 0 || 
+         personalization.recentlyViewed?.length > 0 ||
+         personalization.mostReviewedListings?.length > 0 ||
+         personalization.highestRatedListings?.length > 0 ||
+         personalization.recentlyReviewedListings?.length > 0)) && (
+        <div className="bg-slate-50 md:py-18 md:px-28 py-16 px-10 text-left border-y border-slate-100">
+          <div className="max-w-6xl mx-auto flex flex-col gap-14">
+            
+            {/* 1. Recommended For You */}
+            {personalization.recommendedListings?.length > 0 && (
+              <div>
+                <div className="mb-6">
+                  <h2 className="text-3xl font-playfair font-bold text-primary mb-2 flex items-center gap-2">
+                    <span>✨</span> Recommended For You
+                  </h2>
+                  <p className="text-accent text-sm">
+                    Based on your travel interest profile, saved categories, and inquiries.
+                  </p>
+                </div>
+                <div className="overflow-x-auto pb-4">
+                  <div className="flex gap-6">
+                    {personalization.recommendedListings.map((item, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => navigate(`/traveldeals/${item.id || item._id}`)}
+                        className="bg-white p-4 rounded-[24px] border border-[#c6d7db] hover:shadow-md transition-all shrink-0 w-72 text-left cursor-pointer flex flex-col h-full font-sans"
+                      >
+                        <div className="relative h-44 rounded-[18px] overflow-hidden mb-3 shrink-0">
+                          <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                          <span className="absolute top-3 left-3 bg-[#236b72] text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-md">
+                            {item.badge}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <FaStar className="text-[#236b72] text-xs" />
+                          <span className="text-xs font-bold text-[#236b72]">{item.rating}</span>
+                        </div>
+                        <h4 className="font-bold text-[#0f4d54] text-sm leading-tight truncate mb-1">{item.name}</h4>
+                        <p className="text-[10px] text-[#286f78] truncate mb-3">{item.location}</p>
+                        <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-50">
+                          <span className="text-sm font-bold text-[#0f4d54]">${item.rawPrice || item.price}</span>
+                          <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full capitalize font-semibold">{item.category}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 3. Recently Viewed */}
+            {personalization.recentlyViewed?.length > 0 && (
+              <div>
+                <div className="mb-6">
+                  <h2 className="text-3xl font-playfair font-bold text-primary mb-2 flex items-center gap-2">
+                    <span>⏰</span> Recently Viewed
+                  </h2>
+                  <p className="text-accent text-sm">
+                    Your recently viewed marketplace deals.
+                  </p>
+                </div>
+                <div className="overflow-x-auto pb-4">
+                  <div className="flex gap-6">
+                    {personalization.recentlyViewed.map((item, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => navigate(`/traveldeals/${item.id || item._id}`)}
+                        className="bg-white p-4 rounded-[24px] border border-[#c6d7db] hover:shadow-md transition-all shrink-0 w-72 text-left cursor-pointer flex flex-col h-full font-sans"
+                      >
+                        <div className="relative h-44 rounded-[18px] overflow-hidden mb-3 shrink-0">
+                          <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                          <span className="absolute top-3 left-3 bg-[#236b72] text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-md">
+                            {item.badge}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <FaStar className="text-[#236b72] text-xs" />
+                          <span className="text-xs font-bold text-[#236b72]">{item.rating}</span>
+                        </div>
+                        <h4 className="font-bold text-[#0f4d54] text-sm leading-tight truncate mb-1">{item.name}</h4>
+                        <p className="text-[10px] text-[#286f78] truncate mb-3">{item.location}</p>
+                        <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-50">
+                          <span className="text-sm font-bold text-[#0f4d54]">${item.rawPrice || item.price}</span>
+                          <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full capitalize font-semibold">{item.category}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 4. Most Reviewed Deals */}
+            {personalization.mostReviewedListings?.length > 0 && (
+              <div>
+                <div className="mb-6">
+                  <h2 className="text-3xl font-playfair font-bold text-primary mb-2 flex items-center gap-2">
+                    <span>💬</span> Most Reviewed Deals
+                  </h2>
+                  <p className="text-accent text-sm font-semibold">
+                    Deals with the highest volume of traveler reviews and feedback.
+                  </p>
+                </div>
+                <div className="overflow-x-auto pb-4">
+                  <div className="flex gap-6">
+                    {personalization.mostReviewedListings.map((item, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => navigate(`/traveldeals/${item.id || item._id}`)}
+                        className="bg-white p-4 rounded-[24px] border border-[#c6d7db] hover:shadow-md transition-all shrink-0 w-72 text-left cursor-pointer flex flex-col h-full font-sans"
+                      >
+                        <div className="relative h-44 rounded-[18px] overflow-hidden mb-3 shrink-0">
+                          <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                          <span className="absolute top-3 left-3 bg-[#236b72] text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-md">
+                            {item.badge}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <FaStar className="text-yellow-500 text-xs" />
+                          <span className="text-xs font-bold text-[#236b72]">{item.rating} ({item.reviewCount || 0} reviews)</span>
+                        </div>
+                        <h4 className="font-bold text-[#0f4d54] text-sm leading-tight truncate mb-1">{item.name}</h4>
+                        <p className="text-[10px] text-[#286f78] truncate mb-3">{item.location}</p>
+                        <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-50">
+                          <span className="text-sm font-bold text-[#0f4d54]">${item.rawPrice || item.price}</span>
+                          <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full capitalize font-semibold">{item.category}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 5. Highest Rated Deals */}
+            {personalization.highestRatedListings?.length > 0 && (
+              <div>
+                <div className="mb-6">
+                  <h2 className="text-3xl font-playfair font-bold text-primary mb-2 flex items-center gap-2">
+                    <span>🏆</span> Highest Rated Deals
+                  </h2>
+                  <p className="text-accent text-sm font-semibold">
+                    Top-rated travel stays, packages, and dining experiences.
+                  </p>
+                </div>
+                <div className="overflow-x-auto pb-4">
+                  <div className="flex gap-6">
+                    {personalization.highestRatedListings.map((item, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => navigate(`/traveldeals/${item.id || item._id}`)}
+                        className="bg-white p-4 rounded-[24px] border border-[#c6d7db] hover:shadow-md transition-all shrink-0 w-72 text-left cursor-pointer flex flex-col h-full font-sans"
+                      >
+                        <div className="relative h-44 rounded-[18px] overflow-hidden mb-3 shrink-0">
+                          <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                          <span className="absolute top-3 left-3 bg-[#236b72] text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-md">
+                            {item.badge}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <FaStar className="text-amber-500 text-xs" />
+                          <span className="text-xs font-bold text-[#236b72]">{item.rating} ({item.reviewCount || 0} reviews)</span>
+                        </div>
+                        <h4 className="font-bold text-[#0f4d54] text-sm leading-tight truncate mb-1">{item.name}</h4>
+                        <p className="text-[10px] text-[#286f78] truncate mb-3">{item.location}</p>
+                        <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-50">
+                          <span className="text-sm font-bold text-[#0f4d54]">${item.rawPrice || item.price}</span>
+                          <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full capitalize font-semibold">{item.category}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 6. Recently Reviewed Deals */}
+            {personalization.recentlyReviewedListings?.length > 0 && (
+              <div>
+                <div className="mb-6">
+                  <h2 className="text-3xl font-playfair font-bold text-primary mb-2 flex items-center gap-2">
+                    <span>📣</span> Recently Reviewed
+                  </h2>
+                  <p className="text-accent text-sm font-semibold">
+                    Deals that recently received new traveler reviews.
+                  </p>
+                </div>
+                <div className="overflow-x-auto pb-4">
+                  <div className="flex gap-6">
+                    {personalization.recentlyReviewedListings.map((item, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => navigate(`/traveldeals/${item.id || item._id}`)}
+                        className="bg-white p-4 rounded-[24px] border border-[#c6d7db] hover:shadow-md transition-all shrink-0 w-72 text-left cursor-pointer flex flex-col h-full font-sans"
+                      >
+                        <div className="relative h-44 rounded-[18px] overflow-hidden mb-3 shrink-0">
+                          <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                          <span className="absolute top-3 left-3 bg-[#236b72] text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-md">
+                            {item.badge}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <FaStar className="text-[#236b72] text-xs" />
+                          <span className="text-xs font-bold text-[#236b72]">{item.rating} ({item.reviewCount || 0} reviews)</span>
+                        </div>
+                        <h4 className="font-bold text-[#0f4d54] text-sm leading-tight truncate mb-1">{item.name}</h4>
+                        <p className="text-[10px] text-[#286f78] truncate mb-3">{item.location}</p>
+                        <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-50">
+                          <span className="text-sm font-bold text-[#0f4d54]">${item.rawPrice || item.price}</span>
+                          <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full capitalize font-semibold">{item.category}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      )}
       {/* join community */}
       <div className="bg-base-300 md:py-18 md:px-28 py-16 px-10">
         <div className="text-center pb-10">

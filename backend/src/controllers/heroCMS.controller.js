@@ -3,6 +3,7 @@ import {
   deleteFromCloudinary,
   uploadOnCloudinary,
 } from "../utils/cloudinary.js";
+import { logAdminActivity } from "../utils/activityLogger.js";
 
 export const getHeroCMS = async (req, res) => {
   try {
@@ -40,6 +41,7 @@ export const upsertHeroCMS = async (req, res) => {
     }
     const existing = await HeroCMS.findOne({ pageName });
     if (existing) {
+      const previousValues = JSON.parse(JSON.stringify(existing));
       existing.title = title;
       existing.subtitle = subtitle;
       if (imageUrl) {
@@ -49,6 +51,17 @@ export const upsertHeroCMS = async (req, res) => {
         existing.image = imageUrl;
       }
       await existing.save();
+
+      await logAdminActivity({
+        req,
+        action: "update",
+        module: "cms",
+        entityType: "hero_cms",
+        entityId: existing._id,
+        previousValues,
+        updatedValues: existing
+      });
+
       return res.status(200).json({ message: "Updated", data: existing });
     }
     if (!imageUrl) {
@@ -60,6 +73,16 @@ export const upsertHeroCMS = async (req, res) => {
       subtitle,
       image: imageUrl,
     });
+
+    await logAdminActivity({
+      req,
+      action: "create",
+      module: "cms",
+      entityType: "hero_cms",
+      entityId: hero._id,
+      updatedValues: hero
+    });
+
     res.status(201).json({ message: "Created Successfully", data: hero });
   } catch (error) {
     res.status(500).json({ message: error.message });

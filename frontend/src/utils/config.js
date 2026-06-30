@@ -48,6 +48,9 @@ export const API_PATHS = {
   DASHBOARD: {
     USER_DASHBOARD: `/api/v1/dashboard`,
     DASHBOARD_STATS: `/api/v1/dashboard/admin`,
+    B2B_ANALYTICS: `/api/v1/dashboard/b2b-analytics`,
+    OPERATIONS: `/api/v1/dashboard/operations`,
+    B2B_ACTIVITY_LOGS: `/api/v1/dashboard/b2b-activity-logs`,
   },
   TRIP_REQUEST: {
     CREATE: `/api/v1/tripRequests`,
@@ -124,6 +127,17 @@ export const API_PATHS = {
     BROADCAST_NOTIFICATION: `/api/v1/notification/broadcast`,
     ADMIN_GET: `/api/v1/notification/admin`,
     DELETE_NOTIFICATION: (id) => `/api/v1/notification/${id}`,
+    GET_ALL: `/api/v1/notification`,
+    READ: (id) => `/api/v1/notification/${id}/read`,
+    READ_ALL: `/api/v1/notification/read-all`,
+    ARCHIVE: (id) => `/api/v1/notification/${id}/archive`,
+    DELETE_USER: (id) => `/api/v1/notification/${id}/user`,
+    GET_PREFERENCES: `/api/v1/notification/preferences`,
+    UPDATE_PREFERENCES: `/api/v1/notification/preferences`,
+  },
+  CONSUMER_HEALTH: {
+    GET_DATA: `/api/v1/admin/consumer-health`,
+    VALIDATE: `/api/v1/admin/consumer-health/validate`,
   },
   USER_SUBSCRIPTIONS: {
     CREATE_ORDER: `/api/v1/userSubscriptions/create-order`,
@@ -155,6 +169,49 @@ export const API_PATHS = {
     GET_BY_ID: (id) => `/api/v1/listings/${id}`,
     UPDATE: (id) => `/api/v1/listings/${id}`,
     DELETE: (id) => `/api/v1/listings/${id}`,
+    GET_SUGGESTIONS: `/api/v1/listings/discover/suggestions`,
+    RECORD_CLICK: `/api/v1/listings/discover/click`,
+    SAVE: (id) => `/api/v1/listings/${id}/save`,
+    LOG_VIEW: (id) => `/api/v1/listings/${id}/view`,
+    GET_SAVED_ALL: `/api/v1/listings/saved/all`
+  },
+  LISTING_REQUEST: {
+    CREATE: `/api/v1/listingRequests`,
+    GET_ALL: `/api/v1/listingRequests`,
+    UPDATE: (id) => `/api/v1/listingRequests/${id}`
+  },
+  PERSONALIZATION: `/api/v1/personalization`,
+  REVIEWS: {
+    ELIGIBILITY: (listingId) => `/api/v1/reviews/eligibility/${listingId}`,
+    SUBMIT: `/api/v1/reviews`,
+    GET_APPROVED: (listingId) => `/api/v1/reviews/listing/${listingId}`,
+    TOGGLE_HELPFUL: (reviewId) => `/api/v1/reviews/${reviewId}/helpful`,
+    ADMIN_QUEUE: `/api/v1/reviews/admin/queue`,
+    ADMIN_STATUS: (reviewId) => `/api/v1/reviews/admin/${reviewId}/status`,
+    ADMIN_DELETE: (reviewId) => `/api/v1/reviews/admin/${reviewId}`,
+    ANALYTICS: `/api/v1/reviews/admin/analytics`
+  },
+  LEAD: {
+    CREATE: `/api/v1/leads`,
+    MY: `/api/v1/leads/my`,
+    GET_ALL: `/api/v1/leads`,
+    GET_BY_ID: (id) => `/api/v1/leads/${id}`,
+    UPDATE: (id) => `/api/v1/leads/${id}`,
+    DELETE: (id) => `/api/v1/leads/${id}`,
+    TRACK_ANALYTICS: `/api/v1/leads/analytics/track`,
+    GET_FUNNEL: `/api/v1/leads/analytics/funnel`,
+  },
+  REWARDS: {
+    DASHBOARD: `/api/v1/users/rewards/dashboard`,
+    LEADERBOARD: `/api/v1/users/rewards/leaderboards`,
+  },
+  COMMUNITY_PROFILES: {
+    GET_PUBLIC: (username) => `/api/v1/users/profile/${username}`,
+    UPDATE_CUSTOM: `/api/v1/users/profile/settings/customization`,
+    FOLLOW: (followingId) => `/api/v1/users/profile/relations/follow/${followingId}`,
+    RELATIONS_LIST: `/api/v1/users/profile/relations/list`,
+    ACTIVITY_FEED: `/api/v1/users/profile/activity/feed`,
+    WIDGETS: `/api/v1/users/profile/widgets/community`
   },
 };
 export const getStatusColor = (status) => {

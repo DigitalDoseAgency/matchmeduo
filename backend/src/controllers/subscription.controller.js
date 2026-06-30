@@ -3,6 +3,7 @@ import { UserSubscriptions } from "../models/userSubscriptions.model.js";
 import { User } from "../models/user.model.js";
 import { Notification } from "../models/notification.model.js";
 import { io, users } from "../socket.js";
+import { logAdminActivity } from "../utils/activityLogger.js";
 
 export const createPlan = async (req, res) => {
   try {
@@ -19,6 +20,15 @@ export const createPlan = async (req, res) => {
       addOns,
     });
     await subscription.save();
+
+    await logAdminActivity({
+      req,
+      action: "create",
+      module: "subscription",
+      entityType: "subscription_plan",
+      entityId: subscription._id,
+      updatedValues: subscription
+    });
 
     // Broadcast notification — single doc with all userIds
     const allUsers = await User.find({ active: true }, "_id");
@@ -87,6 +97,13 @@ export const updatePlan = async (req, res) => {
     const { id } = req.params;
     const updateData = req.body;
 
+    const existingPlan = await Subscription.findById(id);
+    if (!existingPlan) {
+      return res.status(404).json({
+        message: "Subscription plan not found",
+      });
+    }
+
     if (updateData.isBestseller === true) {
       await Subscription.updateMany(
         { _id: { $ne: id } },
@@ -99,11 +116,15 @@ export const updatePlan = async (req, res) => {
       runValidators: true,
     });
 
-    if (!updatedPlan) {
-      return res.status(404).json({
-        message: "Subscription plan not found",
-      });
-    }
+    await logAdminActivity({
+      req,
+      action: "update",
+      module: "subscription",
+      entityType: "subscription_plan",
+      entityId: id,
+      previousValues: existingPlan,
+      updatedValues: updatedPlan
+    });
 
     res.status(200).json({
       message: "Subscription plan updated successfully",
@@ -127,6 +148,15 @@ export const deletePlan = async (req, res) => {
         message: "Subscription plan not found",
       });
     }
+
+    await logAdminActivity({
+      req,
+      action: "delete",
+      module: "subscription",
+      entityType: "subscription_plan",
+      entityId: id,
+      previousValues: deletedPlan
+    });
 
     res.status(200).json({
       message: "Subscription plan deleted successfully",
@@ -255,15 +285,26 @@ export const updateStatus = async (req, res) => {
     const { id } = req.params;
     const { isActive } = req.body;
 
+    const existingPlan = await Subscription.findById(id);
+    if (!existingPlan) {
+      return res.status(404).json({ message: "Subscription plan not found" });
+    }
+
     const updatedPlan = await Subscription.findByIdAndUpdate(
       id,
       { isActive },
       { new: true, runValidators: true },
     );
 
-    if (!updatedPlan) {
-      return res.status(404).json({ message: "Subscription plan not found" });
-    }
+    await logAdminActivity({
+      req,
+      action: "status_change",
+      module: "subscription",
+      entityType: "subscription_plan",
+      entityId: id,
+      previousValues: { isActive: existingPlan.isActive },
+      updatedValues: { isActive: updatedPlan.isActive }
+    });
 
     res.status(200).json({
       message: `Subscription plan ${isActive ? "activated" : "deactivated"} successfully`,

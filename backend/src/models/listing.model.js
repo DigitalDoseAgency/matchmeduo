@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 
 // Sub-schemas for Travel Category
 const travelItinerarySchema = new mongoose.Schema({
-  id: { type: Number },
   title: { type: String, required: true, trim: true },
   description: { type: String, required: true, trim: true }
 });
@@ -19,7 +18,7 @@ const roomDetailsSchema = new mongoose.Schema({
   price: { type: Number, required: true, min: 0 },
   capacity: { type: Number, required: true, min: 1 },
   description: { type: String, trim: true },
-  image: { type: String } // Secure Cloudinary URL or placeholder
+  image: { type: String }
 });
 
 const hotelDetailsSchema = new mongoose.Schema({
@@ -29,12 +28,12 @@ const hotelDetailsSchema = new mongoose.Schema({
 
 // Sub-schemas for Restaurant Category
 const timeSlotSchema = new mongoose.Schema({
-  open: { type: String, required: true, trim: true }, // Format "HH:MM"
+  open: { type: String, required: true, trim: true },
   close: { type: String, required: true, trim: true }
 });
 
 const openingHoursSchema = new mongoose.Schema({
-  days: { type: String, required: true, trim: true }, // E.g., "Monday - Friday"
+  days: { type: String, required: true, trim: true },
   slots: [timeSlotSchema]
 });
 
@@ -55,8 +54,7 @@ const restaurantDetailsSchema = new mongoose.Schema({
 
 // Sub-schemas for Activity Category
 const activityItinerarySchema = new mongoose.Schema({
-  id: { type: Number },
-  time: { type: String, trim: true }, // Format "HH:MM"
+  time: { type: String, trim: true },
   title: { type: String, required: true, trim: true },
   description: { type: String, required: true, trim: true },
   whatsIncluded: [{ type: String, trim: true }]
@@ -80,7 +78,7 @@ const listingSchema = new mongoose.Schema(
       required: true
     },
     listingImage: {
-      type: String, // Secure Cloudinary URL
+      type: String,
       required: true
     },
     country: {
@@ -93,6 +91,7 @@ const listingSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+    // Computed average rating from approved reviews (updated by updateListingRatingAggregation)
     rating: {
       type: Number,
       min: 0,
@@ -104,36 +103,10 @@ const listingSchema = new mongoose.Schema(
       required: true,
       min: 0
     },
+    // Price validation (offerPrice <= price) is enforced in the controller before save
     offerPrice: {
       type: Number,
-      min: 0,
-      validate: {
-        validator: function(val) {
-          // If no offerPrice is provided, return true.
-          if (val === undefined || val === null) {
-            return true;
-          }
-          
-          let priceVal;
-          // If this is a Query validator (e.g. during findByIdAndUpdate)
-          if (typeof this.getUpdate === "function") {
-            const update = this.getUpdate();
-            if (update) {
-              priceVal = update.price !== undefined ? update.price : (update.$set?.price !== undefined ? update.$set.price : undefined);
-            }
-          } else {
-            // Document level validation (e.g. during save/create)
-            priceVal = this.price;
-          }
-
-          // If we cannot determine the price, skip validation
-          if (priceVal === undefined) {
-            return true;
-          }
-          return val <= priceVal;
-        },
-        message: "Offer price must be less than or equal to the normal price"
-      }
+      min: 0
     },
     duration: {
       type: String,
@@ -145,21 +118,127 @@ const listingSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
-    gallery: [{ type: String }], // Array of Cloudinary URLs
+    gallery: [{ type: String }],
     status: {
       type: String,
-      enum: ["Draft", "Published"],
-      default: "Published"
+      enum: ["draft", "pending_review", "published", "paused", "archived"],
+      default: "draft"
     },
-    
+    views: {
+      type: Number,
+      default: 0
+    },
+    uniqueViews: {
+      type: Number,
+      default: 0
+    },
+    saveCount: {
+      type: Number,
+      default: 0
+    },
+    reviewCount: {
+      type: Number,
+      default: 0
+    },
+    ratingDistribution: {
+      1: { type: Number, default: 0 },
+      2: { type: Number, default: 0 },
+      3: { type: Number, default: 0 },
+      4: { type: Number, default: 0 },
+      5: { type: Number, default: 0 }
+    },
+
     // Category-specific embedded documents
-    travelDetails: { type: travelDetailsSchema, default: undefined },
-    hotelDetails: { type: hotelDetailsSchema, default: undefined },
-    restaurantDetails: { type: restaurantDetailsSchema, default: undefined },
-    activityDetails: { type: activityDetailsSchema, default: undefined }
+    travelDetails: {
+      type: travelDetailsSchema,
+      default: undefined,
+      required: [
+        function() { return this.category === "travel"; },
+        "Travel details are required for travel category"
+      ],
+      validate: {
+        validator: async function(val) {
+          let cat = this.category;
+          if (cat === undefined && typeof this.getQuery === "function") {
+            const doc = await mongoose.model("Listing").findOne(this.getQuery());
+            if (doc) cat = doc.category;
+          }
+          if (cat !== "travel") return true;
+          return val && val.itinerary && val.itinerary.length > 0;
+        },
+        message: "Travel listings must have at least one itinerary day."
+      }
+    },
+    hotelDetails: {
+      type: hotelDetailsSchema,
+      default: undefined,
+      required: [
+        function() { return this.category === "hotel"; },
+        "Hotel details are required for hotel category"
+      ],
+      validate: {
+        validator: async function(val) {
+          let cat = this.category;
+          if (cat === undefined && typeof this.getQuery === "function") {
+            const doc = await mongoose.model("Listing").findOne(this.getQuery());
+            if (doc) cat = doc.category;
+          }
+          if (cat !== "hotel") return true;
+          return val && val.rooms && val.rooms.length > 0;
+        },
+        message: "Hotel listings must have at least one room."
+      }
+    },
+    restaurantDetails: {
+      type: restaurantDetailsSchema,
+      default: undefined,
+      required: [
+        function() { return this.category === "restaurant"; },
+        "Restaurant details are required for restaurant category"
+      ],
+      validate: {
+        validator: async function(val) {
+          let cat = this.category;
+          if (cat === undefined && typeof this.getQuery === "function") {
+            const doc = await mongoose.model("Listing").findOne(this.getQuery());
+            if (doc) cat = doc.category;
+          }
+          if (cat !== "restaurant") return true;
+          return val && val.openingHours && val.openingHours.length > 0;
+        },
+        message: "Restaurant listings must specify opening hours."
+      }
+    },
+    activityDetails: {
+      type: activityDetailsSchema,
+      default: undefined,
+      required: [
+        function() { return this.category === "activity"; },
+        "Activity details are required for activity category"
+      ],
+      validate: {
+        validator: async function(val) {
+          let cat = this.category;
+          if (cat === undefined && typeof this.getQuery === "function") {
+            const doc = await mongoose.model("Listing").findOne(this.getQuery());
+            if (doc) cat = doc.category;
+          }
+          if (cat !== "activity") return true;
+          return val && val.itinerary && val.itinerary.length > 0;
+        },
+        message: "Activity listings must have at least one itinerary item."
+      }
+    }
   },
   { timestamps: true }
 );
 
-export default mongoose.model("Listing", listingSchema);
+// ── Compound Indexes for production query performance ──────────────────────────
+listingSchema.index({ status: 1, createdAt: -1 });
+listingSchema.index({ category: 1, status: 1 });
+listingSchema.index({ partnerId: 1, status: 1 });
+listingSchema.index({ city: 1 });
+listingSchema.index({ country: 1 });
+listingSchema.index({ overview: "text" });
 
+export default mongoose.model("Listing", listingSchema);

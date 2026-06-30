@@ -1,4 +1,5 @@
 import { StrictMode, useEffect } from "react";
+import "./utils/authInterceptor.js";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import AppClient from "./AppClient.jsx";
@@ -26,6 +27,7 @@ import UserDetails from "@pages/admin/UserDetails.jsx";
 import AdminLogin from "@pages/Auth/AdminLogin.jsx";
 import Settings from "@pages/admin/Settings.jsx";
 import ProtectedAdminRoute from "@components/Admin/ProtectedAdminRoute.jsx";
+import AdminRBACRoute from "@components/Admin/AdminRBACRoute.jsx";
 import Community from "@pages/user/Community.jsx";
 import AdminCommunity from "@pages/admin/AdminCommunity.jsx";
 import CommunityPost from "@pages/admin/CommunityPost.jsx";
@@ -51,8 +53,22 @@ import EditRegistration from "@pages/user/EditRegistration.jsx";
 import AllBuddies from "@pages/user/AllBuddies.jsx";
 import TravelDeals from "@pages/user/TravelDeals.jsx";
 import TravelDealDetails from "@pages/user/TravelDealDetails.jsx";
+import SavedListings from "@pages/user/SavedListings.jsx";
+import B2bDashboard from "@pages/user/B2bDashboard.jsx";
+import Inquiries from "@pages/user/Inquiries.jsx";
+import Rewards from "@pages/user/Rewards.jsx";
 import B2b from "@pages/admin/B2b.jsx";
+import AdminActivityLogs from "@pages/admin/AdminActivityLogs.jsx";
 import ListingForm from "@pages/admin/ListingForm.jsx";
+import Leads from "@pages/admin/Leads.jsx";
+import Reviews from "@pages/admin/Reviews.jsx";
+import PublicProfile from "@pages/user/PublicProfile.jsx";
+import ProfileSettings from "@pages/user/ProfileSettings.jsx";
+import ActivityFeed from "@pages/user/ActivityFeed.jsx";
+import NotificationsCenter from "@pages/user/NotificationsCenter.jsx";
+import NotificationPreferences from "@pages/user/NotificationPreferences.jsx";
+import ConsumerHealth from "@pages/admin/ConsumerHealth.jsx";
+
 
 // Scroll to top on route change
 const ScrollToTop = () => {
@@ -92,6 +108,16 @@ createRoot(document.getElementById("root")).render(
           <Route path="/allbuddies" element={<AllBuddies />} />
           <Route path="/traveldeals" element={<TravelDeals />} /> 
           <Route path="/traveldeals/:id" element={<TravelDealDetails />} /> 
+          <Route path="/account/b2b" element={<B2bDashboard />} /> 
+          <Route path="/account/saved-listings" element={<SavedListings />} />
+          <Route path="/account/inquiries" element={<Inquiries />} />
+          <Route path="/account/rewards" element={<Rewards />} />
+          <Route path="/account/profile" element={<ProfileSettings />} />
+          <Route path="/account/activity" element={<ActivityFeed />} />
+          <Route path="/account/notifications" element={<NotificationsCenter />} />
+          <Route path="/account/notification-preferences" element={<NotificationPreferences />} />
+          <Route path="/profile/:username" element={<PublicProfile />} />
+          <Route path="/account/dashboard" element={<Dashboard />} />
 
           <Route
             path="/subscriptionPayment"
@@ -111,36 +137,206 @@ createRoot(document.getElementById("root")).render(
           }
         >
           <Route path="" element={<AdminDashboard />} />
-          <Route path="accounts" element={<AdminAccounts />} />
-          <Route path="userdetails/:id" element={<UserDetails />} />
-          <Route path="kycverification" element={<KYCVerification />} />
-          <Route path="kycprofile/:id" element={<KYCProfile />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="community" element={<AdminCommunity />} />
-          <Route path="community/post/:id" element={<CommunityPost />} />
-          <Route path="websiteCMS" element={<WebsiteCMS />} />
-          <Route path="support" element={<Support />} />
-          <Route path="subscriptions" element={<AdminSubscriptions />} />
+          <Route
+            path="accounts"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "KYC_manager"]}>
+                <AdminAccounts />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="userdetails/:id"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "KYC_manager"]}>
+                <UserDetails />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="kycverification"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "KYC_manager"]}>
+                <KYCVerification />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="kycprofile/:id"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "KYC_manager"]}>
+                <KYCProfile />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="settings"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "content_manager"]}>
+                <Settings />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="community"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <AdminCommunity />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="community/post/:id"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <CommunityPost />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="websiteCMS"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "content_manager"]}>
+                <WebsiteCMS />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="support"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <Support />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="subscriptions"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <AdminSubscriptions />
+              </AdminRBACRoute>
+            }
+          />
           <Route
             path="usersubscriptionlist"
-            element={<UserSubscriptionList />}
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <UserSubscriptionList />
+              </AdminRBACRoute>
+            }
           />
-          <Route path="subscriptionsplan" element={<SubscriptionsPlan />} />
+          <Route
+            path="subscriptionsplan"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <SubscriptionsPlan />
+              </AdminRBACRoute>
+            }
+          />
           <Route
             path="subscriptionsbilling"
-            element={<SubscriptionsBilling />}
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <SubscriptionsBilling />
+              </AdminRBACRoute>
+            }
           />
           <Route
             path="subscriptionplanform"
-            element={<SubscriptionPlanForm />}
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <SubscriptionPlanForm />
+              </AdminRBACRoute>
+            }
           />
-          <Route path="addons" element={<AddOns />} />
-          <Route path="coupons" element={<Coupons />} />
-          <Route path="coupons/all" element={<CouponsList />} />
-          <Route path="couponForm" element={<CouponsForm />} />
-          <Route path="coupons/Usagelog" element={<CouponsUsageLog />} />
-          <Route path="b2b" element={<B2b />} />
-          <Route path="listingForm" element={<ListingForm />} />
+          <Route
+            path="addons"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <AddOns />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="coupons"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <Coupons />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="coupons/all"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <CouponsList />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="couponForm"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <CouponsForm />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="coupons/Usagelog"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <CouponsUsageLog />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="b2b"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "B2B_manager"]}>
+                <B2b />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="listingForm"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "B2B_manager"]}>
+                <ListingForm />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="leads"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "B2B_manager"]}>
+                <Leads />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="reviews"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin", "B2B_manager"]}>
+                <Reviews />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="consumer-health"
+            element={
+              <AdminRBACRoute roles={["super_admin", "admin"]}>
+                <ConsumerHealth />
+              </AdminRBACRoute>
+            }
+          />
+          <Route
+            path="activity-logs"
+            element={
+              <AdminRBACRoute roles={["super_admin"]}>
+                <AdminActivityLogs />
+              </AdminRBACRoute>
+            }
+          />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

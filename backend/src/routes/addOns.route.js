@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { verifyAdminJWT } from "../middlewares/auth.middleware.js";
+import { authorizeRoles } from "../middlewares/rbac.middleware.js";
 import {
   createAddOn,
   deleteAddOn,
@@ -9,8 +10,22 @@ import {
 
 const router = Router();
 
-router.route("/").post(verifyAdminJWT, createAddOn);
 router.route("/").get(getAllAddOns);
-router.route("/:id").delete(verifyAdminJWT, deleteAddOn);
-router.route("/:id").patch(verifyAdminJWT, updateAddOn);
+
+// Admin only routes
+router.route("/").post(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin"),
+  createAddOn
+);
+router.route("/:id").delete(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin"),
+  deleteAddOn
+);
+router.route("/:id").patch(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin"),
+  updateAddOn
+);
 export default router;

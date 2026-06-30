@@ -3,6 +3,7 @@ import {
   deleteFromCloudinary,
   uploadOnCloudinary,
 } from "../utils/cloudinary.js";
+import { logAdminActivity } from "../utils/activityLogger.js";
 
 export const createFeaturedDestination = async (req, res) => {
   try {
@@ -61,6 +62,14 @@ export const createFeaturedDestination = async (req, res) => {
         results.push(created);
       }
     }
+
+    await logAdminActivity({
+      req,
+      action: "update_featured_destinations",
+      module: "cms",
+      entityType: "featured_destination",
+      updatedValues: results
+    });
 
     res.status(200).json({ message: "Saved successfully", data: results });
   } catch (error) {

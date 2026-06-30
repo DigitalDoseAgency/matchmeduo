@@ -76,6 +76,10 @@ const userSchema = new mongoose.Schema(
       type: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
       default: [],
     },
+    allowedReviewListings: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Listing" }],
+      default: [],
+    },
     profileVisibility: {
       type: String,
       default: "public",
@@ -87,6 +91,46 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "pending",
       enum: ["pending", "verified", "rejected"],
+    },
+    referralCode: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true,
+    },
+    rewardPoints: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    achievements: {
+      type: [String],
+      default: [],
+    },
+    username: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true,
+      lowercase: true,
+      trim: true,
+    },
+    reputationScore: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 1000,
+    },
+    engagementScore: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+    userSegment: {
+      type: String,
+      default: "New User",
+      enum: ["New User", "Explorer", "Active User", "Power User", "Ambassador", "Dormant"],
     },
   },
   { timestamps: true },

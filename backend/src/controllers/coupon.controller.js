@@ -2,6 +2,7 @@ import Coupon from "../models/coupon.model.js";
 import { User } from "../models/user.model.js";
 import { Notification } from "../models/notification.model.js";
 import { io, users } from "../socket.js";
+import { logAdminActivity } from "../utils/activityLogger.js";
 
 export const createCoupon = async (req, res) => {
   try {
@@ -35,6 +36,15 @@ export const createCoupon = async (req, res) => {
       if (socketId) io.to(socketId).emit("notification:new", payload);
     });
 
+    await logAdminActivity({
+      req,
+      action: "create",
+      module: "coupon",
+      entityType: "coupon",
+      entityId: coupon._id,
+      updatedValues: coupon
+    });
+
     res
       .status(201)
       .json({ message: "Coupon created successfully", data: coupon });
@@ -56,7 +66,20 @@ export const getAllCoupons = async (req, res) => {
 export const deleteCoupon = async (req, res) => {
   try {
     const { id } = req.params;
-    await Coupon.findByIdAndDelete(id);
+    const coupon = await Coupon.findByIdAndDelete(id);
+    if (!coupon) {
+      return res.status(404).json({ message: "Coupon not found" });
+    }
+
+    await logAdminActivity({
+      req,
+      action: "delete",
+      module: "coupon",
+      entityType: "coupon",
+      entityId: id,
+      previousValues: coupon
+    });
+
     res.status(200).json({ message: "Coupon deleted successfully" });
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -65,9 +88,25 @@ export const deleteCoupon = async (req, res) => {
 export const updateCoupon = async (req, res) => {
   try {
     const { id } = req.params;
+    const existingCoupon = await Coupon.findById(id);
+    if (!existingCoupon) {
+      return res.status(404).json({ message: "Coupon not found" });
+    }
+
     const coupon = await Coupon.findByIdAndUpdate(id, req.body, {
       new: true,
     });
+
+    await logAdminActivity({
+      req,
+      action: "update",
+      module: "coupon",
+      entityType: "coupon",
+      entityId: id,
+      previousValues: existingCoupon,
+      updatedValues: coupon
+    });
+
     res
       .status(200)
       .json({ message: "Coupon updated successfully", data: coupon });

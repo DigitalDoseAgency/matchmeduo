@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import { FaPhone, FaUser, FaEnvelope, FaLock } from "react-icons/fa6";
 import { TbUserCircle, TbWorld } from "react-icons/tb";
 import axios, { AxiosError } from "axios";
@@ -9,6 +10,9 @@ import countryCodes from "@assets/countrycodes.json";
 const Signup = ({ onSignupSuccess }) => {
   const [step, setStep] = useState(1);
   const [profilePreview, setProfilePreview] = useState(null);
+
+  const [searchParams] = useSearchParams();
+  const refCode = searchParams.get("ref") || "";
 
   const [isDisabled, setIsDisabled] = useState(false);
   const [formData, setFormData] = useState({
@@ -30,8 +34,15 @@ const Signup = ({ onSignupSuccess }) => {
     bio: "",
     languages: [],
     travelFrequency: "frequently",
+    ref: refCode,
   });
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    if (refCode) {
+      setFormData((prev) => ({ ...prev, ref: refCode }));
+    }
+  }, [refCode]);
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));

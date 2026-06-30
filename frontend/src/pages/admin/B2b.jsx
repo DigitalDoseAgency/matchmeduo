@@ -9,29 +9,14 @@ import axios from 'axios';
 import { API_PATHS } from '@utils/config';
 import useAdminStore from '@stores/admin-store';
 
-const barData = [
-  { month: 'Jan', travel: 2800, hotel: 4000, food: 2200, activity: 800 },
-  { month: 'Feb', travel: 2600, hotel: 3800, food: 2000, activity: 700 },
-  { month: 'Mar', travel: 2900, hotel: 4100, food: 2100, activity: 900 },
-  { month: 'Apr', travel: 2700, hotel: 4000, food: 2300, activity: 850 },
-  { month: 'May', travel: 2800, hotel: 3900, food: 2200, activity: 800 },
-  { month: 'Jun', travel: 2600, hotel: 4000, food: 2100, activity: 750 },
-  { month: 'Jul', travel: 2700, hotel: 4100, food: 2300, activity: 900 },
-  { month: 'Aug', travel: 2900, hotel: 4000, food: 2200, activity: 800 },
-  { month: 'Sep', travel: 2800, hotel: 3900, food: 2100, activity: 850 },
-  { month: 'Oct', travel: 2700, hotel: 4000, food: 2000, activity: 700 },
-  { month: 'Nov', travel: 2600, hotel: 3800, food: 2200, activity: 800 },
-  { month: 'Dec', travel: 2800, hotel: 4100, food: 2300, activity: 900 },
-];
+const CATEGORY_MAP = {
+  travel: { name: 'Travel Packages', color: '#F5C97A' },
+  hotel: { name: 'Hotel Deals', color: '#7FB3D3' },
+  restaurant: { name: 'Food & Dining', color: '#F4A0A0' },
+  activity: { name: 'Activities', color: '#82C9B0' }
+};
 
-const pieData = [
-  { name: 'Hotel Deals', value: 50, amount: '$50,000', color: '#7FB3D3' },
-  { name: 'Activities', value: 25, amount: '$25,000', color: '#82C9B0' },
-  { name: 'Food', value: 16, amount: '$15,000', color: '#F4A0A0' },
-  { name: 'Travel packages', value: 7, amount: '$10,000', color: '#F5C97A' },
-];
-
-// Static mock listings & stats removed to fetch dynamically from MERN backend.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const StatIcon = ({ index }) => {
   const icons = [
@@ -82,6 +67,8 @@ export default function B2b() {
   const [listings, setListings] = useState([]);
   const [listingsLoading, setListingsLoading] = useState(true);
   const [listingsError, setListingsError] = useState('');
+  const [selectedListingIds, setSelectedListingIds] = useState([]);
+  const [bulkActionSubmitting, setBulkActionSubmitting] = useState(false);
 
   // ── View Listing modal state ──────────────────────────────────────────────
   const [isViewListingOpen, setIsViewListingOpen] = useState(false);
@@ -94,6 +81,33 @@ export default function B2b() {
     pendingKYC: 0,
     totalListings: 0,
   });
+
+  // ── B2B Analytics state ───────────────────────────────────────────────────
+  const [b2bAnalytics, setB2bAnalytics] = useState({
+    partnerAnalytics: { totalPartners: 0, verifiedPartners: 0, pendingPartners: 0 },
+    listingAnalytics: { 
+      totalListings: 0, 
+      activeListings: 0, 
+      inactiveListings: 0,
+      draft: 0,
+      pending_review: 0,
+      published: 0,
+      paused: 0,
+      archived: 0,
+      featured: 0,
+      qualityDistribution: { excellent: 0, good: 0, fair: 0, poor: 0 }
+    },
+    leadAnalytics: { totalLeads: 0, leadsThisMonth: 0, conversionRate: 0 },
+    categoryBreakdown: { travel: 0, hotel: 0, restaurant: 0, activity: 0 },
+    pricingAnalytics: {
+      travel: { avgPrice: 0, avgOfferPrice: 0 },
+      hotel: { avgPrice: 0, avgOfferPrice: 0 },
+      restaurant: { avgPrice: 0, avgOfferPrice: 0 },
+      activity: { avgPrice: 0, avgOfferPrice: 0 }
+    },
+    b2bTrends: []
+  });
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
 
   // ── Add Partner modal state ───────────────────────────────────────────────
   const [isAddPartnerOpen, setIsAddPartnerOpen] = useState(false);
@@ -123,7 +137,14 @@ export default function B2b() {
     try {
       setPartnersLoading(true);
       setPartnerError('');
-      const res = await axios.get(API_PATHS.PARTNER.GET_ALL, { headers: authHeader });
+      const params = {};
+      if (partnerSearch.trim()) params.search = partnerSearch.trim();
+      if (partnerStatus !== 'All') params.status = partnerStatus;
+
+      const res = await axios.get(API_PATHS.PARTNER.GET_ALL, { 
+        params,
+        headers: authHeader 
+      });
       setPartners(res.data.data);
     } catch (err) {
       console.error('Failed to fetch partners', err);
@@ -131,7 +152,7 @@ export default function B2b() {
     } finally {
       setPartnersLoading(false);
     }
-  }, [accessToken]);
+  }, [accessToken, partnerSearch, partnerStatus]);
 
   // ── Fetch stats from backend ──────────────────────────────────────────────
   const fetchStats = useCallback(async () => {
@@ -160,11 +181,32 @@ export default function B2b() {
     }
   }, [accessToken]);
 
+  // ── Fetch B2B Analytics from backend ──────────────────────────────────────
+  const fetchB2bAnalytics = useCallback(async () => {
+    try {
+      setAnalyticsLoading(true);
+      const res = await axios.get(API_PATHS.DASHBOARD.B2B_ANALYTICS, { headers: authHeader });
+      if (res.data?.success && res.data?.data) {
+        setB2bAnalytics(res.data.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch B2B analytics', err);
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  }, [accessToken]);
+
+  // ── Fetch partners on filters change ──────────────────────────────────────
   useEffect(() => {
     fetchPartners();
+  }, [fetchPartners]);
+
+  // ── Fetch other dashboard data on mount ───────────────────────────────────
+  useEffect(() => {
     fetchListings();
     fetchStats();
-  }, [fetchPartners, fetchListings, fetchStats]);
+    fetchB2bAnalytics();
+  }, [fetchListings, fetchStats, fetchB2bAnalytics]);
 
   // ── Submit new partner to backend ─────────────────────────────────────────
   const handleAddPartnerSubmit = async (e) => {
@@ -192,6 +234,7 @@ export default function B2b() {
       setIsAddPartnerOpen(false);
       setNewPartner({ name: '', email: '', phone: '', website: '', status: 'Pending' });
       fetchStats();
+      fetchB2bAnalytics();
     } catch (err) {
       const msg = err.response?.data?.message || 'Failed to add partner. Please try again.';
       setFormError(msg);
@@ -208,6 +251,7 @@ export default function B2b() {
       setListings(prev => prev.filter(l => l._id !== id));
       fetchPartners();
       fetchStats();
+      fetchB2bAnalytics();
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to delete listing. Please try again.');
     }
@@ -225,6 +269,9 @@ export default function B2b() {
     try {
       await axios.delete(API_PATHS.PARTNER.DELETE(partner._id), { headers: authHeader });
       setPartners(prev => prev.filter(p => p._id !== partner._id));
+      fetchListings();
+      fetchStats();
+      fetchB2bAnalytics();
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to delete partner. Please try again.');
     }
@@ -265,6 +312,8 @@ export default function B2b() {
       setIsEditPartnerOpen(false);
       setEditingPartner(null);
       fetchStats();
+      fetchListings();
+      fetchB2bAnalytics();
     } catch (err) {
       const msg = err.response?.data?.message || 'Failed to update partner. Please try again.';
       setEditFormError(msg);
@@ -273,15 +322,74 @@ export default function B2b() {
     }
   };
 
-  // ── Local filtering / sorting (unchanged logic) ───────────────────────────
-  const filteredPartners = partners.filter(partner => {
-    const matchesSearch =
-      partner.name.toLowerCase().includes(partnerSearch.toLowerCase()) ||
-      partner.email.toLowerCase().includes(partnerSearch.toLowerCase()) ||
-      (partner.partnerId || '').toLowerCase().includes(partnerSearch.toLowerCase());
-    const matchesStatus = partnerStatus === 'All' || partner.status === partnerStatus;
-    return matchesSearch && matchesStatus;
-  });
+  const handleBulkOperation = async (action) => {
+    if (selectedListingIds.length === 0) return;
+    
+    let confirmMsg = `Are you sure you want to ${action} the selected ${selectedListingIds.length} listings?`;
+    if (action === 'delete') {
+      confirmMsg = `WARNING: Are you sure you want to permanently delete the selected ${selectedListingIds.length} listings? This cannot be undone.`;
+    }
+    
+    if (!window.confirm(confirmMsg)) return;
+
+    setBulkActionSubmitting(true);
+    try {
+      await axios.post(
+        `${API_PATHS.LISTING.GET_ALL}/bulk`,
+        { ids: selectedListingIds, action },
+        { headers: authHeader }
+      );
+      alert(`Bulk action "${action}" successfully executed!`);
+      setSelectedListingIds([]);
+      fetchListings();
+      fetchStats();
+      fetchB2bAnalytics();
+    } catch (err) {
+      alert(err.response?.data?.message || `Failed to execute bulk action "${action}".`);
+    } finally {
+      setBulkActionSubmitting(false);
+    }
+  };
+
+  const getQualityBadge = (score) => {
+    let text = 'Poor';
+    let color = 'bg-red-50 text-red-700 border-red-200';
+    if (score >= 80) {
+      text = 'Excellent';
+      color = 'bg-green-50 text-green-700 border-green-200';
+    } else if (score >= 60) {
+      text = 'Good';
+      color = 'bg-blue-50 text-blue-700 border-blue-200';
+    } else if (score >= 40) {
+      text = 'Fair';
+      color = 'bg-yellow-50 text-yellow-700 border-yellow-200';
+    }
+    return (
+      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${color}`}>
+        {score}% ({text})
+      </span>
+    );
+  };
+
+  const getListingStatusBadge = (status) => {
+    switch (status) {
+      case 'published':
+        return <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-700">Published</span>;
+      case 'paused':
+        return <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-700">Paused</span>;
+      case 'draft':
+        return <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-500">Draft</span>;
+      case 'pending_review':
+        return <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-700">Pending Review</span>;
+      case 'archived':
+        return <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-700">Archived</span>;
+      default:
+        return <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-700 capitalize">{status}</span>;
+    }
+  };
+
+  // ── Database-filtered partners list ────────────────────────────────────────
+  const filteredPartners = partners;
 
   const filteredListings = listings.filter(item => {
     const matchesSearch =
@@ -325,6 +433,44 @@ export default function B2b() {
 
 
 
+  // ── Process B2B Trends for Bar Chart ──────────────────────────────────────
+  const b2bTrendsData = (b2bAnalytics.b2bTrends && b2bAnalytics.b2bTrends.length > 0)
+    ? b2bAnalytics.b2bTrends.map(item => ({
+        month: item.name,
+        travel: item.travel || 0,
+        hotel: item.hotel || 0,
+        food: item.food || 0,
+        activity: item.activity || 0
+      }))
+    : MONTHS.map(m => ({ month: m, travel: 0, hotel: 0, food: 0, activity: 0 }));
+
+  // ── Process Category Breakdown for Pie Chart ──────────────────────────────
+  const totalListings = Object.values(b2bAnalytics.categoryBreakdown || {}).reduce((sum, val) => sum + val, 0);
+
+  const pieChartData = totalListings > 0
+    ? Object.keys(CATEGORY_MAP).map(key => ({
+        name: CATEGORY_MAP[key].name,
+        value: b2bAnalytics.categoryBreakdown[key] || 0,
+        color: CATEGORY_MAP[key].color
+      }))
+    : [
+        { name: 'No Listings', value: 1, color: '#E5E7EB' }
+      ];
+
+  const pieLegendData = Object.keys(CATEGORY_MAP).map(key => {
+    const count = b2bAnalytics.categoryBreakdown?.[key] || 0;
+    const pricing = b2bAnalytics.pricingAnalytics?.[key] || { avgPrice: 0, avgOfferPrice: 0 };
+    const percentage = totalListings > 0 ? Math.round((count / totalListings) * 100) : 0;
+    return {
+      key,
+      name: CATEGORY_MAP[key].name,
+      value: count,
+      percentage,
+      avgPrice: pricing.avgPrice,
+      color: CATEGORY_MAP[key].color
+    };
+  });
+
   return (
     <div className="p-6 bg-gray-50 min-h-screen font-sans">
       {/* Header */}
@@ -353,15 +499,60 @@ export default function B2b() {
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {[
-          { icon: '👥', label: 'Total B2B Partners', value: partnerStats.totalPartners },
-          { icon: '🏢', label: 'Verified Partners', value: partnerStats.verifiedPartners },
-          { icon: '🔗', label: 'Pending KYC verifications', value: partnerStats.pendingKYC },
-          { icon: '📋', label: 'Total listings published', value: partnerStats.totalListings },
+          { icon: '👥', label: 'Total Partners', value: b2bAnalytics.partnerAnalytics.totalPartners },
+          { icon: '📋', label: 'Total Listings', value: b2bAnalytics.listingAnalytics.totalListings },
+          { icon: '🏢', label: 'Published Listings', value: b2bAnalytics.listingAnalytics.published ?? b2bAnalytics.listingAnalytics.activeListings ?? 0 },
+          { icon: '🔗', label: 'Pending Review', value: b2bAnalytics.listingAnalytics.pending_review ?? 0 },
         ].map((s, i) => (
           <div key={i} className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
             <StatIcon index={i} />
             <p className="text-gray-500 text-sm mt-3">{s.label}</p>
             <p className="text-2xl font-bold text-gray-800 mt-1">{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Marketplace Quality & Health */}
+      <div className="grid grid-cols-1 gap-4 mb-6">
+        {/* Listing Health Distribution */}
+        <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 className="text-base font-bold text-gray-800">Listing Lifecycle Status</h3>
+            <p className="text-xs text-gray-400 mt-1 font-sans">Status distributions of listings across the marketplace.</p>
+          </div>
+          <div className="mt-4 grid grid-cols-5 gap-2">
+            {[
+              { label: 'Draft', count: b2bAnalytics.listingAnalytics.draft ?? 0, bg: 'bg-gray-100 text-gray-700' },
+              { label: 'Review', count: b2bAnalytics.listingAnalytics.pending_review ?? 0, bg: 'bg-purple-100 text-purple-700' },
+              { label: 'Published', count: b2bAnalytics.listingAnalytics.published ?? 0, bg: 'bg-green-100 text-green-700' },
+              { label: 'Paused', count: b2bAnalytics.listingAnalytics.paused ?? 0, bg: 'bg-yellow-100 text-yellow-700' },
+              { label: 'Archived', count: b2bAnalytics.listingAnalytics.archived ?? 0, bg: 'bg-red-100 text-red-700' }
+            ].map((item, idx) => (
+              <div key={idx} className="text-center p-3 rounded-xl border border-slate-50 bg-slate-50/50">
+                <p className="text-xl font-bold text-gray-800">{item.count}</p>
+                <span className={`inline-block mt-2 px-1.5 py-0.5 text-[9px] font-semibold rounded-full ${item.bg}`}>
+                  {item.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Lead Analytics Cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        {[
+          { icon: '🎯', label: 'Total Lead Inquiries', value: b2bAnalytics.leadAnalytics?.totalLeads ?? 0, desc: 'Total inquiries submitted by public users' },
+          { icon: '📅', label: 'Leads Received This Month', value: b2bAnalytics.leadAnalytics?.leadsThisMonth ?? 0, desc: 'Fresh inquiries generated this calendar month' },
+          { icon: '📈', label: 'Lead Conversion Rate', value: `${b2bAnalytics.leadAnalytics?.conversionRate ?? 0}%`, desc: 'Percentage of leads successfully closed' },
+        ].map((s, i) => (
+          <div key={i} className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex items-center gap-4">
+            <div className="text-3xl p-3 bg-teal-50 rounded-xl text-teal-700">{s.icon}</div>
+            <div>
+              <p className="text-gray-400 text-xs font-semibold uppercase tracking-wider">{s.label}</p>
+              <p className="text-2xl font-bold text-gray-800 mt-1">{s.value}</p>
+              <p className="text-gray-400 text-[10px] mt-1">{s.desc}</p>
+            </div>
           </div>
         ))}
       </div>
@@ -373,11 +564,16 @@ export default function B2b() {
           <h2 className="text-base font-bold text-gray-800">B2B Trends</h2>
           <p className="text-teal-600 text-sm mb-4">Travel and Hotel categories dominate demand during holiday seasons.</p>
           <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={barData} barCategoryGap="30%" barGap={1}>
+            <BarChart data={b2bTrendsData} barCategoryGap="30%" barGap={1}>
               <CartesianGrid vertical={false} stroke="#f0f0f0" />
               <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#9ca3af' }} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#9ca3af' }}
-                tickFormatter={v => `${v / 1000}k`} domain={[0, 4500]} ticks={[0, 1000, 2000, 3000, 4000]} />
+              <YAxis 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fontSize: 12, fill: '#9ca3af' }}
+                allowDecimals={false}
+                tickFormatter={v => v >= 1000 ? `${v / 1000}k` : v} 
+              />
               <Tooltip formatter={(v, name) => [v, name]} />
               <Bar dataKey="hotel" fill="#7FB3D3" radius={[2, 2, 0, 0]} />
               <Bar dataKey="travel" fill="#F5C97A" radius={[2, 2, 0, 0]} />
@@ -391,31 +587,31 @@ export default function B2b() {
         {/* Pie Chart */}
         <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-base font-bold text-gray-800">Revenue</h2>
+            <h2 className="text-base font-bold text-gray-800">Category Breakdown</h2>
             <select className="select select-sm border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none">
-              <option>Last month</option>
-              <option>Last 3 months</option>
-              <option>Last year</option>
+              <option>All time</option>
             </select>
           </div>
           <ResponsiveContainer width="100%" height={200}>
             <PieChart>
-              <Pie data={pieData} cx="50%" cy="50%" innerRadius={0} outerRadius={90}
+              <Pie data={pieChartData} cx="50%" cy="50%" innerRadius={0} outerRadius={90}
                 dataKey="value" startAngle={90} endAngle={-270}>
-                {pieData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                {pieChartData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
               </Pie>
             </PieChart>
           </ResponsiveContainer>
           <div className="mt-3 space-y-2">
-            {pieData.map((item, i) => (
+            {pieLegendData.map((item, i) => (
               <div key={i} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ background: item.color }} />
                   <span className="text-gray-600">{item.name}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="font-semibold text-gray-800">{item.amount}<span className="font-normal text-gray-400">.00</span></span>
-                  <span className="text-gray-500 w-8 text-right">{item.value}%</span>
+                  <span className="font-semibold text-gray-800">
+                    {item.value > 0 ? `₹${item.avgPrice.toLocaleString()}` : '—'}
+                  </span>
+                  <span className="text-gray-500 w-16 text-right">{item.percentage}% ({item.value})</span>
                 </div>
               </div>
             ))}
@@ -504,6 +700,51 @@ export default function B2b() {
 
       {/* Listings Table */}
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+        {/* Bulk Actions Bar */}
+        {selectedListingIds.length > 0 && (
+          <div className="mb-4 bg-teal-50 border border-teal-100 rounded-xl p-3 flex items-center justify-between transition-all duration-300">
+            <span className="text-sm font-semibold text-teal-800">
+              Selected <span className="font-bold text-teal-900 bg-teal-200/60 px-2 py-0.5 rounded-full">{selectedListingIds.length}</span> listings
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                disabled={bulkActionSubmitting}
+                onClick={() => handleBulkOperation('publish')}
+                className="btn btn-xs bg-teal-700 hover:bg-teal-800 border-none text-white rounded-lg px-3 py-1 font-medium cursor-pointer"
+              >
+                Publish
+              </button>
+              <button
+                disabled={bulkActionSubmitting}
+                onClick={() => handleBulkOperation('pause')}
+                className="btn btn-xs bg-yellow-600 hover:bg-yellow-700 border-none text-white rounded-lg px-3 py-1 font-medium cursor-pointer"
+              >
+                Pause
+              </button>
+              <button
+                disabled={bulkActionSubmitting}
+                onClick={() => handleBulkOperation('archive')}
+                className="btn btn-xs bg-purple-600 hover:bg-purple-700 border-none text-white rounded-lg px-3 py-1 font-medium cursor-pointer"
+              >
+                Archive
+              </button>
+              <button
+                disabled={bulkActionSubmitting}
+                onClick={() => handleBulkOperation('delete')}
+                className="btn btn-xs bg-red-600 hover:bg-red-700 border-none text-white rounded-lg px-3 py-1 font-medium cursor-pointer"
+              >
+                Delete
+              </button>
+              <button
+                onClick={() => setSelectedListingIds([])}
+                className="btn btn-xs bg-transparent hover:bg-teal-100 border border-teal-700 text-teal-700 rounded-lg px-3 py-1 font-medium cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between mb-5 flex-nowrap gap-3">
           <h2 className="text-base font-bold text-gray-800 whitespace-nowrap">All Partner Listings</h2>
           <div className="flex items-center gap-2 flex-nowrap">
@@ -542,7 +783,22 @@ export default function B2b() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-left">
-                {['Listing ID', 'Partner Name', 'Category', 'Listing Title', 'Created on', 'Action'].map(h => (
+                <th className="pb-3 px-2 font-semibold text-gray-700 w-10">
+                  <input
+                    type="checkbox"
+                    checked={paginatedListings.length > 0 && paginatedListings.every(l => selectedListingIds.includes(l._id))}
+                    onChange={(e) => {
+                      const pageIds = paginatedListings.map(l => l._id);
+                      if (e.target.checked) {
+                        setSelectedListingIds(prev => [...new Set([...prev, ...pageIds])]);
+                      } else {
+                        setSelectedListingIds(prev => prev.filter(id => !pageIds.includes(id)));
+                      }
+                    }}
+                    className="checkbox checkbox-xs"
+                  />
+                </th>
+                {['Listing', 'Partner Name', 'Category', 'Location', 'Price', 'Duration', 'Status', 'Leads', 'Created on', 'Action'].map(h => (
                   <th key={h} className="font-semibold text-gray-700 pb-3 px-2">{h}</th>
                 ))}
               </tr>
@@ -550,19 +806,80 @@ export default function B2b() {
             <tbody>
               {listingsLoading ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-8 text-gray-400">Loading listings…</td>
+                  <td colSpan="11" className="text-center py-8 text-gray-400">Loading listings…</td>
                 </tr>
               ) : listingsError ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-6 text-red-500">{listingsError}</td>
+                  <td colSpan="11" className="text-center py-6 text-red-500">{listingsError}</td>
                 </tr>
               ) : paginatedListings.length > 0 ? (
                 paginatedListings.map((row, i) => (
                   <tr key={row._id || i} className="border-b border-gray-50 hover:bg-gray-50 text-left">
-                    <td className="py-3 px-2 text-gray-600 font-medium">{row._id.slice(-6).toUpperCase()}</td>
+                    <td className="py-3 px-2">
+                      <input
+                        type="checkbox"
+                        checked={selectedListingIds.includes(row._id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedListingIds(prev => [...prev, row._id]);
+                          } else {
+                            setSelectedListingIds(prev => prev.filter(id => id !== row._id));
+                          }
+                        }}
+                        className="checkbox checkbox-xs"
+                      />
+                    </td>
+                    <td className="py-3 px-2">
+                      <div className="flex items-center gap-3">
+                        {row.listingImage && (
+                          <img
+                            src={row.listingImage}
+                            alt="Listing thumbnail"
+                            className="w-10 h-10 object-cover rounded-lg border border-gray-100 flex-shrink-0"
+                          />
+                        )}
+                        <div>
+                          <div className="font-semibold text-gray-800 line-clamp-1 max-w-[200px]" title={row.overview}>
+                            {row.overview}
+                          </div>
+                          <div className="text-[10px] text-gray-400 font-medium">
+                            ID: {row._id.slice(-6).toUpperCase()}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
                     <td className="py-3 px-2 text-gray-800 font-semibold">{row.partnerId?.name || '—'}</td>
                     <td className="py-3 px-2 text-gray-600 capitalize">{row.category === 'restaurant' ? 'Food' : row.category}</td>
-                    <td className="py-3 px-2 text-gray-600 truncate max-w-[200px]" title={row.overview}>{row.overview}</td>
+                    <td className="py-3 px-2 text-gray-600 text-xs">
+                      {row.city}, {row.country}
+                    </td>
+                    <td className="py-3 px-2">
+                      <div className="flex flex-col">
+                        {row.offerPrice ? (
+                          <>
+                            <span className="text-green-700 font-bold text-xs">
+                              ₹{row.offerPrice.toLocaleString('en-IN')}
+                            </span>
+                            <span className="text-gray-400 line-through text-[10px]">
+                              ₹{row.price.toLocaleString('en-IN')}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-gray-700 font-semibold text-xs">
+                            ₹{row.price.toLocaleString('en-IN')}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-3 px-2 text-gray-600 text-xs font-medium">
+                      {row.duration}
+                    </td>
+                    <td className="py-3 px-2">{getListingStatusBadge(row.status)}</td>
+                    <td className="py-3 px-2 text-gray-600 font-bold text-center">
+                      <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-xs">
+                        {row.leadCount ?? 0}
+                      </span>
+                    </td>
                     <td className="py-3 px-2 text-gray-600">{formatDate(row.createdAt)}</td>
                     <td className="py-3 px-2">
                       <div className="flex items-center gap-2">
@@ -575,7 +892,7 @@ export default function B2b() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" className="text-center py-6 text-gray-500">No listings found</td>
+                  <td colSpan="14" className="text-center py-6 text-gray-500">No listings found</td>
                 </tr>
               )}
             </tbody>
@@ -927,6 +1244,151 @@ export default function B2b() {
                 <span className="text-xs font-semibold text-gray-400 font-sans block font-medium">Overview</span>
                 <p className="text-sm text-gray-700 leading-relaxed mt-1">{viewingListing.overview}</p>
               </div>
+
+              {/* Category-Specific Listing Details */}
+              {viewingListing.category === 'travel' && viewingListing.travelDetails && (
+                <div className="pt-3 border-t border-gray-100 space-y-3 text-left">
+                  <h5 className="text-xs font-bold text-gray-800 uppercase tracking-wider">Itinerary & Details</h5>
+                  {viewingListing.travelDetails.itinerary && viewingListing.travelDetails.itinerary.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold text-gray-500">Daily Program:</p>
+                      <div className="pl-3 border-l-2 border-teal-650 space-y-2">
+                        {viewingListing.travelDetails.itinerary.map((day, idx) => (
+                          <div key={idx} className="text-xs">
+                            <span className="font-bold text-teal-700">Day {day.id || (idx + 1)}: {day.title}</span>
+                            <p className="text-gray-600 mt-0.5">{day.description}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {viewingListing.travelDetails.inclusions && viewingListing.travelDetails.inclusions.length > 0 && (
+                    <div className="text-xs">
+                      <p className="font-semibold text-gray-500">Inclusions:</p>
+                      <ul className="list-disc pl-4 text-gray-600 space-y-0.5 mt-1">
+                        {viewingListing.travelDetails.inclusions.map((inc, idx) => (
+                          <li key={idx}>{inc}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {viewingListing.travelDetails.exclusions && viewingListing.travelDetails.exclusions.length > 0 && (
+                    <div className="text-xs">
+                      <p className="font-semibold text-gray-500">Exclusions:</p>
+                      <ul className="list-disc pl-4 text-gray-600 space-y-0.5 mt-1">
+                        {viewingListing.travelDetails.exclusions.map((exc, idx) => (
+                          <li key={idx}>{exc}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {viewingListing.category === 'hotel' && viewingListing.hotelDetails && (
+                <div className="pt-3 border-t border-gray-100 space-y-3 text-left">
+                  <h5 className="text-xs font-bold text-gray-800 uppercase tracking-wider">Hotel Amenities & Rooms</h5>
+                  {viewingListing.hotelDetails.amenities && viewingListing.hotelDetails.amenities.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {viewingListing.hotelDetails.amenities.map((amenity, idx) => (
+                        <span key={idx} className="bg-slate-100 border border-slate-200 text-slate-700 text-[10px] px-2 py-0.5 rounded-md font-semibold">
+                          {amenity}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {viewingListing.hotelDetails.rooms && viewingListing.hotelDetails.rooms.length > 0 && (
+                    <div className="space-y-2.5">
+                      <p className="text-xs font-semibold text-gray-500">Room Options:</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {viewingListing.hotelDetails.rooms.map((room, idx) => (
+                          <div key={idx} className="bg-slate-50 border border-slate-150 p-2.5 rounded-xl text-xs flex flex-col justify-between">
+                            <div>
+                              <div className="flex justify-between font-bold text-slate-800">
+                                <span className="capitalize">{room.type}</span>
+                                <span className="text-teal-700">₹{room.price?.toLocaleString('en-IN')}/night</span>
+                              </div>
+                              <p className="text-gray-500 mt-1 text-[11px] leading-relaxed">{room.description}</p>
+                            </div>
+                            <div className="flex justify-between items-center text-[10px] text-gray-400 mt-2 border-t border-slate-100 pt-1.5 font-medium">
+                              <span>Capacity:</span>
+                              <span className="bg-teal-50 text-teal-700 font-bold px-1.5 py-0.5 rounded">{room.capacity} Guests</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {viewingListing.category === 'restaurant' && viewingListing.restaurantDetails && (
+                <div className="pt-3 border-t border-gray-100 space-y-3 text-left">
+                  <h5 className="text-xs font-bold text-gray-800 uppercase tracking-wider">Restaurant Opening Hours & Menu</h5>
+                  {viewingListing.restaurantDetails.openingHours && viewingListing.restaurantDetails.openingHours.length > 0 && (
+                    <div className="text-xs space-y-1">
+                      <p className="font-semibold text-gray-500">Opening Hours:</p>
+                      {viewingListing.restaurantDetails.openingHours.map((hours, idx) => (
+                        <div key={idx} className="flex justify-between text-gray-600 bg-slate-50 p-1.5 rounded-lg border border-slate-150">
+                          <span className="font-bold">{hours.days}</span>
+                          <span className="text-[11px] font-semibold text-teal-700">
+                            {hours.slots && hours.slots.length > 0
+                              ? hours.slots.map(s => `${s.open}-${s.close}`).join(', ')
+                              : 'Closed'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {viewingListing.restaurantDetails.menuHighlights && viewingListing.restaurantDetails.menuHighlights.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold text-gray-500">Menu Highlights:</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {viewingListing.restaurantDetails.menuHighlights.map((category, idx) => (
+                          <div key={idx} className="bg-slate-50 border border-slate-150 p-2.5 rounded-xl text-xs">
+                            <p className="font-bold text-slate-800 border-b border-slate-250 pb-1 mb-1.5 uppercase tracking-wide text-[10px]">{category.name}</p>
+                            <div className="space-y-1">
+                              {category.items && category.items.map((item, itemIdx) => (
+                                <div key={itemIdx} className="flex justify-between text-[11px] text-gray-600">
+                                  <span>{item.name}</span>
+                                  <span className="font-bold text-teal-700">₹{item.price?.toLocaleString('en-IN')}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {viewingListing.category === 'activity' && viewingListing.activityDetails && (
+                <div className="pt-3 border-t border-gray-100 space-y-3 text-left">
+                  <h5 className="text-xs font-bold text-gray-800 uppercase tracking-wider">Activity Schedule</h5>
+                  {viewingListing.activityDetails.itinerary && viewingListing.activityDetails.itinerary.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="pl-3 border-l-2 border-teal-650 space-y-2">
+                        {viewingListing.activityDetails.itinerary.map((item, idx) => (
+                          <div key={idx} className="text-xs">
+                            <span className="font-bold text-teal-700">{item.time || `Slot ${idx + 1}`}: {item.title}</span>
+                            <p className="text-gray-600 mt-0.5">{item.description}</p>
+                            {item.whatsIncluded && item.whatsIncluded.length > 0 && (
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {item.whatsIncluded.map((inc, incIdx) => (
+                                  <span key={incIdx} className="bg-teal-50 text-teal-700 text-[9px] px-1.5 py-0.5 rounded font-semibold border border-teal-150">
+                                    {inc}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {viewingListing.gallery && viewingListing.gallery.length > 0 && (
                 <div className="pt-3 border-t border-gray-100">

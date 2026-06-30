@@ -9,16 +9,38 @@ import {
   deleteAdmin,
 } from "../controllers/admin.controller.js";
 import { verifyAdminJWT } from "../middlewares/auth.middleware.js";
+import { authorizeRoles } from "../middlewares/rbac.middleware.js";
 
 const router = Router();
 
-router.route("/register").post(verifyAdminJWT, registerAdmin);
 router.route("/login").post(loginAdmin);
 router.route("/logout").post(verifyAdminJWT, logoutAdmin);
-router.route("/all").get(verifyAdminJWT, getAllAdmins);
 
-router.route("/:id").get(verifyAdminJWT, getAdminById);
-router.route("/:id").patch(verifyAdminJWT, updateAdmin);
-router.route("/:id").delete(verifyAdminJWT, deleteAdmin);
+// Restricted admin management routes
+router.route("/register").post(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin"),
+  registerAdmin
+);
+router.route("/all").get(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin"),
+  getAllAdmins
+);
+router.route("/:id").get(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin"),
+  getAdminById
+);
+router.route("/:id").patch(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin"),
+  updateAdmin
+);
+router.route("/:id").delete(
+  verifyAdminJWT,
+  authorizeRoles("super_admin", "admin"),
+  deleteAdmin
+);
 
 export default router;

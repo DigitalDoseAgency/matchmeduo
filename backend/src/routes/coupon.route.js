@@ -8,12 +8,19 @@ import {
   getCouponStats,
 } from "../controllers/coupon.controller.js";
 import { verifyAdminJWT } from "../middlewares/auth.middleware.js";
+import { authorizeRoles } from "../middlewares/rbac.middleware.js";
 
 const router = Router();
-router.route("/").post(verifyAdminJWT, createCoupon);
-router.route("/").get(verifyAdminJWT, getAllCoupons);
-router.route("/stats").get(verifyAdminJWT, getCouponStats);
+
 router.route("/validate").post(validateCoupon);
-router.route("/:id").delete(verifyAdminJWT, deleteCoupon);
-router.route("/:id").patch(verifyAdminJWT, updateCoupon);
+
+// Admin only routes
+router.use(verifyAdminJWT);
+router.use(authorizeRoles("super_admin", "admin"));
+
+router.route("/").post(createCoupon);
+router.route("/").get(getAllCoupons);
+router.route("/stats").get(getCouponStats);
+router.route("/:id").delete(deleteCoupon);
+router.route("/:id").patch(updateCoupon);
 export default router;

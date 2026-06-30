@@ -5,6 +5,7 @@ import {
 } from "../utils/cloudinary.js";
 import { sendNotification } from "../utils/notify.js";
 import { io, users } from "../socket.js";
+import { updateUserEngagementScore } from "../utils/engagementHelper.js";
 
 export const createCommunityPost = async (req, res) => {
   try {
@@ -28,6 +29,7 @@ export const createCommunityPost = async (req, res) => {
     });
     await newPost.save();
     if (newPost) {
+      await updateUserEngagementScore(author);
       return res.status(201).json({
         message: "Community post created successfully.",
       });
@@ -63,6 +65,7 @@ export const getAllCommunityPosts = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
 export const deleteCommunityPost = async (req, res) => {
   try {
     const { id } = req.params;
@@ -144,6 +147,7 @@ export const likeCommunityPost = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
 export const guestLikeCommunityPost = async (req, res) => {
   try {
     const { id } = req.params;

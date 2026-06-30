@@ -15,16 +15,40 @@ import {
 } from "react-icons/md";
 import useAdminStore from "@stores/admin-store";
 
-const tabs = [
-  "Platform",
-  "Admin management",
-  "Email & SMS templates",
-  "Security",
-  "Notifications",
-];
-
 const Settings = () => {
-  const [activeTab, setActiveTab] = useState("Admin management");
+  const { accessToken, admin } = useAdminStore();
+
+  const filteredTabs = admin?.role === "content_manager"
+    ? ["Notifications"]
+    : [
+        "Platform",
+        "Admin management",
+        "Email & SMS templates",
+        "Security",
+        "Notifications",
+      ];
+
+  const [activeTab, setActiveTab] = useState(
+    admin?.role === "content_manager" ? "Notifications" : "Admin management"
+  );
+
+  useEffect(() => {
+    if (admin) {
+      const allowed = admin.role === "content_manager"
+        ? ["Notifications"]
+        : [
+            "Platform",
+            "Admin management",
+            "Email & SMS templates",
+            "Security",
+            "Notifications",
+          ];
+      if (!allowed.includes(activeTab)) {
+        setActiveTab(allowed[0] || "Notifications");
+      }
+    }
+  }, [admin, activeTab]);
+
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("Role");
   const [sort, setSort] = useState("Recent");
@@ -90,8 +114,6 @@ const Settings = () => {
       setSending(false);
     }
   };
-
-  const { accessToken, admin } = useAdminStore();
 
   // ── Fetch all admins ────────────────────────────────────────────
   const fetchAdmins = async () => {
@@ -204,7 +226,7 @@ const Settings = () => {
 
       {/* Tabs */}
       <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-lg w-fit">
-        {tabs.map((tab, idx) => (
+        {filteredTabs.map((tab, idx) => (
           <button
             key={idx}
             onClick={() => setActiveTab(tab)}
@@ -220,7 +242,7 @@ const Settings = () => {
       </div>
 
       {/* Admin Management Panel */}
-      {activeTab === "Admin management" && (
+      {activeTab === "Admin management" && admin?.role !== "content_manager" && (
         <div className="bg-white rounded-xl shadow-sm p-6">
           {/* Panel header */}
           <div className="flex items-start justify-between mb-1">
