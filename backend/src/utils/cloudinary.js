@@ -27,16 +27,19 @@ const uploadOnCloudinary = async (localFilePath, folderName) => {
     return response;
   } catch (error) {
     console.error("Upload error:", error);
-    // if (fs.existsSync(localFilePath)) {
-    //   fs.unlinkSync(localFilePath);
-    // }
+    if (fs.existsSync(localFilePath)) {
+      fs.unlinkSync(localFilePath);
+    }
     return null;
   }
 };
 
 const deleteFromCloudinary = async (url) => {
   try {
-    const parts = url.split("/upload/")[1].split("/").slice(1);
+    if (!url || typeof url !== "string") return null;
+    const uploadParts = url.split("/upload/");
+    if (uploadParts.length < 2) return null;
+    const parts = uploadParts[1].split("/").slice(1);
     const publicId = parts.join("/").replace(/\.[^.]+$/, "");
 
     const response = await cloudinary.uploader.destroy(publicId, {
@@ -49,4 +52,20 @@ const deleteFromCloudinary = async (url) => {
   }
 };
 
-export { uploadOnCloudinary, deleteFromCloudinary };
+const uploadBase64ToCloudinary = async (base64String, folderName) => {
+  try {
+    if (!base64String || typeof base64String !== "string" || !base64String.startsWith("data:image")) {
+      return null;
+    }
+    const response = await cloudinary.uploader.upload(base64String, {
+      folder: folderName,
+      resource_type: "image",
+    });
+    return response.secure_url;
+  } catch (error) {
+    console.error("Base64 room image upload error:", error);
+    return null;
+  }
+};
+
+export { uploadOnCloudinary, deleteFromCloudinary, uploadBase64ToCloudinary };

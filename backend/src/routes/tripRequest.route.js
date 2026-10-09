@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { verifyJWT, hasActiveSubscription } from "../middlewares/auth.middleware.js";
 
 import {
   createTripRequest,
@@ -10,8 +10,8 @@ import {
 // Allows the route to be accessed by either a logged-in user OR an admin
 
 const router = Router();
-router.route("/").post(verifyJWT, createTripRequest);
+router.route("/").post(verifyJWT, hasActiveSubscription, createTripRequest);
 router.route("/:tripId").get(getTripRequestsbyTripId);
-router.route("/:id").patch(verifyJWT, updateTripRequestStatus);
+router.route("/:id").patch(verifyJWT, hasActiveSubscription, updateTripRequestStatus);
 
 export default router;

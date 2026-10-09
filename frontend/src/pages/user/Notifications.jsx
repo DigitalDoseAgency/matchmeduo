@@ -1,6 +1,10 @@
 import { useEffect } from "react";
 import { useSocket } from "@hooks/useSocket";
 import useUserStore from "@stores/user-store";
+import { Link } from "react-router";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { API_PATHS } from "@utils/config";
 
 import { RiNotificationLine } from "react-icons/ri";
 
@@ -11,6 +15,7 @@ const Notifications = () => {
     addNotification,
     markRead,
     markAllRead,
+    accessToken,
   } = useUserStore();
   const socket = useSocket();
 
@@ -33,6 +38,36 @@ const Notifications = () => {
   const handleMarkAllRead = () => {
     markAllRead();
     if (socket) socket.emit("notifications:read_all");
+  };
+
+  const handleUpdateListingRequest = async (notificationId, requestId, status) => {
+    try {
+      const response = await axios.patch(API_PATHS.LISTING_REQUEST.UPDATE(requestId), { status }, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (response.data.success) {
+        toast.success(`Invitation ${status} successfully`);
+        // Update local notification state immediately
+        setNotifications(
+          notifications.map(n => {
+            if (n._id === notificationId) {
+              return {
+                ...n,
+                meta: {
+                  ...n.meta,
+                  status: status
+                }
+              };
+            }
+            return n;
+          })
+        );
+      }
+    } catch (error) {
+      console.error(`Error updating listing request:`, error);
+      const errMsg = error.response?.data?.message || `Failed to ${status} invitation`;
+      toast.error(errMsg);
+    }
   };
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
@@ -93,6 +128,48 @@ const Notifications = () => {
                   <p className="text-xs text-gray-400 mt-1">
                     {new Date(n.createdAt).toLocaleString()}
                   </p>
+                  
+                  {/* Listing request invite actions */}
+                  {n.type === "listing_invite" && n.meta?.listingRequestId && (
+                    <div className="mt-2.5 mb-2 flex flex-wrap items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                      {(!n.meta.status || n.meta.status === "pending") ? (
+                        <>
+                          <button
+                            onClick={() => handleUpdateListingRequest(n._id, n.meta.listingRequestId, "accepted")}
+                            className="btn btn-xs bg-teal-700 hover:bg-teal-800 text-white border-none rounded-lg cursor-pointer px-3 py-1 font-bold"
+                          >
+                            Accept Invite
+                          </button>
+                          <button
+                            onClick={() => handleUpdateListingRequest(n._id, n.meta.listingRequestId, "rejected")}
+                            className="btn btn-xs btn-outline border-red-400 hover:bg-red-50 text-red-500 rounded-lg cursor-pointer px-3 py-1 font-bold"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      ) : n.meta.status === "accepted" ? (
+                        <span className="text-[11px] font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-md border border-teal-200">
+                          Accepted Invitation
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-bold text-red-500 bg-red-50 px-2.5 py-0.5 rounded-md border border-red-250">
+                          Declined Invitation
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Meta context redirects */}
+                  {n.meta?.listingId && (
+                    <div className="mt-1.5" onClick={(e) => e.stopPropagation()}>
+                      <Link 
+                        to={`/traveldeals/${n.meta.listingId}`}
+                        className="text-xs text-teal-700 hover:underline font-semibold inline-flex items-center gap-1"
+                      >
+                        View Travel Deal &rarr;
+                      </Link>
+                    </div>
+                  )}
                 </div>
                 {!n.isRead && (
                   <span className="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0" />

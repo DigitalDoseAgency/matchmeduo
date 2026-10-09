@@ -15,16 +15,40 @@ import {
 } from "react-icons/md";
 import useAdminStore from "@stores/admin-store";
 
-const tabs = [
-  "Platform",
-  "Admin management",
-  "Email & SMS templates",
-  "Security",
-  "Notifications",
-];
-
 const Settings = () => {
-  const [activeTab, setActiveTab] = useState("Admin management");
+  const { accessToken, admin } = useAdminStore();
+
+  const filteredTabs = admin?.role === "content_manager"
+    ? ["Notifications"]
+    : [
+        "Platform",
+        "Admin management",
+        "Email & SMS templates",
+        "Security",
+        "Notifications",
+      ];
+
+  const [activeTab, setActiveTab] = useState(
+    admin?.role === "content_manager" ? "Notifications" : "Admin management"
+  );
+
+  useEffect(() => {
+    if (admin) {
+      const allowed = admin.role === "content_manager"
+        ? ["Notifications"]
+        : [
+            "Platform",
+            "Admin management",
+            "Email & SMS templates",
+            "Security",
+            "Notifications",
+          ];
+      if (!allowed.includes(activeTab)) {
+        setActiveTab(allowed[0] || "Notifications");
+      }
+    }
+  }, [admin, activeTab]);
+
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("Role");
   const [sort, setSort] = useState("Recent");
@@ -39,6 +63,17 @@ const Settings = () => {
     role: "",
   });
   const [creating, setCreating] = useState(false);
+
+  const [selectedAdmin, setSelectedAdmin] = useState(null);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingAdminData, setEditingAdminData] = useState({
+    adminname: "",
+    email: "",
+    role: "",
+    password: "",
+  });
+  const [updating, setUpdating] = useState(false);
 
   const [isNotifModalOpen, setIsNotifModalOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -90,8 +125,6 @@ const Settings = () => {
       setSending(false);
     }
   };
-
-  const { accessToken, admin } = useAdminStore();
 
   // ── Fetch all admins ────────────────────────────────────────────
   const fetchAdmins = async () => {
@@ -168,6 +201,58 @@ const Settings = () => {
     }
   };
 
+  // ── View/Edit Admin Handlers ────────────────────────────────────
+  const handleOpenViewModal = (admin) => {
+    setSelectedAdmin(admin);
+    setIsViewModalOpen(true);
+  };
+
+  const handleOpenEditModal = (admin) => {
+    setSelectedAdmin(admin);
+    setEditingAdminData({
+      adminname: admin.adminname || "",
+      email: admin.email || "",
+      role: admin.role || "",
+      password: "",
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const handleUpdateAdmin = async () => {
+    if (
+      !editingAdminData.adminname ||
+      !editingAdminData.email ||
+      !editingAdminData.role
+    ) {
+      toast.error("All fields are required");
+      return;
+    }
+    setUpdating(true);
+    try {
+      const payload = {
+        adminname: editingAdminData.adminname,
+        email: editingAdminData.email,
+        role: editingAdminData.role,
+      };
+      if (editingAdminData.password) {
+        payload.password = editingAdminData.password;
+      }
+
+      const response = await axios.patch(
+        API_PATHS.ADMIN.UPDATE(selectedAdmin._id),
+        payload,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      toast.success(response.data.message || "Admin updated successfully");
+      setIsEditModalOpen(false);
+      fetchAdmins(); // Refresh admin list
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to update admin");
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   // ── Filter & sort ───────────────────────────────────────────────
   const filtered = admins
     .filter((a) => {
@@ -204,7 +289,7 @@ const Settings = () => {
 
       {/* Tabs */}
       <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-lg w-fit">
-        {tabs.map((tab, idx) => (
+        {filteredTabs.map((tab, idx) => (
           <button
             key={idx}
             onClick={() => setActiveTab(tab)}
@@ -220,7 +305,7 @@ const Settings = () => {
       </div>
 
       {/* Admin Management Panel */}
-      {activeTab === "Admin management" && (
+      {activeTab === "Admin management" && admin?.role !== "content_manager" && (
         <div className="bg-white rounded-xl shadow-sm p-6">
           {/* Panel header */}
           <div className="flex items-start justify-between mb-1">
@@ -244,7 +329,7 @@ const Settings = () => {
           </div>
 
           {/* Search & Filters */}
-          <div className="flex items-center justify-end gap-3 mt-5 mb-4">
+          <div className="flex items-center  gap-3 mt-5 mb-4">
             <label className="input input-bordered input-sm flex items-center gap-2 w-56">
               <MdSearch className="text-gray-400" size={16} />
               <input
@@ -291,7 +376,7 @@ const Settings = () => {
                     Admin Name
                   </th>
                   <th className="py-3 px-4 text-left font-medium">Email</th>
-                  <th className="py-3 px-4 text-left font-medium">Role</th>
+                  <th className="py-3 px-4  font-medium text-center">Role</th>
                   <th className="py-3 px-4 text-left font-medium">
                     Created on
                   </th>
@@ -335,7 +420,7 @@ const Settings = () => {
                         {admin.adminname}
                       </td>
                       <td className="py-3 px-4 text-gray-500">{admin.email}</td>
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 text-center">
                         <span className="px-3 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-100">
                           {admin.role}
                         </span>
@@ -351,12 +436,14 @@ const Settings = () => {
                         <div className="flex items-center justify-center gap-2">
                           <button
                             title="View"
+                            onClick={() => handleOpenViewModal(admin)}
                             className="text-gray-400 hover:text-blue-500 transition-colors"
                           >
                             <MdVisibility size={18} />
                           </button>
                           <button
                             title="Edit"
+                            onClick={() => handleOpenEditModal(admin)}
                             className="text-teal-500 hover:text-teal-700 transition-colors"
                           >
                             <MdEdit size={18} />
@@ -599,6 +686,182 @@ const Settings = () => {
                   <span className="loading loading-spinner loading-sm" />
                 ) : (
                   "Create Admin"
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* View Admin Modal */}
+      {isViewModalOpen && selectedAdmin && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          onClick={() => setIsViewModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-gray-800">
+                Admin Details
+              </h2>
+              <button
+                onClick={() => setIsViewModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <MdClose size={20} />
+              </button>
+            </div>
+
+            <div className="space-y-4 text-sm text-gray-700">
+              <div>
+                <span className="font-semibold block text-gray-500 mb-0.5">Admin ID</span>
+                <span className="font-mono text-gray-850">{selectedAdmin._id}</span>
+              </div>
+              <div>
+                <span className="font-semibold block text-gray-500 mb-0.5">Admin Name</span>
+                <span className="text-gray-850 font-medium">{selectedAdmin.adminname}</span>
+              </div>
+              <div>
+                <span className="font-semibold block text-gray-500 mb-0.5">Email</span>
+                <span className="text-gray-850">{selectedAdmin.email}</span>
+              </div>
+              <div>
+                <span className="font-semibold block text-gray-500 mb-0.5">Role</span>
+                <span className="px-3 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-100 w-fit inline-block">
+                  {selectedAdmin.role}
+                </span>
+              </div>
+              <div>
+                <span className="font-semibold block text-gray-500 mb-0.5">Joined Date</span>
+                <span className="text-gray-850">
+                  {new Date(selectedAdmin.createdAt).toLocaleString()}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex justify-end mt-6">
+              <button
+                onClick={() => setIsViewModalOpen(false)}
+                className="px-6 py-2 rounded-lg text-sm font-medium text-white"
+                style={{ backgroundColor: "#1a6b6b" }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Admin Modal */}
+      {isEditModalOpen && selectedAdmin && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          onClick={() => setIsEditModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-gray-800">
+                Edit Admin
+              </h2>
+              <button
+                onClick={() => setIsEditModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <MdClose size={20} />
+              </button>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Admin Name
+              </label>
+              <input
+                type="text"
+                placeholder="Enter full name"
+                className="input input-bordered w-full text-sm font-medium bg-white border-slate-200 text-slate-700 focus:outline-none"
+                value={editingAdminData.adminname}
+                onChange={(e) =>
+                  setEditingAdminData({ ...editingAdminData, adminname: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Email
+              </label>
+              <input
+                type="email"
+                placeholder="admin@matchmeduo.com"
+                className="input input-bordered w-full text-sm font-medium bg-white border-slate-200 text-slate-700 focus:outline-none"
+                value={editingAdminData.email}
+                onChange={(e) =>
+                  setEditingAdminData({ ...editingAdminData, email: e.target.value })
+                }
+              />
+            </div>
+
+            {admin?.role === "super_admin" && (
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Change Password <span className="text-xs text-gray-400 font-normal">(Leave blank to keep existing)</span>
+                </label>
+                <input
+                  type="password"
+                  placeholder="Enter new password"
+                  className="input input-bordered w-full text-sm font-medium bg-white border-slate-200 text-slate-700 focus:outline-none"
+                  value={editingAdminData.password}
+                  onChange={(e) =>
+                    setEditingAdminData({ ...editingAdminData, password: e.target.value })
+                  }
+                />
+              </div>
+            )}
+
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Role
+              </label>
+              <select
+                className="select select-bordered w-full text-sm bg-white border-slate-200 text-slate-700 focus:outline-none"
+                value={editingAdminData.role}
+                onChange={(e) =>
+                  setEditingAdminData({ ...editingAdminData, role: e.target.value })
+                }
+              >
+                <option value="super_admin">Super Admin</option>
+                <option value="admin">Admin</option>
+                <option value="KYC_manager">KYC Manager</option>
+                <option value="B2B_manager">B2B manager</option>
+                <option value="content_manager">Content Manager</option>
+              </select>
+            </div>
+
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setIsEditModalOpen(false)}
+                className="px-5 py-2 rounded-lg text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                className="btn text-white px-6"
+                style={{ backgroundColor: "#1a6b6b" }}
+                onClick={handleUpdateAdmin}
+                disabled={updating}
+              >
+                {updating ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  "Save Changes"
                 )}
               </button>
             </div>

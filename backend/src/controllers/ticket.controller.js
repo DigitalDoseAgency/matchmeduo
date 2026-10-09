@@ -12,8 +12,8 @@ export const createTicket = async (req, res) => {
     if (!category || !subject || !description || !contactMode || !contact) {
       return res.status(400).json({ message: "All fields are required" });
     }
-    const imagespath1 = req.files[0]?.path;
-    const imagespath2 = req.files[1]?.path;
+    const imagespath1 = req.files?.[0]?.path;
+    const imagespath2 = req.files?.[1]?.path;
 
     // adminassign
     const admins = await Admin.find({ role: "admin" }).sort({ _id: 1 });
@@ -127,17 +127,20 @@ export const reopenTicket = async (req, res) => {
     const { subject, description, category, ticketId } = req.body;
     // oldimage delete
     const oldimage = await Ticket.findOne({ _id: ticketId }, { images: 1 });
+    if (!oldimage) {
+      return res.status(404).json({ message: "Ticket not found" });
+    }
     if (oldimage.images && oldimage.images.length > 0) {
       oldimage.images.forEach((image) => {
         try {
-          fs.unlinkSync(image);
+          if (image) fs.unlinkSync(image);
         } catch (err) {
           console.error(err);
         }
       });
     }
-    const imagespath1 = req.files[0]?.path;
-    const imagespath2 = req.files[1]?.path;
+    const imagespath1 = req.files?.[0]?.path;
+    const imagespath2 = req.files?.[1]?.path;
     const ticket = await Ticket.findByIdAndUpdate(
       ticketId,
       {
@@ -160,11 +163,14 @@ export const deleteTicket = async (req, res) => {
   try {
     const { ticketId } = req.params;
     const ticket = await Ticket.findById(ticketId);
+    if (!ticket) {
+      return res.status(404).json({ message: "Ticket not found" });
+    }
     // remove images from the server
     if (ticket.images && ticket.images.length > 0) {
       ticket.images.forEach((image) => {
         try {
-          fs.unlinkSync(image);
+          if (image) fs.unlinkSync(image);
         } catch (err) {
           console.error(err);
         }

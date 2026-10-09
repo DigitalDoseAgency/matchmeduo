@@ -4,7 +4,7 @@ import cron from "node-cron";
 const sendMessage = (req, res) => {
   try {
     const { receiverId, message } = req.body;
-    const { senderId } = req.user._id;
+    const senderId = req.user._id;
     const msg = new Message({
       senderId,
       receiverId,

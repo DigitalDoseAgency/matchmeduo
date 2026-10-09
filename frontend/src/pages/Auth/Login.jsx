@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { MdOutlineEmail } from "react-icons/md";
 import { FiPhone, FiLock } from "react-icons/fi";
 import useUserStore from "@stores/user-store";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { API_PATHS } from "@utils/config";
 
 const Login = () => {
@@ -18,6 +18,7 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useUserStore();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleEmailChange = (e) => {
     const value = e.target.value;
@@ -41,7 +42,7 @@ const Login = () => {
         const { data } = response.data;
         login(data);
         toast.success(response.data.message);
-        navigate("/");
+        navigate(location.state?.redirectTo || "/");
       }
     } catch (error) {
       if (error instanceof AxiosError) {
@@ -79,10 +80,10 @@ const Login = () => {
       otp: otp.join(""),
     });
     if (response.status === 200) {
-      const { data, accessToken, refreshToken } = response.data;
-      login(data, accessToken, refreshToken);
+      const { data, accessToken } = response.data;
+      login(data, accessToken);
       toast.success(response.data.message);
-      navigate("/");
+      navigate(location.state?.redirectTo || "/");
     } else {
       toast.error(response.data.message);
     }

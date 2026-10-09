@@ -19,6 +19,9 @@ const createTripRequest = async (req, res) => {
       "firstname lastname",
     );
     const tripOwner = await Trip.findById(tripRequest.tripId);
+    if (!tripOwner) {
+      return res.status(404).json({ success: false, message: "Trip not found" });
+    }
     await sendNotification(
       io,
       users,
@@ -74,23 +77,25 @@ const updateTripRequestStatus = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Trip request not found" });
     }
+    const tripIdObj = tripRequest.tripId || {};
     if (status === "accepted") {
-      const tripOwnerId = tripRequest.tripId.userId;
+      const tripOwnerId = tripIdObj.userId;
       const requesterId = tripRequest.requesterId;
-      console.log(tripOwnerId, requesterId);
-      await User.findByIdAndUpdate(tripOwnerId, {
-        $addToSet: { following: requesterId },
-      });
-      await User.findByIdAndUpdate(requesterId, {
-        $addToSet: { followers: tripOwnerId },
-      });
+      if (tripOwnerId && requesterId) {
+        await User.findByIdAndUpdate(tripOwnerId, {
+          $addToSet: { following: requesterId },
+        });
+        await User.findByIdAndUpdate(requesterId, {
+          $addToSet: { followers: tripOwnerId },
+        });
+      }
     }
     await sendNotification(
       io,
       users,
       tripRequest.requesterId.toString(),
       "trip_request",
-      `Your request to join ${tripRequest.tripId.tripName} is ${status}!`,
+      `Your request to join ${tripIdObj.tripName || "the trip"} is ${status}!`,
       { tripRequestId: tripRequest._id },
     );
     return res.json({ message: `Request ${status}` });

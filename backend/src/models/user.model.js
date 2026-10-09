@@ -4,8 +4,6 @@ import bcrypt from "bcrypt";
 import {
   ACCESS_TOKEN_EXPIRY,
   ACCESS_TOKEN_SECRET,
-  REFRESH_TOKEN_EXPIRY,
-  REFRESH_TOKEN_SECRET,
 } from "../utils/constant.js";
 
 const userSchema = new mongoose.Schema(
@@ -32,14 +30,14 @@ const userSchema = new mongoose.Schema(
     idType: {
       type: String,
       required: function () {
-        return this.country === "india";
+        return this.country?.toLowerCase() === "india";
       },
       enum: ["aadhaar", "pan", "voter_id", "driving_license"],
     },
     idDoc: {
       type: String,
       required: function () {
-        return this.country === "india";
+        return this.country?.toLowerCase() === "india";
       },
     },
     idDocVerified: {
@@ -47,7 +45,7 @@ const userSchema = new mongoose.Schema(
       default: "pending",
       enum: ["pending", "verified", "rejected"],
       required: function () {
-        return this.country === "india";
+        return this.country?.toLowerCase() === "india";
       },
     },
     passport: { type: String, required: true },
@@ -78,6 +76,10 @@ const userSchema = new mongoose.Schema(
       type: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
       default: [],
     },
+    allowedReviewListings: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Listing" }],
+      default: [],
+    },
     profileVisibility: {
       type: String,
       default: "public",
@@ -90,7 +92,46 @@ const userSchema = new mongoose.Schema(
       default: "pending",
       enum: ["pending", "verified", "rejected"],
     },
-    refreshToken: { type: String },
+    referralCode: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true,
+    },
+    rewardPoints: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    achievements: {
+      type: [String],
+      default: [],
+    },
+    username: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true,
+      lowercase: true,
+      trim: true,
+    },
+    reputationScore: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 1000,
+    },
+    engagementScore: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+    userSegment: {
+      type: String,
+      default: "New User",
+      enum: ["New User", "Explorer", "Active User", "Power User", "Ambassador", "Dormant"],
+    },
   },
   { timestamps: true },
 );
@@ -115,11 +156,6 @@ userSchema.methods.generateAccessToken = function () {
       expiresIn: ACCESS_TOKEN_EXPIRY,
     },
   );
-};
-userSchema.methods.generateRefreshToken = function () {
-  return jwt.sign({ _id: this._id }, REFRESH_TOKEN_SECRET, {
-    expiresIn: REFRESH_TOKEN_EXPIRY,
-  });
 };
 
 export const User = mongoose.model("User", userSchema);

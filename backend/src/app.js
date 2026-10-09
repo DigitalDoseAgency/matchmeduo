@@ -26,8 +26,16 @@ import userRequestRouter from "./routes/userRequest.route.js";
 import notificationRouter from "./routes/notification.route.js";
 import galleryRouter from "./routes/gallery.route.js";
 import userSubscriptionsRouter from "./routes/userSubscriptions.route.js";
+import webhookRouter from "./routes/webhook.route.js";
 import heroCMSRouter from "./routes/heroCMS.route.js";
 import featuredDestinationRouter from "./routes/featuredDestination.route.js";
+import partnerRouter from "./routes/partner.route.js";
+import listingRouter from "./routes/listing.route.js";
+import leadRouter from "./routes/lead.route.js";
+import personalizationRouter from "./routes/personalization.route.js";
+import reviewRouter from "./routes/review.route.js";
+import consumerHealthRouter from "./routes/consumerHealth.route.js";
+import listingRequestRouter from "./routes/listingRequest.route.js";
 
 const app = express();
 
@@ -38,7 +46,11 @@ if (!fs.existsSync(dir)) {
 }
 
 app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
-app.use(express.json());
+app.use(express.json({
+  verify: (req, res, buf) => {
+    req.rawBody = buf;
+  }
+}));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
@@ -63,8 +75,16 @@ app.use("/api/v1/userRequest", userRequestRouter);
 app.use("/api/v1/notification", notificationRouter);
 app.use("/api/v1/gallery", galleryRouter);
 app.use("/api/v1/userSubscriptions", userSubscriptionsRouter);
+app.use("/api/v1/payments", webhookRouter);
 app.use("/api/v1/heroCMS", heroCMSRouter);
 app.use("/api/v1/featuredDestination", featuredDestinationRouter);
+app.use("/api/v1/partners", partnerRouter);
+app.use("/api/v1/listings", listingRouter);
+app.use("/api/v1/listingRequests", listingRequestRouter);
+app.use("/api/v1/leads", leadRouter);
+app.use("/api/v1/personalization", personalizationRouter);
+app.use("/api/v1/reviews", reviewRouter);
+app.use("/api/v1/admin/consumer-health", consumerHealthRouter);
 
 // app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 // app.use("/", express.static("client"));
@@ -79,4 +99,27 @@ app.get(/^(?!\/uploads|\/api).*$/, (req, res) => {
   res.sendFile(path.resolve(__dirname, "..", "client", "index.html"));
 });
 
+// Global error handler for Multer validation errors & other middleware failures
+app.use((err, req, res, next) => {
+  if (err.name === "MulterError") {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({
+        success: false,
+        message: "File size exceeds the limit of 5MB per image."
+      });
+    }
+    return res.status(400).json({
+      success: false,
+      message: `Upload error: ${err.message}`
+    });
+  } else if (err) {
+    return res.status(400).json({
+      success: false,
+      message: err.message || "An unexpected error occurred during file upload."
+    });
+  }
+  next();
+});
+
 export { app };
+

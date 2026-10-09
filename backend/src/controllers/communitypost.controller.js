@@ -5,16 +5,17 @@ import {
 } from "../utils/cloudinary.js";
 import { sendNotification } from "../utils/notify.js";
 import { io, users } from "../socket.js";
+import { updateUserEngagementScore } from "../utils/engagementHelper.js";
 
 export const createCommunityPost = async (req, res) => {
   try {
     const { content, location } = req.body;
 
     const author = req.user._id;
-    const PostImagePath = req.file.path;
-    if (!PostImagePath) {
+    if (!req.file || !req.file.path) {
       return res.status(400).json({ message: "Post image is required." });
     }
+    const PostImagePath = req.file.path;
     const upload = [uploadOnCloudinary(PostImagePath, "communityPosts")];
     const [postImg] = await Promise.all(upload);
     if (!postImg) {
@@ -28,6 +29,7 @@ export const createCommunityPost = async (req, res) => {
     });
     await newPost.save();
     if (newPost) {
+      await updateUserEngagementScore(author);
       return res.status(201).json({
         message: "Community post created successfully.",
       });
@@ -63,13 +65,18 @@ export const getAllCommunityPosts = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
 export const deleteCommunityPost = async (req, res) => {
   try {
     const { id } = req.params;
     console.log(id);
-    const postimg = await CommunityPost.findOne(id);
-    const deleteurl = [deleteFromCloudinary(postimg.postImg)];
-    await Promise.all(deleteurl);
+    const postimg = await CommunityPost.findById(id);
+    if (!postimg) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+    if (postimg.postImg) {
+      await deleteFromCloudinary(postimg.postImg);
+    }
     const post = await CommunityPost.findByIdAndDelete(id);
     if (!post) {
       return res.status(404).json({ message: "Post not found" });
@@ -140,6 +147,7 @@ export const likeCommunityPost = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
 export const guestLikeCommunityPost = async (req, res) => {
   try {
     const { id } = req.params;

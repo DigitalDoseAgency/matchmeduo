@@ -27,6 +27,8 @@ const AccountSetting = () => {
   const [coverImage, setCoverImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
+  const [deactivateLoading, setDeactivateLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -173,18 +175,52 @@ const AccountSetting = () => {
       return;
     }
 
+    setDeleteLoading(true);
     try {
-      const response = await axios.delete(API_PATHS.USER.DELETE_ACCOUNT, {
+      const response = await axios.delete(API_PATHS.USER.DELETE_ACCOUNT(user._id), {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
 
       if (response.status === 200) {
         toast.success("Account deleted successfully");
-        window.location.href = "/";
         logout();
+        window.location.href = "/";
       }
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to delete account");
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const handleDeactivateAccount = async () => {
+    if (
+      !window.confirm(
+        "Are you sure you want to deactivate your account? You will be logged out and cannot log back in until it is reactivated by support.",
+      )
+    ) {
+      return;
+    }
+
+    setDeactivateLoading(true);
+    try {
+      const response = await axios.patch(
+        API_PATHS.USER.DEACTIVATE_ACCOUNT,
+        {},
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        }
+      );
+
+      if (response.status === 200) {
+        toast.success("Account deactivated successfully");
+        logout();
+        window.location.href = "/";
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to deactivate account");
+    } finally {
+      setDeactivateLoading(false);
     }
   };
   return (
@@ -471,6 +507,24 @@ const AccountSetting = () => {
           </div>
         </div>
 
+        {/* Deactivate Account */}
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          <h2 className="text-xl font-semibold text-gray-800 mb-2">
+            Deactivate Account
+          </h2>
+          <p className="text-sm text-gray-500 mb-6">
+            Temporarily deactivate your account. You can reactivate it later by contacting support.
+          </p>
+
+          <button
+            onClick={handleDeactivateAccount}
+            disabled={deactivateLoading}
+            className="btn bg-orange-500 hover:bg-orange-600 text-white border-none w-full md:w-auto disabled:opacity-50"
+          >
+            {deactivateLoading ? "Deactivating..." : "Deactivate Account"}
+          </button>
+        </div>
+
         {/* Delete Account */}
         <div className="bg-white rounded-lg shadow-sm p-6">
           <h2 className="text-xl font-semibold text-gray-800 mb-2">
@@ -482,9 +536,10 @@ const AccountSetting = () => {
 
           <button
             onClick={handleDeleteAccount}
-            className="btn bg-red-600 hover:bg-red-700 text-white border-none w-full md:w-auto"
+            disabled={deleteLoading}
+            className="btn bg-red-600 hover:bg-red-700 text-white border-none w-full md:w-auto disabled:opacity-50"
           >
-            Delete Account
+            {deleteLoading ? "Deleting..." : "Delete Account"}
           </button>
         </div>
       </div>

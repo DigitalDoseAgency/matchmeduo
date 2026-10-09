@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { verifyAdminJWT } from "../middlewares/auth.middleware.js";
+import { authorizeRoles } from "../middlewares/rbac.middleware.js";
 import {
   createPlan,
   deletePlan,
@@ -12,12 +13,17 @@ import {
 
 const router = Router();
 
-router.route("/").post(verifyAdminJWT, createPlan);
-router.route("/").get(verifyAdminJWT, getAllPlans);
 router.route("/active").get(getActivePlan);
-router.route("/:id").patch(verifyAdminJWT, updatePlan);
-router.route("/:id").delete(verifyAdminJWT, deletePlan);
-router.route("/status/:id").patch(verifyAdminJWT, updateStatus);
-router.route("/stats").get(verifyAdminJWT, getSubscriptionStats);
+
+// Admin only routes
+router.use(verifyAdminJWT);
+router.use(authorizeRoles("super_admin", "admin"));
+
+router.route("/").post(createPlan);
+router.route("/").get(getAllPlans);
+router.route("/:id").patch(updatePlan);
+router.route("/:id").delete(deletePlan);
+router.route("/status/:id").patch(updateStatus);
+router.route("/stats").get(getSubscriptionStats);
 
 export default router;

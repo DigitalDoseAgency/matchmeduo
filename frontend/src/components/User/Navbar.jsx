@@ -7,6 +7,7 @@ import {
   TbLogout,
   TbPlaneDeparture,
   TbSettings,
+  TbTag,
   TbUserCircle,
   TbUsers,
 } from "react-icons/tb";
@@ -71,7 +72,7 @@ const Navbar = () => {
     { name: "Home", path: "/" },
     { name: "Discover Buddy", path: "/discover" },
     { name: "Trips", path: "/trips" },
-    { name: "Travel Deals", path: "#" },
+    { name: "Travel Deals", path: "/traveldeals" },
     { name: "Community", path: "/community" },
   ];
   const btnClass = `btn shadow-none ${
@@ -102,7 +103,7 @@ const Navbar = () => {
       } ${isOpen ? "bg-white" : ""} z-100`}
     >
       <nav
-        className={`grid grid-cols-3 items-center px-8 py-2 w-full ${
+        className={`flex lg:grid lg:grid-cols-3 items-center justify-between px-4 md:px-8 py-2 w-full ${
           isScrolled ? "text-accent" : "text-white"
         }`}
       >
@@ -110,7 +111,7 @@ const Navbar = () => {
           <img
             src={isScrolled || isOpen ? logodark : logolight}
             alt="Logo"
-            className="h-8 w-auto"
+            className="h-12 w-auto md:h-8"
           />
         </Link>
 
@@ -168,6 +169,14 @@ const Navbar = () => {
                       My Trips
                     </Link>
                     <Link
+                      to="/account/b2b"
+                      className="  flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
+                      onClick={() => setIsProfileDropdownOpen(false)}
+                    >
+                      <TbTag size={18} />
+                      Travel Deals
+                    </Link>
+                    <Link
                       to="/chat"
                       className=" flex gap-2 px-4 py-2 text-sm  hover:bg-gray-100"
                       onClick={() => setIsProfileDropdownOpen(false)}
@@ -210,17 +219,19 @@ const Navbar = () => {
         </div>
         {/* Mobile Menu */}
         <div className="lg:hidden col-span-2 flex items-center justify-end space-x-4">
-          <Link
-            to="/notifications"
-            className={`relative ${isOpen ? "hidden" : "block"}`}
-          >
-            <RiNotificationLine className="text-xl" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </span>
-            )}
-          </Link>
+          {isAuthenticated && (
+            <Link
+              to="/notifications"
+              className={`relative ${isOpen ? "hidden" : "block"}`}
+            >
+              <RiNotificationLine className="text-xl" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </Link>
+          )}
           <button onClick={() => setIsOpen(!isOpen)} className="text-2xl">
             {isOpen ? (
               <IoMdClose className="bg-white text-accent" />
@@ -229,7 +240,7 @@ const Navbar = () => {
             )}
           </button>
           {isOpen && (
-            <div className="absolute top-full left-0 w-full bg-white text-primary shadow-lg">
+            <div className="absolute top-full left-0 w-full bg-white text-primary shadow-lg max-h-[calc(100vh-64px)] overflow-y-auto">
               <div className="flex flex-col p-4">
                 {navLinks.map((link) => (
                   <Link
@@ -241,13 +252,15 @@ const Navbar = () => {
                     {link.name}
                   </Link>
                 ))}
-                <Link
-                  to="/notifications"
-                  onClick={closeMenu}
-                  className="p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
-                >
-                  Notifications
-                </Link>
+                {isAuthenticated && (
+                  <Link
+                    to="/notifications"
+                    onClick={closeMenu}
+                    className="p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
+                  >
+                    Notifications
+                  </Link>
+                )}
                 {isAuthenticated && (
                   <>
                     <button
@@ -281,6 +294,14 @@ const Navbar = () => {
                         >
                           <TbPlaneDeparture size={18} />
                           My Trips
+                        </Link>
+                        <Link
+                          to="/account/b2b"
+                          onClick={closeMenu}
+                          className="flex gap-2 p-2 hover:bg-accent hover:text-white rounded-sm transition-colors"
+                        >
+                          <TbTag size={18} />
+                          Travel Deals
                         </Link>
                         <Link
                           to="/chat"
@@ -331,7 +352,7 @@ const Navbar = () => {
                     </Link>
                   )}
                   <Link
-                    to="/premium"
+                    to="/subscriptions"
                     className="btn bg-white text-accent border-accent w-full"
                     onClick={closeMenu}
                   >

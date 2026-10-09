@@ -66,7 +66,7 @@ export const addTravelBuddy = async (req, res) => {
       { _id: tripId },
       { $set: { travelbuddy: userId } },
     );
-    if (!trip) {
+    if (trip.matchedCount === 0) {
       return res.status(404).json({ message: "Trip not found" });
     }
     res.json({ message: "Travel Buddy added successfully" });

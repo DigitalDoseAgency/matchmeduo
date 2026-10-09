@@ -62,69 +62,97 @@ const Subscriptions = () => {
 
       {/* Top Value Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        {/* Card 1 */}
+        {/* Total Users */}
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
           <div>
-            <p className="text-gray-500 font-medium text-sm mb-1">
-              Total users
-            </p>
+            <p className="text-gray-500 font-medium text-sm mb-1">Total Users</p>
             <h3 className="text-2xl font-bold text-gray-800">
               {loading ? "—" : (stats?.totalUsers?.toLocaleString() ?? "—")}
             </h3>
-            <p className="text-gray-400 text-xs mt-1">Registered users</p>
+            <p className="text-gray-400 text-xs mt-1">Platform-wide registrations</p>
           </div>
           <div className="p-3 rounded-xl bg-orange-50 text-orange-500">
             <FiUsers className="w-6 h-6" />
           </div>
         </div>
 
-        {/* Card 2 */}
+        {/* Active Subscriptions */}
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
           <div>
-            <p className="text-gray-500 font-medium text-sm mb-1">
-              Premium Users
-            </p>
+            <p className="text-gray-500 font-medium text-sm mb-1">Active Subscriptions</p>
             <h3 className="text-2xl font-bold text-gray-800">
               {loading ? "—" : (stats?.premiumUsers?.toLocaleString() ?? "—")}
             </h3>
-            <p className="text-gray-400 text-xs mt-1">Active subscribers</p>
+            <p className="text-teal-600 text-xs mt-1">Conversions: {stats?.conversionRate ?? 0}%</p>
+          </div>
+          <div className="p-3 rounded-xl bg-teal-50 text-teal-600">
+            <TbCrown className="w-6 h-6" />
+          </div>
+        </div>
+
+        {/* Expired / Cancelled */}
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
+          <div>
+            <p className="text-gray-500 font-medium text-sm mb-1">Retention Metrics</p>
+            <div className="flex gap-4">
+              <div>
+                <span className="text-xs text-gray-400">Expired</span>
+                <h4 className="text-lg font-bold text-gray-700">{loading ? "—" : (stats?.expiredSubs ?? 0)}</h4>
+              </div>
+              <div className="border-l border-gray-100 pl-4">
+                <span className="text-xs text-gray-400">Cancelled</span>
+                <h4 className="text-lg font-bold text-gray-700">{loading ? "—" : (stats?.cancelledSubs ?? 0)}</h4>
+              </div>
+            </div>
+            <p className="text-red-500 text-xs mt-1">Churn/Cancel rate: {stats?.cancellationRate ?? 0}%</p>
+          </div>
+          <div className="p-3 rounded-xl bg-red-50 text-red-500">
+            <FiFlag className="w-6 h-6" />
+          </div>
+        </div>
+
+        {/* Total Revenues */}
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
+          <div>
+            <p className="text-gray-500 font-medium text-sm mb-1">Revenues</p>
+            <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
+              {loading ? "—" : `Rs. ${(stats?.revenueINR || 0).toLocaleString("en-IN")}`}
+            </h3>
+            <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
+              {loading ? "—" : `$ ${(stats?.revenueUSD || 0).toLocaleString("en-US")}`}
+            </h3>
+            <p className="text-blue-500 text-xs mt-1">Popular: {stats?.popularPlan || "N/A"}</p>
           </div>
           <div className="p-3 rounded-xl bg-blue-50 text-blue-500">
             <FiFileText className="w-6 h-6" />
           </div>
         </div>
+      </div>
 
-        {/* Card 3 */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
-          <div>
-            <p className="text-gray-500 font-medium text-sm mb-1">
-              Popular plan
-            </p>
-            <h3 className="text-xl font-bold text-gray-800 break-words line-clamp-1">
-              {loading ? "—" : (stats?.popularPlan ?? "—")}
-            </h3>
-            <p className="text-gray-400 text-xs mt-1">Most popular Plan</p>
-          </div>
-          <div className="p-3 rounded-xl bg-green-50 text-green-500">
-            <TbCrown className="w-6 h-6" />
+      {/* Periodic Sales Sub-Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs">
+          <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Today's Sales</p>
+          <div className="text-sm font-semibold text-gray-800 mt-1">
+            Rs. {stats?.todaySales?.INR ?? 0} | $ {stats?.todaySales?.USD ?? 0}
           </div>
         </div>
-
-        {/* Card 4 */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex justify-between items-start">
-          <div>
-            <p className="text-gray-500 font-medium text-sm mb-1">
-              Total revenue
-            </p>
-            <h3 className="text-2xl font-bold text-gray-800 whitespace-nowrap">
-              {loading
-                ? "—"
-                : `Rs ${stats?.totalRevenue?.toLocaleString("en-IN") ?? "—"}`}
-            </h3>
-            <p className="text-gray-400 text-xs mt-1">All time revenue</p>
+        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs">
+          <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Weekly Sales</p>
+          <div className="text-sm font-semibold text-gray-800 mt-1">
+            Rs. {stats?.weeklySales?.INR ?? 0} | $ {stats?.weeklySales?.USD ?? 0}
           </div>
-          <div className="p-3 rounded-xl bg-red-50 text-red-500">
-            <FiFlag className="w-6 h-6" />
+        </div>
+        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs">
+          <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Monthly Sales</p>
+          <div className="text-sm font-semibold text-gray-800 mt-1">
+            Rs. {stats?.monthlySales?.INR ?? 0} | $ {stats?.monthlySales?.USD ?? 0}
+          </div>
+        </div>
+        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs">
+          <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Renewal Rate</p>
+          <div className="text-sm font-semibold text-teal-600 mt-1">
+            {stats?.renewalRate ?? 0}% active renewals
           </div>
         </div>
       </div>

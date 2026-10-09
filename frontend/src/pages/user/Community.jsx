@@ -215,7 +215,7 @@ const Community = () => {
 
   return (
     <>
-      <div className="flex h-screen bg-gray-50 overflow-hidden mt-18">
+      <div className="flex h-[calc(100vh-4.5rem)] bg-gray-50 overflow-hidden mt-18">
         {/* Desktop Sidebar */}
         {isAuthenticated && (
           <div className="hidden md:block w-64 shrink-0 overflow-y-auto">

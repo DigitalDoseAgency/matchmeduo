@@ -2,6 +2,7 @@ import { AddOns } from "../models/addOns.model.js";
 import { User } from "../models/user.model.js";
 import { Notification } from "../models/notification.model.js";
 import { io, users } from "../socket.js";
+import { logAdminActivity } from "../utils/activityLogger.js";
 
 export const createAddOn = async (req, res) => {
   try {
@@ -24,6 +25,15 @@ export const createAddOn = async (req, res) => {
       if (socketId) io.to(socketId).emit("notification:new", payload);
     });
 
+    await logAdminActivity({
+      req,
+      action: "create",
+      module: "addOn",
+      entityType: "addon",
+      entityId: addOn._id,
+      updatedValues: addOn
+    });
+
     res.status(201).json({ message: "AddOns created successfully", data: addOn });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -41,7 +51,20 @@ export const deleteAddOn=async (req,res)=>{
     try {
         const {id}=req.params;
         const addOn=await AddOns.findByIdAndDelete(id);
-        res.status(200).json({message: "AddOn deleted successfully",data:addOn});
+        if (!addOn) {
+            return res.status(404).json({ message: "AddOn not found" });
+        }
+
+        await logAdminActivity({
+          req,
+          action: "delete",
+          module: "addOn",
+          entityType: "addon",
+          entityId: id,
+          previousValues: addOn
+        });
+
+        res.status(200).json({ message: "AddOn deleted successfully",data:addOn});
     } catch (error) {
         res.status(500).json({message:error.message});
     }
@@ -49,8 +72,24 @@ export const deleteAddOn=async (req,res)=>{
 export const updateAddOn=async (req,res)=>{
     try {
         const {id}=req.params;
+        const existingAddOn = await AddOns.findById(id);
+        if (!existingAddOn) {
+            return res.status(404).json({ message: "AddOn not found" });
+        }
+
         const addOn=await AddOns.findByIdAndUpdate(id,req.body,{new:true});
-        res.status(200).json({message: "AddOn updated successfully",data:addOn});
+
+        await logAdminActivity({
+          req,
+          action: "update",
+          module: "addOn",
+          entityType: "addon",
+          entityId: id,
+          previousValues: existingAddOn,
+          updatedValues: addOn
+        });
+
+        res.status(200).json({ message: "AddOn updated successfully",data:addOn});
     } catch (error) {
         res.status(500).json({message:error.message});
     }

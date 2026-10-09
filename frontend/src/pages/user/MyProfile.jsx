@@ -249,7 +249,7 @@ const MyProfile = () => {
         </div>
       </div>
 
-      <div className="px-14 py-10 bg-base-300 font-urbanist">
+      <div className="px-4 md:px-14 py-10 bg-base-300 font-urbanist">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1">
             <div className="card bg-white shadow-lg font-urbanist text-primary h-full">

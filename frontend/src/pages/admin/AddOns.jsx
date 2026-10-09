@@ -163,7 +163,7 @@ const AddOns = () => {
   };
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 bg-base-100 min-h-screen text-base-content font-poppins">
+    <div className="p-4 md:p-6 lg:p-8 bg-gray-50  min-h-screen text-base-content font-poppins">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div className="flex items-center gap-5">

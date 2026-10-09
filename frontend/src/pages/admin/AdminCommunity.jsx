@@ -270,8 +270,11 @@ const AdminCommunity = () => {
                             {user.points}
                           </td>
                           <td className="py-3 px-4">
-                            <button className="px-3 py-1 text-xs text-gray-600 border border-gray-300 rounded-full hover:bg-gray-50">
-                              👁 View
+                            <button
+                              onClick={() => navigate(`/admin/userdetails/${user.authorId}`)}
+                              className="px-3 py-1 text-xs text-gray-600 border border-gray-300 rounded-full hover:bg-gray-50 flex items-center gap-1.5"
+                            >
+                              <FaRegEye /> View
                             </button>
                           </td>
                         </tr>

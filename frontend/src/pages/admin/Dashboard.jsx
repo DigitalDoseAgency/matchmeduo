@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+  import React, { useEffect, useState } from "react";
 import {
   LineChart,
   Line,
@@ -19,8 +19,9 @@ import {
   TbArrowsShuffle,
   TbShieldCheck,
   TbPhoto,
-  TbCreditCard,
-  TbBuildingCommunity,
+  
+  TbAlertCircle,
+  TbClock,
 } from "react-icons/tb";
 import { API_PATHS } from "@utils/config";
 import useAdminStore from "@stores/admin-store";
@@ -70,15 +71,24 @@ const b2bData = months.map((name, i) => ({
   ][i],
 }));
 
-const alerts = [
-  { icon: <TbShieldCheck />, text: "3 KYC applications pending review" },
-  { icon: <TbPhoto />, text: "Hotel Paradise uploaded 4 images" },
-  { icon: <TbCreditCard />, text: "32 users reported payment issues" },
-  { icon: <TbBuildingCommunity />, text: "2 agencies requested partnership" },
-  { icon: <TbShieldCheck />, text: "20 KYC applications pending review" },
-  { icon: <TbPhoto />, text: "Hotel Paradise uploaded 4 images" },
-  { icon: <TbPhoto />, text: "Hotel Taj uploaded 4 images" },
-];
+const getAlertIcon = (type) => {
+  switch (type) {
+    case "low_quality":
+      return <TbShieldCheck className="text-yellow-500 text-lg" />;
+    case "no_images":
+      return <TbPhoto className="text-blue-500 text-lg" />;
+    case "expiring_soon":
+      return <TbClock className="text-orange-500 text-lg" />;
+    case "stale_lead":
+      return <TbClock className="text-red-500 text-lg" />;
+    case "unworked_lead":
+      return <TbAlertCircle className="text-amber-500 text-lg" />;
+    case "poor_performance":
+      return <TbAlertCircle className="text-red-500 text-lg" />;
+    default:
+      return <TbAlertCircle className="text-gray-500 text-lg" />;
+  }
+};
 
 const StatCard = ({ icon, label, value }) => (
   <div className="bg-white rounded-xl p-5 border border-base-300 flex flex-col gap-2 font-urbanist">
@@ -110,9 +120,8 @@ const Dashboard = () => {
   }, [accessToken]);
 
   const pieData = [
-    { name: "Pending", value: stats?.pendingKYC ?? 0, color: "#F59F0A" },
-    { name: "Rejected", value: stats?.rejectedKYC ?? 0, color: "#EF4343" },
-    { name: "Verified", value: stats?.verifiedKYC ?? 0, color: "#16A249" },
+    { name: "Pending", value: stats?.pendingPartners ?? 0, color: "#F59F0A" },
+    { name: "Verified", value: stats?.verifiedPartners ?? 0, color: "#16A249" },
   ];
 
   return (
@@ -127,12 +136,12 @@ const Dashboard = () => {
         <StatCard
           icon={<TbBuildingStore />}
           label="Total B2B Listings"
-          value="5458"
+          value={stats ? stats.totalB2BListings.toLocaleString() : "—"}
         />
         <StatCard
           icon={<TbArrowsShuffle />}
           label="Total Matches"
-          value="1458"
+          value={stats ? stats.totalMatches.toLocaleString() : "—"}
         />
         <StatCard
           icon={<TbShieldCheck />}
@@ -295,7 +304,7 @@ const Dashboard = () => {
           <div className="h-68">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={b2bData}
+                data={stats?.b2bTrends || b2bData}
                 margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
                 barSize={6}
                 barCategoryGap="30%"
@@ -315,7 +324,7 @@ const Dashboard = () => {
                   axisLine={false}
                   tickLine={false}
                   tick={{ fill: "#9ca3af", fontSize: 11 }}
-                  tickFormatter={(v) => `${v / 1000}k`}
+                  tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v)}
                 />
                 <Tooltip
                   contentStyle={{
@@ -323,7 +332,7 @@ const Dashboard = () => {
                     border: "none",
                     boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
                   }}
-                  formatter={(v) => [`${(v / 1000).toFixed(1)}k`]}
+                  formatter={(v) => [v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v]}
                 />
                 <Bar dataKey="travel" fill="#f97316" radius={[2, 2, 0, 0]} />
                 <Bar dataKey="hotel" fill="#38bdf8" radius={[2, 2, 0, 0]} />
@@ -355,16 +364,20 @@ const Dashboard = () => {
           <h2 className="text-primary text-xl font-semibold mb-4">
             System Alerts
           </h2>
-          <div className="flex flex-col gap-2">
-            {alerts.map((alert, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 bg-bordergray/20 text-accent rounded-lg px-3 py-2.5"
-              >
-                <span className=" text-base shrink-0">{alert.icon}</span>
-                <span className="">{alert.text}</span>
-              </div>
-            ))}
+          <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1">
+            {stats?.alerts && stats.alerts.length > 0 ? (
+              stats.alerts.map((alert, i) => (
+                <div
+                  key={alert._id || i}
+                  className="flex items-center gap-3 bg-bordergray/20 text-accent rounded-lg px-3 py-2.5"
+                >
+                  <span className="shrink-0">{getAlertIcon(alert.type)}</span>
+                  <span className="text-sm">{alert.message}</span>
+                </div>
+              ))
+            ) : (
+              <p className="text-accent/60 text-sm py-8 text-center">No active system alerts.</p>
+            )}
           </div>
         </div>
       </div>
