@@ -317,7 +317,7 @@ const Dashboard = () => {
 
 
       {/* Discover travel buddies */}
-      <div className="bg-base-300 md:py-18 md:px-28 py-18">
+      <div className="bg-base-300 md:py-18 md:px-28 py-18 px-4">
         <div className="text-center">
           <div className="md:flex items-center justify-between max-w-4xl mx-auto">
             <div className="text-center pb-4">
@@ -355,7 +355,7 @@ const Dashboard = () => {
           <div className="overflow-x-auto">
             <div className="flex gap-4 pb-4">
               {dashboardData.randomUsers.map((user) => (
-                <div key={user._id} className="shrink-0">
+                <div key={user._id} className="shrink-0 w-72">
                   <UserCard users={user} />
                 </div>
               ))}
@@ -575,13 +575,13 @@ const Dashboard = () => {
           <div className="overflow-x-auto">
             <div className="flex gap-4 pb-4">
               {destinations.map((dest, index) => (
-                <div className="shrink-0" key={index}>
+                <div className="shrink-0 w-72" key={index}>
                   <div className="image-full  transition-all duration-300 cursor-pointer">
                     <figure>
                       <img
                         src={dest.image}
                         alt={dest.title}
-                        className=" h-96 rounded-2xl"
+                        className="w-full h-96 object-cover rounded-2xl"
                       />
                     </figure>
                     <div className="card-body justify-end ">
@@ -974,7 +974,7 @@ const Dashboard = () => {
           <div className="overflow-x-auto">
             <div className="flex gap-4 pb-4">
               {deals.map((deal, idx) => (
-                <div className="shrink-0" key={idx}>
+                <div className="shrink-0 w-72" key={idx}>
                   <div className="card bg-white p-6 rounded-xl shadow-sm">
                     <div className="w-10 h-10 bg-accent rounded-lg flex items-center justify-center text-white mb-4">
                       {deal.icon}

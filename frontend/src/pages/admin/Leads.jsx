@@ -13,6 +13,10 @@ import {
   FiMail,
   FiPhone,
   FiFileText,
+  FiInbox,
+  FiPhoneCall,
+  FiTarget,
+  FiAward,
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 
@@ -180,8 +184,8 @@ export default function Leads() {
       {/* Header */}
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Leads Management</h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <h1 className="text-2xl text-primary font-playfair font-bold">Leads Management</h1>
+          <p className="text-gray-500  mt-1">
             Track, qualify, and manage all customer inquiries and booking leads received from public listings.
           </p>
         </div>
@@ -190,18 +194,18 @@ export default function Leads() {
       {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         {[
-          { label: "Total Leads", value: totalCount, icon: "📋", color: "bg-gray-50 border-gray-100" },
-          { label: "New Leads", value: newCount, icon: "🆕", color: "bg-blue-50 border-blue-100 text-blue-700" },
-          { label: "Contacted", value: contactedCount, icon: "📞", color: "bg-yellow-50 border-yellow-100 text-yellow-700" },
-          { label: "Qualified", value: qualifiedCount, icon: "🎯", color: "bg-indigo-50 border-indigo-100 text-indigo-700" },
-          { label: "Closed Wins", value: closedCount, icon: "🎉", color: "bg-green-50 border-green-100 text-green-700" },
+          { label: "Total Leads", value: totalCount, icon: <FiFileText />, color: "bg-gray-50 border-gray-100 text-gray-600" },
+          { label: "New Leads", value: newCount, icon: <FiInbox />, color: "bg-blue-50 border-blue-100 text-blue-700" },
+          { label: "Contacted", value: contactedCount, icon: <FiPhoneCall />, color: "bg-yellow-50 border-yellow-100 text-yellow-700" },
+          { label: "Qualified", value: qualifiedCount, icon: <FiTarget />, color: "bg-indigo-50 border-indigo-100 text-indigo-700" },
+          { label: "Closed Wins", value: closedCount, icon: <FiAward />, color: "bg-green-50 border-green-100 text-green-700" },
         ].map((c, idx) => (
-          <div key={idx} className={`bg-white border rounded-xl p-4 shadow-sm flex items-center justify-between`}>
+          <div key={idx} className={`bg-white border border-gray-100 rounded-xl p-4 shadow-sm flex items-center justify-between`}>
             <div>
               <p className="text-gray-400 text-xs font-semibold uppercase tracking-wider">{c.label}</p>
               <p className="text-2xl font-bold text-gray-800 mt-1">{c.value}</p>
             </div>
-            <div className="text-2xl p-2 bg-gray-50 rounded-lg">{c.icon}</div>
+            <div className={`text-xl p-2.5 rounded-lg border ${c.color}`}>{c.icon}</div>
           </div>
         ))}
       </div>
@@ -209,10 +213,10 @@ export default function Leads() {
       {/* Leads Table Card */}
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
         {/* Table Filters Header */}
-        <div className="flex flex-col sm:flex-row items-center justify-between mb-5 gap-3">
-          <h2 className="text-base font-bold text-gray-800 self-start sm:self-center">Inquiries List</h2>
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-            <div className="flex items-center border border-gray-200 rounded-lg px-3 py-1.5 gap-2 bg-white w-full sm:w-48">
+        <div className="flex items-center justify-between mb-5 gap-3 flex-nowrap">
+          <h2 className="text-base font-bold text-gray-800 whitespace-nowrap">Inquiries List</h2>
+          <div className="flex items-center gap-2 flex-nowrap">
+            <div className="flex items-center border border-gray-200 rounded-lg px-3 py-1.5 gap-2 bg-white w-40 sm:w-48">
               <FiSearch className="w-4 h-4 text-gray-400" />
               <input
                 className="outline-none text-sm text-gray-500 bg-transparent w-full"
@@ -264,8 +268,8 @@ export default function Leads() {
                 <th className="pb-3 px-2 font-semibold">Date</th>
                 <th className="pb-3 px-2 font-semibold">User</th>
                 <th className="pb-3 px-2 font-semibold">Listing</th>
-                <th className="pb-3 px-2 font-semibold">Category</th>
-                <th className="pb-3 px-2 font-semibold">Status</th>
+                <th className="pb-3 px-2 font-semibold text-center">Category</th>
+                <th className="pb-3 px-2 font-semibold text-center">Status</th>
                 <th className="pb-3 px-2 font-semibold text-center">Action</th>
               </tr>
             </thead>
@@ -284,12 +288,12 @@ export default function Leads() {
                 </tr>
               ) : paginatedLeads.length > 0 ? (
                 paginatedLeads.map((row) => (
-                  <tr key={row._id} className="border-b border-gray-5 hover:bg-gray-50">
+                  <tr key={row._id} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="py-4 px-2 text-gray-500 whitespace-nowrap">{formatDate(row.createdAt)}</td>
                     <td className="py-4 px-2">
                       <div className="flex flex-col">
                         <span className="font-semibold text-gray-800">{row.fullName}</span>
-                        <span className="text-xs text-gray-400">{row.email}</span>
+                        <span className="text-sm text-gray-400">{row.email}</span>
                       </div>
                     </td>
                     <td className="py-4 px-2 max-w-[200px] truncate" title={row.listingId?.overview || "—"}>
@@ -297,12 +301,12 @@ export default function Leads() {
                         {row.listingId?.overview || "Listing Deleted"}
                       </span>
                     </td>
-                    <td className="py-4 px-2">
-                      <span className="capitalize text-xs text-gray-500">
+                    <td className="py-4 px-2 text-center">
+                      <span className="capitalize text-sm text-gray-500">
                         {row.listingId?.category === "restaurant" ? "Food" : row.listingId?.category || "—"}
                       </span>
                     </td>
-                    <td className="py-4 px-2">{getStatusBadge(row.status)}</td>
+                    <td className="py-4 px-2 text-center">{getStatusBadge(row.status)}</td>
                     <td className="py-4 px-2">
                       <div className="flex items-center justify-center gap-2">
                         <button

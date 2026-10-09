@@ -14,7 +14,7 @@ import {
   logListingView,
   getFavoriteAnalytics
 } from "../controllers/listing.controller.js";
-import { verifyAdminJWT, verifyJWT, optionalVerifyJWT } from "../middlewares/auth.middleware.js";
+import { verifyAdminJWT, verifyJWT, optionalVerifyJWT, hasActiveSubscription } from "../middlewares/auth.middleware.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { authorizeRoles } from "../middlewares/rbac.middleware.js";
 
@@ -58,17 +58,17 @@ router
 // Saved listings & Favorites analytics (must be before :id to prevent collision)
 router
   .route("/saved/all")
-  .get(verifyJWT, getSavedListings);
+  .get(verifyJWT, hasActiveSubscription, getSavedListings);
 
 router
   .route("/analytics/favorites")
-  .get(getFavoriteAnalytics);
+  .get(verifyJWT, hasActiveSubscription, getFavoriteAnalytics);
 
 // View tracking and save/unsave actions
 router
   .route("/:id/save")
-  .post(verifyJWT, saveListing)
-  .delete(verifyJWT, removeSavedListing);
+  .post(verifyJWT, hasActiveSubscription, saveListing)
+  .delete(verifyJWT, hasActiveSubscription, removeSavedListing);
 
 router
   .route("/:id/view")

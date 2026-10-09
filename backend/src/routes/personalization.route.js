@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { getPersonalizationData } from "../controllers/listing.controller.js";
-import { optionalVerifyJWT } from "../middlewares/auth.middleware.js";
+import { verifyJWT, hasActiveSubscription } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
-router.route("/").get(optionalVerifyJWT, getPersonalizationData);
+router.route("/").get(verifyJWT, hasActiveSubscription, getPersonalizationData);
 
 export default router;

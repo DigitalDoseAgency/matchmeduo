@@ -4,7 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell,
 } from 'recharts';
-import { FiEye, FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiUserPlus } from 'react-icons/fi';
+import { FiEye, FiEdit2, FiTrash2, FiSearch, FiChevronLeft, FiChevronRight, FiUserPlus, FiTarget, FiCalendar, FiTrendingUp } from 'react-icons/fi';
 import axios from 'axios';
 import { API_PATHS } from '@utils/config';
 import useAdminStore from '@stores/admin-store';
@@ -351,25 +351,7 @@ export default function B2b() {
     }
   };
 
-  const getQualityBadge = (score) => {
-    let text = 'Poor';
-    let color = 'bg-red-50 text-red-700 border-red-200';
-    if (score >= 80) {
-      text = 'Excellent';
-      color = 'bg-green-50 text-green-700 border-green-200';
-    } else if (score >= 60) {
-      text = 'Good';
-      color = 'bg-blue-50 text-blue-700 border-blue-200';
-    } else if (score >= 40) {
-      text = 'Fair';
-      color = 'bg-yellow-50 text-yellow-700 border-yellow-200';
-    }
-    return (
-      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${color}`}>
-        {score}% ({text})
-      </span>
-    );
-  };
+ 
 
   const getListingStatusBadge = (status) => {
     switch (status) {
@@ -419,7 +401,7 @@ export default function B2b() {
     }
   });
 
-  const itemsPerPage = 4;
+  const itemsPerPage = 10;
   const totalPages = Math.ceil(sortedListings.length / itemsPerPage) || 1;
   const currentPage = Math.min(page, totalPages);
   const paginatedListings = sortedListings.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
@@ -477,7 +459,7 @@ export default function B2b() {
       <div className="flex items-start justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">B2B Management</h1>
-          <p className="text-gray-500 text-sm mt-1">Manage all partner listings, onboard new partners, review content, and maintain marketplace quality.</p>
+          <p className="text-gray-500 mt-1">Manage all partner listings, onboard new partners, review content, and maintain marketplace quality.</p>
         </div>
         <div className="flex items-center gap-3">
           <button 
@@ -499,10 +481,10 @@ export default function B2b() {
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {[
-          { icon: '👥', label: 'Total Partners', value: b2bAnalytics.partnerAnalytics.totalPartners },
-          { icon: '📋', label: 'Total Listings', value: b2bAnalytics.listingAnalytics.totalListings },
-          { icon: '🏢', label: 'Published Listings', value: b2bAnalytics.listingAnalytics.published ?? b2bAnalytics.listingAnalytics.activeListings ?? 0 },
-          { icon: '🔗', label: 'Pending Review', value: b2bAnalytics.listingAnalytics.pending_review ?? 0 },
+          {  label: 'Total Partners', value: b2bAnalytics.partnerAnalytics.totalPartners },
+          {  label: 'Total Listings', value: b2bAnalytics.listingAnalytics.totalListings },
+          {  label: 'Published Listings', value: b2bAnalytics.listingAnalytics.published ?? b2bAnalytics.listingAnalytics.activeListings ?? 0 },
+          {  label: 'Pending Review', value: b2bAnalytics.listingAnalytics.pending_review ?? 0 },
         ].map((s, i) => (
           <div key={i} className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm">
             <StatIcon index={i} />
@@ -517,8 +499,8 @@ export default function B2b() {
         {/* Listing Health Distribution */}
         <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm flex flex-col justify-between">
           <div>
-            <h3 className="text-base font-bold text-gray-800">Listing Lifecycle Status</h3>
-            <p className="text-xs text-gray-400 mt-1 font-sans">Status distributions of listings across the marketplace.</p>
+            <h1 className=" font-bold text-gray-800">Listing Lifecycle Status</h1>
+            <p className="text-gray-400 mt-1 font-sans">Status distributions of listings across the marketplace.</p>
           </div>
           <div className="mt-4 grid grid-cols-5 gap-2">
             {[
@@ -530,7 +512,7 @@ export default function B2b() {
             ].map((item, idx) => (
               <div key={idx} className="text-center p-3 rounded-xl border border-slate-50 bg-slate-50/50">
                 <p className="text-xl font-bold text-gray-800">{item.count}</p>
-                <span className={`inline-block mt-2 px-1.5 py-0.5 text-[9px] font-semibold rounded-full ${item.bg}`}>
+                <span className={`inline-block mt-2 px-1.5 py-0.5  text-sm rounded-full ${item.bg}`}>
                   {item.label}
                 </span>
               </div>
@@ -542,16 +524,15 @@ export default function B2b() {
       {/* Lead Analytics Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
         {[
-          { icon: '🎯', label: 'Total Lead Inquiries', value: b2bAnalytics.leadAnalytics?.totalLeads ?? 0, desc: 'Total inquiries submitted by public users' },
-          { icon: '📅', label: 'Leads Received This Month', value: b2bAnalytics.leadAnalytics?.leadsThisMonth ?? 0, desc: 'Fresh inquiries generated this calendar month' },
-          { icon: '📈', label: 'Lead Conversion Rate', value: `${b2bAnalytics.leadAnalytics?.conversionRate ?? 0}%`, desc: 'Percentage of leads successfully closed' },
+          { icon: <FiTarget />, label: 'Total Lead Inquiries', value: b2bAnalytics.leadAnalytics?.totalLeads ?? 0, desc: 'Total inquiries submitted by public users' },
+          { icon: <FiCalendar />, label: 'Leads Received This Month', value: b2bAnalytics.leadAnalytics?.leadsThisMonth ?? 0, desc: 'Fresh inquiries generated this calendar month' },
+          { icon: <FiTrendingUp />, label: 'Lead Conversion Rate', value: `${b2bAnalytics.leadAnalytics?.conversionRate ?? 0}%`, desc: 'Percentage of leads successfully closed' },
         ].map((s, i) => (
           <div key={i} className="bg-white rounded-xl p-4 border border-gray-100 shadow-sm flex items-center gap-4">
             <div className="text-3xl p-3 bg-teal-50 rounded-xl text-teal-700">{s.icon}</div>
             <div>
-              <p className="text-gray-400 text-xs font-semibold uppercase tracking-wider">{s.label}</p>
-              <p className="text-2xl font-bold text-gray-800 mt-1">{s.value}</p>
-              <p className="text-gray-400 text-[10px] mt-1">{s.desc}</p>
+              <p className="text-gray-400 font-semibold uppercase ">{s.label}</p>              <p className="text-2xl font-bold text-gray-800 mt-1">{s.value}</p>
+              <p className="text-gray-400 text-sm mt-1">{s.desc}</p>
             </div>
           </div>
         ))}
@@ -650,7 +631,7 @@ export default function B2b() {
             <thead>
               <tr className="border-b border-gray-100 text-left">
                 {['Partner ID', 'Partner Name', 'Email', 'Phone', 'Status', 'Total Listings', 'Joined Date', 'Action'].map(h => (
-                  <th key={h} className="pb-3 px-2 font-semibold text-gray-700">{h}</th>
+                  <th key={h} className="pb-3 px-2 font-semibold text-gray-700 text-center">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -667,18 +648,18 @@ export default function B2b() {
                 filteredPartners.map((row, i) => (
                   <tr key={row._id || i} className="border-b border-gray-50 hover:bg-gray-50 text-left">
                     <td className="py-3 px-2 text-gray-600 font-medium">{row.partnerId || '—'}</td>
-                    <td className="py-3 px-2 text-gray-800 font-semibold">{row.name}</td>
-                    <td className="py-3 px-2 text-gray-600">{row.email}</td>
-                    <td className="py-3 px-2 text-gray-600">{row.phone}</td>
-                    <td className="py-3 px-2">
-                      <span className={`inline-flex px-2 py-0.5 text-xs font-semibold rounded-full ${
+                    <td className="py-3 px-2 text-gray-800 font-semibold text-center">{row.name}</td>
+                    <td className="py-3 px-2 text-gray-600 text-center">{row.email}</td>
+                    <td className="py-3 px-2 text-gray-600 text-center">{row.phone}</td>
+                    <td className="py-3 px-2 text-center">
+                      <span className={`inline-flex px-2 py-0.5 text-xs font-semibold rounded-full  ${
                         row.status === 'Verified' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
                       }`}>
                         {row.status}
                       </span>
                     </td>
-                    <td className="py-3 px-2 text-gray-600 font-medium">{row.listings ?? 0}</td>
-                    <td className="py-3 px-2 text-gray-600">{formatDate(row.createdAt)}</td>
+                    <td className="py-3 px-2 text-gray-600 font-medium text-center">{row.listings ?? 0}</td>
+                    <td className="py-3 px-2 text-gray-600 text-center ">{formatDate(row.createdAt)}</td>
                     <td className="py-3 px-2">
                       <div className="flex items-center gap-2">
                         <button className="text-gray-500 hover:text-gray-700" onClick={() => handleViewPartner(row)}><FiEye className="w-4 h-4" /></button>
@@ -798,7 +779,7 @@ export default function B2b() {
                     className="checkbox checkbox-xs"
                   />
                 </th>
-                {['Listing', 'Partner Name', 'Category', 'Location', 'Price', 'Duration', 'Status', 'Leads', 'Created on', 'Action'].map(h => (
+                {['Listing', 'Partner Name', 'Category', 'Location', 'Price', 'Status', 'Leads', 'Created on', 'Action'].map(h => (
                   <th key={h} className="font-semibold text-gray-700 pb-3 px-2">{h}</th>
                 ))}
               </tr>
@@ -806,11 +787,11 @@ export default function B2b() {
             <tbody>
               {listingsLoading ? (
                 <tr>
-                  <td colSpan="11" className="text-center py-8 text-gray-400">Loading listings…</td>
+                  <td colSpan="10" className="text-center py-8 text-gray-400">Loading listings…</td>
                 </tr>
               ) : listingsError ? (
                 <tr>
-                  <td colSpan="11" className="text-center py-6 text-red-500">{listingsError}</td>
+                  <td colSpan="10" className="text-center py-6 text-red-500">{listingsError}</td>
                 </tr>
               ) : paginatedListings.length > 0 ? (
                 paginatedListings.map((row, i) => (
@@ -871,9 +852,6 @@ export default function B2b() {
                         )}
                       </div>
                     </td>
-                    <td className="py-3 px-2 text-gray-600 text-xs font-medium">
-                      {row.duration}
-                    </td>
                     <td className="py-3 px-2">{getListingStatusBadge(row.status)}</td>
                     <td className="py-3 px-2 text-gray-600 font-bold text-center">
                       <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-xs">
@@ -892,7 +870,7 @@ export default function B2b() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="14" className="text-center py-6 text-gray-500">No listings found</td>
+                  <td colSpan="10" className="text-center py-6 text-gray-500">No listings found</td>
                 </tr>
               )}
             </tbody>

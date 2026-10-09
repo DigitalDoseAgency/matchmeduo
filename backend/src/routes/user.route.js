@@ -16,6 +16,7 @@ import {
   updateCoverImage,
   updateTravelPreferences,
   deleteAccount,
+  deactivateAccount,
   getFavouriteBuddy,
   updateFavouriteBuddy,
   verifiedUser,
@@ -35,6 +36,7 @@ import {
   verifyJWT,
   verifyAdminJWT,
   verifyUserOrAdmin,
+  hasActiveSubscription,
 } from "../middlewares/auth.middleware.js";
 import { authorizeRoles } from "../middlewares/rbac.middleware.js";
 
@@ -58,8 +60,8 @@ router.route("/allUsers").get(
   getAllUser
 );
 router.route("/verifiedUser").get(verifiedUser);
-router.route("/followerfollowing").get(verifyJWT, getFollowingFollowers);
-router.route("/favouritesBuddy").get(verifyJWT, getFavouriteBuddy);
+router.route("/followerfollowing").get(verifyJWT, hasActiveSubscription, getFollowingFollowers);
+router.route("/favouritesBuddy").get(verifyJWT, hasActiveSubscription, getFavouriteBuddy);
 router
   .route("/updateIDDocVerification")
   .put(
@@ -83,6 +85,7 @@ router
   );
 router.route("/update-profile").patch(verifyJWT, updateUserProfile);
 router.route("/update-password").patch(verifyJWT, updatePassword);
+router.route("/deactivate-account").patch(verifyJWT, deactivateAccount);
 router
   .route("/update-profile-image")
   .patch(verifyJWT, upload.single("profilephoto"), updateProfileImage);
@@ -113,7 +116,7 @@ router.route("/:id/toggle-active").patch(
 
 
 router.route("/user/:id").get(getUserById);
-router.route("/updateFavourites").patch(verifyJWT, updateFavouriteBuddy);
+router.route("/updateFavourites").patch(verifyJWT, hasActiveSubscription, updateFavouriteBuddy);
 router.route("/edit-registration/:id").patch(
   upload.fields([
     { name: "profilePhoto", maxCount: 1 },
@@ -129,10 +132,10 @@ router.route("/rewards/leaderboards").get(getPublicLeaderboards);
 
 // Community & Public Profiles Routes
 router.route("/profile/:username").get(getUserPublicProfile);
-router.route("/profile/settings/customization").patch(verifyJWT, updateProfileCustomization);
-router.route("/profile/relations/follow/:followingId").post(verifyJWT, toggleFollowUser);
-router.route("/profile/relations/list").get(getUserFollowersAndFollowing);
-router.route("/profile/activity/feed").get(verifyJWT, getUserActivityFeed);
+router.route("/profile/settings/customization").patch(verifyJWT, hasActiveSubscription, updateProfileCustomization);
+router.route("/profile/relations/follow/:followingId").post(verifyJWT, hasActiveSubscription, toggleFollowUser);
+router.route("/profile/relations/list").get(verifyJWT, hasActiveSubscription, getUserFollowersAndFollowing);
+router.route("/profile/activity/feed").get(verifyJWT, hasActiveSubscription, getUserActivityFeed);
 router.route("/profile/widgets/community").get(getCommunityWidgets);
 
 export default router;

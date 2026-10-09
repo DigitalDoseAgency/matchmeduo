@@ -54,7 +54,8 @@ export const getAdminDashboardStats = async (req, res) => {
       verifiedPartners,
       pendingPartners,
       totalB2BListings,
-      totalMatches
+      totalMatches,
+      alerts
     ] = await Promise.all([
       User.countDocuments(),
       User.countDocuments({ verified: "pending" }),
@@ -64,7 +65,10 @@ export const getAdminDashboardStats = async (req, res) => {
       Partner.countDocuments({ status: "Verified" }),
       Partner.countDocuments({ status: "Pending" }),
       Listing.countDocuments(),
-      Trip.countDocuments({ travelbuddy: { $ne: null } })
+      Trip.countDocuments({ travelbuddy: { $ne: null } }),
+      MarketplaceAlert.find({ status: "active" })
+        .sort({ createdAt: -1 })
+        .limit(10)
     ]);
 
     // Aggregate monthly B2B trends for the current year
@@ -138,6 +142,7 @@ export const getAdminDashboardStats = async (req, res) => {
         totalB2BListings,
         totalMatches,
         b2bTrends,
+        alerts,
       },
     });
   } catch (error) {

@@ -43,7 +43,14 @@ export const handleAutomaticLogout = () => {
       window.location.href = "/admin/auth";
     }
   } else {
-    if (currentPath !== "/auth") {
+    // List of public user paths that guests are allowed to view
+    const publicPaths = ["/", "/trips", "/community", "/travelguide", "/blogs", "/contactus", "/traveldeals","/discover","/traveldeals","/subscriptions"];
+    const isPublicPath = publicPaths.includes(currentPath) || 
+                         currentPath.startsWith("/users/") || 
+                         currentPath.startsWith("/blog/") || 
+                         currentPath.startsWith("/traveldeals/");
+                         
+    if (!isPublicPath && currentPath !== "/auth") {
       window.location.href = "/auth";
     }
   }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+  import React, { useEffect, useState } from "react";
 import {
   LineChart,
   Line,
@@ -19,8 +19,9 @@ import {
   TbArrowsShuffle,
   TbShieldCheck,
   TbPhoto,
-  TbCreditCard,
-  TbBuildingCommunity,
+  
+  TbAlertCircle,
+  TbClock,
 } from "react-icons/tb";
 import { API_PATHS } from "@utils/config";
 import useAdminStore from "@stores/admin-store";
@@ -70,15 +71,24 @@ const b2bData = months.map((name, i) => ({
   ][i],
 }));
 
-const alerts = [
-  { icon: <TbShieldCheck />, text: "3 KYC applications pending review" },
-  { icon: <TbPhoto />, text: "Hotel Paradise uploaded 4 images" },
-  { icon: <TbCreditCard />, text: "32 users reported payment issues" },
-  { icon: <TbBuildingCommunity />, text: "2 agencies requested partnership" },
-  { icon: <TbShieldCheck />, text: "20 KYC applications pending review" },
-  { icon: <TbPhoto />, text: "Hotel Paradise uploaded 4 images" },
-  { icon: <TbPhoto />, text: "Hotel Taj uploaded 4 images" },
-];
+const getAlertIcon = (type) => {
+  switch (type) {
+    case "low_quality":
+      return <TbShieldCheck className="text-yellow-500 text-lg" />;
+    case "no_images":
+      return <TbPhoto className="text-blue-500 text-lg" />;
+    case "expiring_soon":
+      return <TbClock className="text-orange-500 text-lg" />;
+    case "stale_lead":
+      return <TbClock className="text-red-500 text-lg" />;
+    case "unworked_lead":
+      return <TbAlertCircle className="text-amber-500 text-lg" />;
+    case "poor_performance":
+      return <TbAlertCircle className="text-red-500 text-lg" />;
+    default:
+      return <TbAlertCircle className="text-gray-500 text-lg" />;
+  }
+};
 
 const StatCard = ({ icon, label, value }) => (
   <div className="bg-white rounded-xl p-5 border border-base-300 flex flex-col gap-2 font-urbanist">
@@ -354,16 +364,20 @@ const Dashboard = () => {
           <h2 className="text-primary text-xl font-semibold mb-4">
             System Alerts
           </h2>
-          <div className="flex flex-col gap-2">
-            {alerts.map((alert, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 bg-bordergray/20 text-accent rounded-lg px-3 py-2.5"
-              >
-                <span className=" text-base shrink-0">{alert.icon}</span>
-                <span className="">{alert.text}</span>
-              </div>
-            ))}
+          <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1">
+            {stats?.alerts && stats.alerts.length > 0 ? (
+              stats.alerts.map((alert, i) => (
+                <div
+                  key={alert._id || i}
+                  className="flex items-center gap-3 bg-bordergray/20 text-accent rounded-lg px-3 py-2.5"
+                >
+                  <span className="shrink-0">{getAlertIcon(alert.type)}</span>
+                  <span className="text-sm">{alert.message}</span>
+                </div>
+              ))
+            ) : (
+              <p className="text-accent/60 text-sm py-8 text-center">No active system alerts.</p>
+            )}
           </div>
         </div>
       </div>

@@ -42,6 +42,7 @@ export const API_PATHS = {
     UPDATE_TRAVELPREFERNCE: `/api/v1/users/update-travel-preferences`,
     UPDATE_FAVOURITE_BUDDY: `/api/v1/users/updateFavourites`,
     DELETE_ACCOUNT: (id) => `/api/v1/users/${id}`,
+    DEACTIVATE_ACCOUNT: `/api/v1/users/deactivate-account`,
     TOGGLE_ACTIVE: (id) => `/api/v1/users/${id}/toggle-active`,
     EDIT_REGISTRATION: (id) => `/api/v1/users/edit-registration/${id}`,
   },

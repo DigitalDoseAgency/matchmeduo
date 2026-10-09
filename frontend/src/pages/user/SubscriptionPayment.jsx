@@ -138,7 +138,7 @@ const SubscriptionPayment = () => {
           { headers: { Authorization: `Bearer ${accessToken}` } },
         );
         alert(result.data?.message || "Subscription activated!");
-        navigate("/subscriptions");
+        navigate("/userSetting", { state: { activeTab: "subscription" } });
       } catch (error) {
         alert(error.response?.data?.message || "Something went wrong.");
       }
@@ -162,7 +162,12 @@ const SubscriptionPayment = () => {
       }
       const response = await axios.post(
         API_PATHS.USER_SUBSCRIPTIONS.CREATE_ORDER,
-        { amount: totalAmount, currency },
+        {
+          planId: plan._id,
+          addOns: selectedAddons,
+          couponCode: promoStatus && !promoStatus.error ? promoCode : undefined,
+          currency,
+        },
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       const order = response.data.Order;
@@ -226,12 +231,18 @@ const SubscriptionPayment = () => {
             couponCode:
               promoStatus && !promoStatus.error ? promoCode : undefined,
           };
-          const result = await axios.post(
-            API_PATHS.USER_SUBSCRIPTIONS.VERIFY_PAYMENT,
-            data,
-            { headers: { Authorization: `Bearer ${accessToken}` } },
-          );
-          alert(result.data?.message || "Payment successful!");
+          try {
+            const result = await axios.post(
+              API_PATHS.USER_SUBSCRIPTIONS.VERIFY_PAYMENT,
+              data,
+              { headers: { Authorization: `Bearer ${accessToken}` } },
+            );
+            alert(result.data?.message || "Payment successful!");
+            navigate("/userSetting", { state: { activeTab: "subscription" } });
+          } catch (err) {
+            console.error(err);
+            alert(err.response?.data?.message || "Payment verification failed.");
+          }
         },
       };
       const paymentObject = new window.Razorpay(options);
@@ -540,7 +551,12 @@ const SubscriptionPayment = () => {
                 createOrder={async () => {
                   const res = await axios.post(
                     API_PATHS.USER_SUBSCRIPTIONS.CREATE_ORDER,
-                    { amount: totalAmount, currency: "USD" },
+                    {
+                      planId: plan._id,
+                      addOns: selectedAddons,
+                      couponCode: promoStatus && !promoStatus.error ? promoCode : undefined,
+                      currency: "USD",
+                    },
                     { headers: { Authorization: `Bearer ${accessToken}` } },
                   );
                   console.log(res);
@@ -565,7 +581,7 @@ const SubscriptionPayment = () => {
                       { headers: { Authorization: `Bearer ${accessToken}` } },
                     );
                     alert(result.data?.message || "Payment successful!");
-                    navigate("/subscriptions");
+                    navigate("/userSetting", { state: { activeTab: "subscription" } });
                   } catch (err) {
                     alert(
                       err.response?.data?.message ||

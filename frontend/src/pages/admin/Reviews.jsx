@@ -147,10 +147,10 @@ export default function Reviews() {
     <div className="p-6 md:p-10 space-y-8 bg-[#f8fafc] min-h-screen text-slate-800 text-left">
       {/* Page Header */}
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 font-playfair mb-2">
+        <h1 className="text-3xl font-bold tracking-tight text-primary font-playfair mb-2">
           Review Moderation
         </h1>
-        <p className="text-sm text-slate-500 font-medium">
+        <p className="text-slate-500 ">
           Approve or reject listing reviews, verify customer claims, and check ratings metrics.
         </p>
       </div>
@@ -161,9 +161,9 @@ export default function Reviews() {
           {/* Card 1 */}
           <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Reviews</p>
+              <p className=" font-semibold text-slate-600 uppercase">Total Reviews</p>
               <h3 className="text-2xl font-extrabold text-slate-800">{analytics.volume?.total || 0}</h3>
-              <p className="text-[10px] text-slate-400 font-bold">{analytics.volume?.pending || 0} pending moderation</p>
+              <p className="text-sm text-slate-500 ">{analytics.volume?.pending || 0} pending moderation</p>
             </div>
             <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
               <FiMessageSquare className="w-6 h-6" />
@@ -173,11 +173,11 @@ export default function Reviews() {
           {/* Card 2 */}
           <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Average Rating</p>
+              <p className="font-semibold text-slate-600 uppercase ">Average Rating</p>
               <h3 className="text-2xl font-extrabold text-[#236b72] flex items-center gap-1">
-                {analytics.overallAvgRating || 0} <FiStar className="fill-yellow-400 text-yellow-400 w-5 h-5 inline" />
+                {analytics.overallAvgRating || 0}
               </h3>
-              <p className="text-[10px] text-slate-400 font-bold">Across approved reviews</p>
+              <p className="text-sm text-slate-500 ">Across approved reviews</p>
             </div>
             <div className="w-12 h-12 bg-yellow-50 text-yellow-600 rounded-xl flex items-center justify-center">
               <FiStar className="w-6 h-6" />
@@ -187,9 +187,9 @@ export default function Reviews() {
           {/* Card 3 */}
           <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Most Reviewed Cat</p>
+              <p className=" font-semibold text-slate-600 uppercase ">Most Reviewed </p>
               <h3 className="text-lg font-extrabold text-slate-800 capitalize">{analytics.categories?.mostReviewed || "N/A"}</h3>
-              <p className="text-[10px] text-slate-400 font-bold">Highest feedback volume</p>
+              <p className="text-sm text-slate-500 ">Highest feedback volume</p>
             </div>
             <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
               <FiBarChart2 className="w-6 h-6" />
@@ -199,9 +199,9 @@ export default function Reviews() {
           {/* Card 4 */}
           <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Highest Rated Cat</p>
+              <p className=" font-semibold text-slate-600 uppercase ">Highest Rated </p>
               <h3 className="text-lg font-extrabold text-slate-800 capitalize">{analytics.categories?.highestRated || "N/A"}</h3>
-              <p className="text-[10px] text-slate-400 font-bold">Top score category</p>
+              <p className="text-sm text-slate-500 ">Top score category</p>
             </div>
             <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
               <FiTrendingUp className="w-6 h-6" />
@@ -230,14 +230,14 @@ export default function Reviews() {
         {/* Filter Dropdowns */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-400 uppercase">Status:</span>
+            <span className="text-sm font-semibold text-slate-900 uppercase">Status:</span>
             <select
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="select select-bordered select-sm bg-white rounded-xl border-slate-200 text-xs font-semibold focus:outline-none h-9 text-slate-700"
+              className="select select-bordered  bg-white rounded-xl border-slate-200 text-sm focus:outline-none h-9 text-slate-700"
             >
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
@@ -247,14 +247,14 @@ export default function Reviews() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-400 uppercase">Rating:</span>
+            <span className="text-sm font-semibold text-slate-900 uppercase">Rating:</span>
             <select
               value={ratingFilter}
               onChange={(e) => {
                 setRatingFilter(e.target.value);
                 setPage(1);
               }}
-              className="select select-bordered select-sm bg-white rounded-xl border-slate-200 text-xs font-semibold focus:outline-none h-9 text-slate-700"
+              className="select select-bordered bg-white rounded-xl border-slate-200 text-sm focus:outline-none h-9 text-slate-700"
             >
               <option value="All">All Ratings</option>
               {[5, 4, 3, 2, 1].map((n) => (
@@ -266,14 +266,14 @@ export default function Reviews() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-400 uppercase">Category:</span>
+            <span className="text-sm font-semibold text-slate-900 uppercase">Category:</span>
             <select
               value={categoryFilter}
               onChange={(e) => {
                 setCategoryFilter(e.target.value);
                 setPage(1);
               }}
-              className="select select-bordered select-sm bg-white rounded-xl border-slate-200 text-xs font-semibold focus:outline-none h-9 text-slate-700"
+              className="select select-bordered bg-white rounded-xl border-slate-200 text-sm focus:outline-none h-9 text-slate-700"
             >
               <option value="All">All Categories</option>
               <option value="Travel">Travel</option>
@@ -301,11 +301,11 @@ export default function Reviews() {
               <div className="space-y-3 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
                   {renderStars(item.rating)}
-                  <span className="text-xs text-slate-400 font-bold">
+                  <span className="text-sm text-slate-600 ">
                     Submitted on: {new Date(item.createdAt).toLocaleDateString()}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                    className={`text-xs px-2 py-0.5 rounded-full uppercase ${
                       item.status === "approved"
                         ? "bg-emerald-50 text-emerald-700"
                         : item.status === "rejected"
@@ -316,14 +316,14 @@ export default function Reviews() {
                     {item.status}
                   </span>
                   {item.isVerifiedLead && (
-                    <span className="bg-blue-50 text-blue-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-blue-100">
+                    <span className="bg-blue-50 text-blue-700 text-xs  px-2.5 py-0.5 rounded-full border border-blue-100">
                       ✓ Verified Customer Inquiry
                     </span>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <h4 className="font-extrabold text-slate-900 text-base">{item.title}</h4>
+                  <h2 className="font-bold text-slate-900 ">{item.title}</h2>
                   <p className="text-sm text-slate-600 leading-relaxed">{item.review}</p>
                 </div>
 
@@ -347,10 +347,10 @@ export default function Reviews() {
                 {/* Listing metadata info */}
                 {item.listingId && (
                   <div className="bg-slate-50 border border-slate-100 p-3 rounded-xl flex items-center justify-between text-xs mt-3">
-                    <span className="font-bold text-slate-600 truncate max-w-sm">
+                    <span className=" text-slate-800 truncate max-w-sm">
                       Listing: {item.listingId.title || item.listingId.overview}
                     </span>
-                    <span className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full uppercase text-[9px] font-bold">
+                    <span className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full uppercase text-sm">
                       {item.listingId.category}
                     </span>
                   </div>
@@ -360,18 +360,18 @@ export default function Reviews() {
               {/* User details & Action panel */}
               <div className="lg:w-72 border-t lg:border-t-0 lg:border-l border-slate-150 pt-4 lg:pt-0 lg:pl-6 space-y-4 shrink-0 self-stretch flex flex-col justify-between">
                 <div className="space-y-1">
-                  <p className="text-xs text-slate-400 font-bold uppercase tracking-wide">Submitted By</p>
-                  <h5 className="font-bold text-slate-800 text-sm">
+                  <p className="text-sm text-slate-600 uppercase font-semibold">Submitted By</p>
+                  <h5 className="text-slate-900 text-sm">
                     {item.userId ? `${item.userId.firstname} ${item.userId.lastname}` : "Anonymous"}
                   </h5>
-                  <p className="text-xs text-slate-500 font-semibold">{item.userId?.email || "No email"}</p>
+                  <p className="text-sm text-slate-500 font-semibold">{item.userId?.email || "No email"}</p>
                 </div>
 
                 <div className="flex flex-wrap gap-2 pt-2">
                   {item.status !== "approved" && (
                     <button
                       onClick={() => handleUpdateStatus(item._id, "approved")}
-                      className="btn btn-xs bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-lg font-bold flex items-center gap-1 cursor-pointer"
+                      className="btn  bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-lg font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <FiCheckCircle /> Approve
                     </button>
@@ -379,14 +379,14 @@ export default function Reviews() {
                   {item.status !== "rejected" && (
                     <button
                       onClick={() => handleUpdateStatus(item._id, "rejected")}
-                      className="btn btn-xs bg-amber-500 hover:bg-amber-600 text-white border-none rounded-lg font-bold flex items-center gap-1 cursor-pointer"
+                      className="btn  bg-amber-500 hover:bg-amber-600 text-white border-none rounded-lg font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <FiXCircle /> Reject
                     </button>
                   )}
                   <button
                     onClick={() => handleDeleteReview(item._id)}
-                    className="btn btn-xs btn-outline border-red-200 hover:border-red-600 text-red-500 hover:bg-red-50 rounded-lg font-bold flex items-center gap-1 cursor-pointer ml-auto"
+                    className="btn  btn-outline border-red-200 hover:border-red-600 text-red-500 hover:bg-red-50 rounded-lg font-bold flex items-center gap-1 cursor-pointer ml-auto"
                   >
                     <FiTrash2 /> Delete
                   </button>

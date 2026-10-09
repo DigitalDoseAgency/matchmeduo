@@ -34,7 +34,7 @@ const AppAdmin = () => {
         <AdminSidebar />
       </div>
 
-      <div className="flex-1 ml-64 flex flex-col">
+      <div className="flex-1 ml-64 flex flex-col min-w-0">
         {/* Navbar */}
         <nav className="bg-white shadow p-4 flex justify-between items-center">
           <p className="font-semibold text-primary ml-4">Admin Panel</p>

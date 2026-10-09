@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation } from "react-router";
 import {
   FaUser,
   FaBell,
@@ -15,8 +16,9 @@ import SubscriptionSetting from "@components/User/Settings/SubscriptionSetting";
 import TravelPreferencesSetting from "@components/User/Settings/TravelPreferencesSetting";
 
 const UserSettings = () => {
-  const [activeTab, setActiveTab] = useState("account");
-  const [showContent, setShowContent] = useState(false);
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState(location.state?.activeTab || "account");
+  const [showContent, setShowContent] = useState(!!location.state?.activeTab);
 
   const tabNames = {
     account: "Account",

@@ -119,7 +119,7 @@ const ChatWindow = ({ selectedUser, setSelectedUser, isMobile }) => {
               <div
                 className={`max-w-[75%] md:max-w-[60%] rounded-lg px-4 py-2 ${msg.sender_id === user._id ? "bg-teal-600 text-white rounded-br-none" : "bg-white text-primary rounded-bl-none shadow-sm"}`}
               >
-                <p className="text-sm wrap-break-word">{msg.message}</p>
+                <p className="text-sm break-words">{msg.message}</p>
                 <p
                   className={`text-xs mt-1 ${msg.sender_id === user._id ? "text-white/70 text-right" : "text-gray-500"}`}
                 >

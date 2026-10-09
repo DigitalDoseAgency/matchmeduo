@@ -158,19 +158,27 @@ export const getAdminById = async (req, res) => {
 export const updateAdmin = async (req, res) => {
   try {
     const { id } = req.params;
-    const { adminname, email, role } = req.body;
+    const { adminname, email, role, password } = req.body;
 
-    const oldAdmin = await Admin.findById(id).select("-password");
-
-    const admin = await Admin.findByIdAndUpdate(
-      id,
-      { adminname, email, role },
-      { new: true, runValidators: true },
-    ).select("-password");
-
+    const admin = await Admin.findById(id);
     if (!admin) {
       return res.status(404).json({ message: "Admin not found" });
     }
+
+    const oldAdmin = {
+      adminname: admin.adminname,
+      email: admin.email,
+      role: admin.role,
+    };
+
+    if (adminname) admin.adminname = adminname;
+    if (email) admin.email = email;
+    if (role) admin.role = role;
+    if (password) admin.password = password;
+
+    await admin.save();
+
+    const updatedAdmin = await Admin.findById(id).select("-password");
 
     await logAdminActivity({
       req,
@@ -179,12 +187,12 @@ export const updateAdmin = async (req, res) => {
       entityType: "admin",
       entityId: admin._id,
       previousValues: oldAdmin,
-      updatedValues: admin
+      updatedValues: updatedAdmin
     });
 
     return res
       .status(200)
-      .json({ message: "Admin updated successfully", data: admin });
+      .json({ message: "Admin updated successfully", data: updatedAdmin });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { verifyJWT, hasActiveSubscription } from "../middlewares/auth.middleware.js";
 import {
   createListingRequest,
   updateListingRequestStatus,
@@ -8,8 +8,9 @@ import {
 
 const router = Router();
 
-// Secure all routes with JWT verification
+// Secure all routes with JWT verification and active subscription check
 router.use(verifyJWT);
+router.use(hasActiveSubscription);
 
 router.route("/")
   .post(createListingRequest)

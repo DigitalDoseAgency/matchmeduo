@@ -3,6 +3,8 @@ import { API_PATHS } from "@utils/config";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router";
 import useUserStore from "@stores/user-store";
+import UpgradeModal from "@components/User/UpgradeModal";
+import { useSubscription } from "../../hooks/useSubscription";
 import {
   MdClose,
   MdGroups,
@@ -34,6 +36,9 @@ const UserProfile = () => {
   const [images, setImages] = useState([]);
   const [communityPost, setCommunityPost] = useState([]);
   const [showAllTripsModal, setShowAllTripsModal] = useState(false);
+  const { isPremium } = useSubscription();
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [upgradeFeature, setUpgradeFeature] = useState("Premium Features");
 
   const fetchUserById = async (id) => {
     try {
@@ -52,6 +57,11 @@ const UserProfile = () => {
   const handleFollow = async () => {
     if (!isAuthenticated) {
       navigate("/auth");
+      return;
+    }
+    if (!isPremium) {
+      setUpgradeFeature("Buddy Matching");
+      setShowUpgradeModal(true);
       return;
     }
     try {
@@ -99,6 +109,9 @@ const UserProfile = () => {
   const handleSendRequest = async (tripId) => {
     if (!isAuthenticated) {
       navigate("/auth");
+    } else if (!isPremium) {
+      setUpgradeFeature("Travel Requests");
+      setShowUpgradeModal(true);
     } else {
       try {
         const response = await axios.post(
@@ -165,6 +178,11 @@ const UserProfile = () => {
   };
 
   const handleFavorite = async () => {
+    if (!isPremium) {
+      setUpgradeFeature("Favorite Buddies");
+      setShowUpgradeModal(true);
+      return;
+    }
     try {
       const response = await axios.patch(
         API_PATHS.USER.UPDATE_FAVOURITE_BUDDY,
@@ -253,7 +271,17 @@ const UserProfile = () => {
             )}
             {user?.following?.includes(profileData._id) && (
               <>
-                <button className="btn btn-outline btn-primary btn-sm">
+                <button
+                  className="btn btn-outline btn-primary btn-sm"
+                  onClick={() => {
+                    if (!isPremium) {
+                      setUpgradeFeature("Buddy Chat");
+                      setShowUpgradeModal(true);
+                    } else {
+                      navigate("/chat");
+                    }
+                  }}
+                >
                   <MdOutlineChat size={20} /> Chat
                 </button>
                 <button
@@ -267,7 +295,7 @@ const UserProfile = () => {
           </div>
         </div>
       </div>
-      <div className="px-14 py-10 bg-base-300 font-urbanist">
+      <div className="px-4 md:px-14 py-10 bg-base-300 font-urbanist">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1">
             <div className="card bg-white shadow-lg font-urbanist text-primary h-full">
@@ -670,6 +698,11 @@ const UserProfile = () => {
           </div>
         </div>
       )}
+      <UpgradeModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        featureName={upgradeFeature}
+      />
     </>
   );
 };

@@ -6,7 +6,6 @@ import {
   IoIosHeartEmpty,
   IoMdShare,
   IoMdEye,
-  IoIosTrendingUp,
   IoMdTrash,
   IoMdCalendar,
 } from "react-icons/io";
@@ -215,7 +214,7 @@ const CommunityPost = () => {
               <div>
                 <p className="text-sm text-gray-500">Likes</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {post.likes.length}
+                  {(post.likes?.length || 0) + (post.guestLikes || 0)}
                 </p>
               </div>
             </div>
@@ -228,7 +227,7 @@ const CommunityPost = () => {
               <div>
                 <p className="text-sm text-gray-500">Shares</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {post.shares || "1582"}
+                  {post.shareCount || 0}
                 </p>
               </div>
             </div>
@@ -241,33 +240,7 @@ const CommunityPost = () => {
               <div>
                 <p className="text-sm text-gray-500">Views</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {post.views || "10k"}
-                </p>
-              </div>
-            </div>
-
-            {/* Engagement */}
-            <div className="bg-white rounded-lg shadow p-4 flex items-center gap-4">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                <IoIosTrendingUp className="w-6 h-6 text-green-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Engagement</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {post.engagement || "10k"}
-                </p>
-              </div>
-            </div>
-
-            {/* Reach */}
-            <div className="bg-white rounded-lg shadow p-4 flex items-center gap-4">
-              <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center">
-                <IoIosTrendingUp className="w-6 h-6 text-pink-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Reach</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {post.reach || "10k"}
+                  {post.views || 0}
                 </p>
               </div>
             </div>

@@ -210,7 +210,7 @@ const DiscoverBuddies = () => {
         backgroundImage={heroData.image}
       >
         {/* Search Form */}
-        <div className="card bg-base-300 max-w-5xl min-w-2xl mx-auto mt-8 mb-20">
+        <div className="card bg-base-300 w-full max-w-5xl md:min-w-2xl mx-auto mt-8 mb-20">
           <div className="card-body">
             <div className="card-title text-primary flex justify-between w-full">
               <h3>Find Travel Buddy</h3>
@@ -427,12 +427,12 @@ const DiscoverBuddies = () => {
 
       {/* Travel buddies list */}
       <div className="bg-base-300 md:py-18 md:px-28 py-8 px-4">
-        <div className="relative flex items-center justify-center mb-6">
+        <div className="flex items-center justify-between mb-6">
           <h1 className="text-primary text-2xl md:text-3xl font-urbanist font-bold tracking-wider">
             Travel Buddies
           </h1>
           <button
-            className="btn btn-outline btn-sm btn-primary absolute right-0"
+            className="btn btn-outline btn-sm btn-primary"
             onClick={() => navigate("/allbuddies")}
           >
             View More

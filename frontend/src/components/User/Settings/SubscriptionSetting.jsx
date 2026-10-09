@@ -60,8 +60,31 @@ const SubscriptionSetting = () => {
     fetchData();
   }, [user?._id]);
 
+  const [cancelLoading, setCancelLoading] = useState(false);
+
+  const handleCancelSubscription = async () => {
+    try {
+      setCancelLoading(true);
+      const res = await axios.post(
+        "/api/v1/userSubscriptions/cancel",
+        { immediate: false },
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      alert(res.data?.message || "Subscription cancelled successfully!");
+      setShowCancelModal(false);
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || "Failed to cancel subscription.");
+    } finally {
+      setCancelLoading(false);
+    }
+  };
+
   const currentPlan = subscriptions[0] ?? null;
-  const planDetails = currentPlan?.subscriptions;
+  const isExpired = currentPlan ? new Date(currentPlan.endDate) < new Date() : true;
+  const hasActivePlan = currentPlan && !isExpired && (currentPlan.status === "success" || currentPlan.status === "cancelled");
+  const planDetails = hasActivePlan ? currentPlan?.subscriptions : null;
 
   if (loading) {
     return (
@@ -79,7 +102,7 @@ const SubscriptionSetting = () => {
           <h3 className="text-lg font-semibold m-0">Current Plan</h3>
           {planDetails ? (
             <span className="bg-accent text-white px-3 py-1 rounded text-xs font-medium">
-              {planDetails.planName}
+              {planDetails.planName} {currentPlan.status === "cancelled" && "(Cancelled)"}
             </span>
           ) : (
             <span className="bg-gray-200 text-gray-600 px-3 py-1 rounded text-xs font-medium">
@@ -235,7 +258,7 @@ const SubscriptionSetting = () => {
           >
             Change Plan
           </button>
-          {currentPlan && (
+          {hasActivePlan && currentPlan.status !== "cancelled" && (
             <button
               className="px-5 py-2 bg-red-500 text-white rounded hover:bg-red-600 text-sm font-medium transition"
               onClick={() => setShowCancelModal(true)}
@@ -295,8 +318,12 @@ const SubscriptionSetting = () => {
               >
                 Keep Subscription
               </button>
-              <button className="px-5 py-2 bg-red-500 text-white rounded hover:bg-red-600 text-sm font-medium transition">
-                Cancel Subscription
+              <button
+                className="px-5 py-2 bg-red-500 text-white rounded hover:bg-red-600 text-sm font-medium transition disabled:opacity-50"
+                onClick={handleCancelSubscription}
+                disabled={cancelLoading}
+              >
+                {cancelLoading ? "Cancelling..." : "Cancel Subscription"}
               </button>
             </div>
           </div>

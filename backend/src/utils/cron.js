@@ -9,11 +9,13 @@ import CronLog from "../models/cronLog.model.js";
 import SavedListing from "../models/savedListing.model.js";
 import RecentlyViewed from "../models/recentlyViewed.model.js";
 import { User } from "../models/user.model.js";
+import { UserSubscriptions } from "../models/userSubscriptions.model.js";
 import { Notification } from "../models/notification.model.js";
 import { getRecommendedForYou } from "./personalizationHelper.js";
 import { logAdminActivity } from "./activityLogger.js";
 import { notifyAdmins, sendNotification } from "./notify.js";
 import { io, users } from "../socket.js";
+import { dispatchAdminAlert } from "../services/notification.service.js";
 
 export const initCronJobs = () => {
   
@@ -23,8 +25,56 @@ export const initCronJobs = () => {
     try {
       const now = new Date();
       
+      // 1. Audit active users for expired subscriptions
+      const activeUsers = await User.find({ subscription: { $ne: null } }).populate("subscription");
+      let expiredCount = 0;
+      for (const user of activeUsers) {
+        const sub = user.subscription;
+        if (!sub || (sub.endDate && sub.endDate <= now)) {
+          if (sub) {
+            await UserSubscriptions.findByIdAndUpdate(sub._id, { status: "expired" });
+            // Notify the user
+            await sendNotification(
+              io,
+              users,
+              user._id,
+              "subscription_expired",
+              "❌ Your premium travel buddy subscription has expired. Upgrade or renew to regain full access.",
+              { subscriptionId: sub._id },
+              "system"
+            );
+          }
+          user.subscription = null;
+          await user.save();
+          expiredCount++;
+          console.log(`[Cron] Subscription Expired: Unlinked expired subscription ID ${sub?._id} from user ${user._id}`);
+        }
+      }
+      if (expiredCount > 0) {
+        console.log(`[Cron] Expiry Check: Deactivated ${expiredCount} expired user subscriptions.`);
+      }
 
+      // 2. Expiry reminder notifications (warn users whose subscription expires in exactly 3 days)
+      const threeDaysFromNowStart = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+      threeDaysFromNowStart.setHours(0, 0, 0, 0);
+      const threeDaysFromNowEnd = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+      threeDaysFromNowEnd.setHours(23, 59, 59, 999);
 
+      const expiringSubscriptions = await UserSubscriptions.find({
+        endDate: { $gte: threeDaysFromNowStart, $lte: threeDaysFromNowEnd },
+        status: { $in: ["success", "cancelled"] }
+      });
+      for (const sub of expiringSubscriptions) {
+        await sendNotification(
+          io,
+          users,
+          sub.user,
+          "subscription_expiry_warning",
+          "⚠️ Your premium subscription is expiring in 3 days. Renew now to avoid interruption!",
+          { subscriptionId: sub._id },
+          "system"
+        );
+      }
       // 4. Missing gallery images alerts (gallery count === 0)
       const noImagesListings = await Listing.find({
         status: { $in: ["published", "paused", "pending_review"] },
@@ -229,6 +279,10 @@ export const initCronJobs = () => {
       await CronLog.create({ jobName, status: "success" });
     } catch (error) {
       await CronLog.create({ jobName, status: "failure", error: error.message });
+      await dispatchAdminAlert({
+        type: "cron_failure",
+        message: `Cron job daily_audit failed: ${error.message}`
+      });
     }
   });
 
@@ -272,6 +326,10 @@ export const initCronJobs = () => {
       await CronLog.create({ jobName, status: "success" });
     } catch (error) {
       await CronLog.create({ jobName, status: "failure", error: error.message });
+      await dispatchAdminAlert({
+        type: "cron_failure",
+        message: `Cron job weekly_summary failed: ${error.message}`
+      });
     }
   });
 

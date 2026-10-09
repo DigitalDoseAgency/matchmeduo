@@ -52,6 +52,12 @@ const AdminSidebar = () => {
       path: "/admin/subscriptions",
       label: "Subscriptions",
       icon: MdSubscriptions,
+      subItems: [
+        { path: "/admin/subscriptions", label: "Overview", icon: MdDashboard },
+        { path: "/admin/subscriptionsplan", label: "Plans", icon: MdLocalOffer },
+        { path: "/admin/usersubscriptionlist", label: "Subscribers", icon: MdPeople },
+        { path: "/admin/subscriptionsbilling", label: "Activity Log", icon: MdHistory },
+      ],
     },
     { path: "/admin/coupons", label: "Coupons", icon: MdLocalOffer },
     { path: "/admin/AddOns", label: "AddOns", icon: MdSell },
@@ -94,7 +100,7 @@ const AdminSidebar = () => {
       if (item.subItems) {
         const hasActiveSubItem = item.subItems.some(
           (sub) => location.pathname === sub.path
-        ) || location.pathname === item.path || (item.path === "/admin/b2b" && location.pathname === "/admin/listingForm");
+        ) || location.pathname === item.path || (item.path === "/admin/b2b" && location.pathname === "/admin/listingForm") || (item.path === "/admin/subscriptions" && location.pathname === "/admin/subscriptionplanform");
 
         if (hasActiveSubItem) {
           setOpenMenus((prev) => ({ ...prev, [item.path]: true }));

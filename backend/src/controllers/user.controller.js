@@ -745,6 +745,12 @@ export const toggleActiveStatus = async (req, res) => {
 export const deleteAccount = async (req, res) => {
   try {
     const userId = req.params.id;
+
+    // BOLA validation: Standard users can only delete their own account
+    if (req.user && req.user._id.toString() !== userId) {
+      return res.status(403).json({ message: "Forbidden: You are only authorized to delete your own account" });
+    }
+
     const user = await User.findById(userId);
 
     if (!user) {
@@ -776,10 +782,15 @@ export const deleteAccount = async (req, res) => {
       });
     }
 
+    const isSelfDelete = req.user && req.user._id.toString() === userId;
+    const emailBody = isSelfDelete
+      ? `Hi ${user.firstname},\n\nYour MatchMeDuo account has been permanently deleted as per your request.\n\nWe are sorry to see you go!\n\nRegards,\nMatchMeDuo Team`
+      : `Hi ${user.firstname},\n\nYour MatchMeDuo account has been permanently deleted by the admin.\n\nIf you think this was a mistake, please contact our support team.\n\nRegards,\nMatchMeDuo Team`;
+
     sendEmail(
       user.email,
       "MatchMeDuo Account Deleted",
-      `Hi ${user.firstname},\n\nYour MatchMeDuo account has been permanently deleted by the admin.\n\nIf you think this was a mistake, please contact our support team.\n\nRegards,\nMatchMeDuo Team`,
+      emailBody,
     );
     await User.findByIdAndDelete(userId);
 

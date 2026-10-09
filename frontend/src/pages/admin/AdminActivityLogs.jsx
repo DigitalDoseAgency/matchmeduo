@@ -99,13 +99,13 @@ export default function AdminActivityLogs() {
   const getActionBadge = (action) => {
     switch (action?.toLowerCase()) {
       case 'create':
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-green-50 border border-green-200 text-green-700 uppercase">Create</span>;
+        return <span className="px-2.5 py-1 rounded-full text-sm font-bold bg-green-50 border border-green-200 text-green-700 uppercase">Create</span>;
       case 'update':
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 border border-blue-200 text-blue-700 uppercase">Update</span>;
+        return <span className="px-2.5 py-1 rounded-full text-sm font-bold bg-blue-50 border border-blue-200 text-blue-700 uppercase">Update</span>;
       case 'delete':
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 border border-red-200 text-red-700 uppercase">Delete</span>;
+        return <span className="px-2.5 py-1 rounded-full text-sm font-bold bg-red-50 border border-red-200 text-red-700 uppercase">Delete</span>;
       default:
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700 uppercase">{action}</span>;
+        return <span className="px-2.5 py-1 rounded-full text-sm font-bold bg-slate-50 border border-slate-200 text-slate-700 uppercase">{action}</span>;
     }
   };
 
@@ -137,7 +137,7 @@ export default function AdminActivityLogs() {
   }
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen font-sans">
+    <div className="p-6 bg-gray-50 min-h-screen font-sans max-w-full overflow-x-hidden">
       {/* Header */}
       <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -156,7 +156,7 @@ export default function AdminActivityLogs() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           {/* Search Admin */}
           <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">Admin Name</label>
+            <label className="block text-sm font-bold text-gray-400 uppercase mb-1.5">Admin Name</label>
             <div className="flex items-center border border-gray-200 rounded-xl px-3 py-2 bg-slate-50">
               <FiSearch className="text-gray-400 mr-2" />
               <input
@@ -164,18 +164,18 @@ export default function AdminActivityLogs() {
                 placeholder="Search administrator..."
                 value={adminNameSearch}
                 onChange={(e) => { setAdminNameSearch(e.target.value); setCurrentPage(1); }}
-                className="bg-transparent outline-none text-xs text-slate-655 w-full"
+                className="bg-transparent outline-none text-sm text-slate-655 w-full"
               />
             </div>
           </div>
 
           {/* Action Filter */}
           <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">Action Type</label>
+            <label className="block text-sm font-bold text-gray-400 uppercase mb-1.5">Action Type</label>
             <select
               value={actionFilter}
               onChange={(e) => { setActionFilter(e.target.value); setCurrentPage(1); }}
-              className="select select-sm select-bordered w-full h-10 rounded-xl text-xs bg-slate-50 text-slate-655 focus:outline-none"
+              className="select select-sm select-bordered w-full h-10 rounded-xl text-sm bg-slate-50 text-slate-655 focus:outline-none"
             >
               <option value="All">All Actions</option>
               <option value="create">Create</option>
@@ -186,11 +186,11 @@ export default function AdminActivityLogs() {
 
           {/* Entity Type Filter */}
           <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">Entity Type</label>
+            <label className="block text-sm font-bold text-gray-400 uppercase mb-1.5">Entity Type</label>
             <select
               value={entityFilter}
               onChange={(e) => { setEntityFilter(e.target.value); setCurrentPage(1); }}
-              className="select select-sm select-bordered w-full h-10 rounded-xl text-xs bg-slate-50 text-slate-655 focus:outline-none"
+              className="select select-sm select-bordered w-full h-10 rounded-xl text-sm bg-slate-50 text-slate-655 focus:outline-none"
             >
               <option value="All">All Entities</option>
               <option value="listing">Listing</option>
@@ -208,23 +208,23 @@ export default function AdminActivityLogs() {
 
           {/* Start Date */}
           <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">From Date</label>
+            <label className="block text-sm font-bold text-gray-400 uppercase mb-1.5">From Date</label>
             <input
               type="date"
               value={startDate}
               onChange={(e) => { setStartDate(e.target.value); setCurrentPage(1); }}
-              className="input input-sm input-bordered w-full h-10 rounded-xl text-xs bg-slate-50 text-slate-655 focus:outline-none"
+              className="input input-sm input-bordered w-full h-10 rounded-xl text-sm bg-slate-50 text-slate-655 focus:outline-none"
             />
           </div>
 
           {/* End Date */}
           <div>
-            <label className="block text-xs font-bold text-gray-400 uppercase mb-1.5">To Date</label>
+            <label className="block text-sm font-bold text-gray-400 uppercase mb-1.5">To Date</label>
             <input
               type="date"
               value={endDate}
               onChange={(e) => { setEndDate(e.target.value); setCurrentPage(1); }}
-              className="input input-sm input-bordered w-full h-10 rounded-xl text-xs bg-slate-50 text-slate-655 focus:outline-none"
+              className="input input-sm input-bordered w-full h-10 rounded-xl text-sm bg-slate-50 text-slate-655 focus:outline-none"
             />
           </div>
         </div>
@@ -232,13 +232,13 @@ export default function AdminActivityLogs() {
         <div className="flex justify-end gap-2 mt-4 pt-4 border-t border-slate-100">
           <button
             onClick={handleResetFilters}
-            className="btn btn-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border-none rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer"
+            className="btn btn-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border-none rounded-lg px-4 py-2 text-sm font-semibold cursor-pointer"
           >
             Clear Filters
           </button>
           <button
             onClick={fetchLogs}
-            className="btn btn-xs bg-teal-700 hover:bg-teal-800 text-white border-none rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer"
+            className="btn btn-xs bg-teal-700 hover:bg-teal-800 text-white border-none rounded-lg px-4 py-2 text-sm font-semibold cursor-pointer"
           >
             Search Logs
           </button>
@@ -250,7 +250,7 @@ export default function AdminActivityLogs() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-100 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
+              <tr className="border-b border-slate-100 text-left text-sm font-bold text-gray-400 uppercase tracking-wider">
                 <th className="pb-3 px-2 font-semibold">Timestamp</th>
                 <th className="pb-3 px-2 font-semibold">Admin Account</th>
                 <th className="pb-3 px-2 font-semibold">Action</th>
@@ -264,16 +264,16 @@ export default function AdminActivityLogs() {
                 <tr>
                   <td colSpan="6" className="text-center py-12 text-slate-400">
                     <span className="loading loading-spinner text-teal-700 mb-2"></span>
-                    <p className="text-xs font-medium">Fetching administrative audit trail...</p>
+                    <p className="text-sm font-medium">Fetching administrative audit trail...</p>
                   </td>
                 </tr>
               ) : error ? (
                 <tr>
-                  <td colSpan="6" className="text-center py-8 text-red-500 text-xs font-semibold">{error}</td>
+                  <td colSpan="6" className="text-center py-8 text-red-500 text-sm font-semibold">{error}</td>
                 </tr>
               ) : logs.length > 0 ? (
                 logs.map((log) => (
-                  <tr key={log._id} className="border-b border-slate-50 hover:bg-slate-50/50 text-left text-xs text-slate-655">
+                  <tr key={log._id} className="border-b border-slate-50 hover:bg-slate-50/50 text-left text-sm text-slate-655">
                     <td className="py-3.5 px-2 font-medium text-slate-500 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         <FiClock className="text-teal-700 text-sm" />
@@ -351,7 +351,7 @@ export default function AdminActivityLogs() {
                 key={n}
                 onClick={() => setCurrentPage(n)}
                 disabled={loading}
-                className={`btn btn-sm rounded-full w-8 h-8 p-0 text-xs font-semibold cursor-pointer ${
+                className={`btn btn-sm rounded-full w-8 h-8 p-0 text-sm font-semibold cursor-pointer ${
                   currentPage === n ? 'bg-teal-700 text-white border-none' : 'btn-ghost text-slate-655'
                 }`}
               >

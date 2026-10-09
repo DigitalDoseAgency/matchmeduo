@@ -254,8 +254,18 @@ const SubscriptionsBilling = () => {
                     key={index}
                     className="hover:bg-gray-50/50 transition-colors border-b-gray-50"
                   >
-                    <td className="py-4 px-6 text-sm text-gray-500 font-medium whitespace-nowrap bg-white">
-                      {txn._id.slice(-6).toUpperCase()}
+                    <td className="py-4 px-6 text-sm text-gray-500 font-medium bg-white">
+                      <div className="font-mono font-semibold">{txn._id.slice(-6).toUpperCase()}</div>
+                      {txn.isDeveloperIssue && (
+                        <span className="text-[10px] font-bold text-red-700 bg-red-100/70 border border-red-200 px-2 py-0.5 rounded-full mt-1.5 inline-block">
+                          Developer / Code Issue
+                        </span>
+                      )}
+                      {txn.errorMessage && (
+                        <div className="text-[11px] text-red-500 mt-1 max-w-[200px] whitespace-normal break-words" title={txn.errorMessage}>
+                          {txn.errorMessage}
+                        </div>
+                      )}
                     </td>
                     <td className="py-4 px-6 bg-white">
                       <div className="flex items-center gap-3">

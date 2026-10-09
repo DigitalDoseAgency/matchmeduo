@@ -15,22 +15,96 @@ const UserSubscriptionList = () => {
   const [sortOrder, setSortOrder] = useState("Recent");
   const { accessToken } = useAdminStore();
 
+  const [selectedSub, setSelectedSub] = useState(null);
+  const [extendDays, setExtendDays] = useState("");
+  const [actionReason, setActionReason] = useState("");
+  const [invoiceDetails, setInvoiceDetails] = useState(null);
+
+  const fetchSubscriptions = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.get(API_PATHS.USER_SUBSCRIPTIONS.GET_ALL, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      setSubscriptions(response.data.subscriptions);
+    } catch (error) {
+      console.error("Failed to fetch subscriptions", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchSubscriptions = async () => {
-      try {
-        const response = await axios.get(API_PATHS.USER_SUBSCRIPTIONS.GET_ALL, {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        });
-        console.log(response);
-        setSubscriptions(response.data.subscriptions);
-      } catch (error) {
-        console.error("Failed to fetch subscriptions", error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchSubscriptions();
   }, []);
+
+  const handleExtend = async (subId) => {
+    if (!extendDays || extendDays <= 0) {
+      alert("Please specify a valid number of days to extend.");
+      return;
+    }
+    if (!actionReason.trim()) {
+      alert("A reason is required for administrative tracking.");
+      return;
+    }
+    if (!window.confirm(`Are you sure you want to extend this subscription by ${extendDays} days?`)) {
+      return;
+    }
+
+    try {
+      await axios.post(
+        `/api/v1/userSubscriptions/admin/extend/${subId}`,
+        { days: extendDays, reason: actionReason },
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      alert("Subscription extended successfully!");
+      setSelectedSub(null);
+      setExtendDays("");
+      setActionReason("");
+      fetchSubscriptions();
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || "Failed to extend subscription");
+    }
+  };
+
+  const handleCancel = async (subId) => {
+    if (!actionReason.trim()) {
+      alert("A reason is required for administrative tracking.");
+      return;
+    }
+    if (!window.confirm("Are you sure you want to cancel this subscription immediately? Access will be terminated immediately.")) {
+      return;
+    }
+
+    try {
+      await axios.post(
+        `/api/v1/userSubscriptions/admin/cancel/${subId}`,
+        { reason: actionReason },
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      alert("Subscription cancelled immediately!");
+      setSelectedSub(null);
+      setActionReason("");
+      fetchSubscriptions();
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || "Failed to cancel subscription");
+    }
+  };
+
+  const handleFetchInvoice = async (subId) => {
+    try {
+      const response = await axios.get(
+        `/api/v1/userSubscriptions/invoice/${subId}`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      setInvoiceDetails(response.data.invoice);
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || "Failed to load invoice");
+    }
+  };
 
   const filtered = subscriptions
     .filter((s) => {
@@ -223,7 +297,10 @@ const UserSubscriptionList = () => {
                         </span>
                       </td>
                       <td className="py-4 px-6 bg-white">
-                        <button className="text-indigo-400 hover:text-indigo-600 transition-colors bg-indigo-50 p-1.5 rounded-md border border-indigo-100">
+                        <button
+                          onClick={() => setSelectedSub(sub)}
+                          className="text-indigo-400 hover:text-indigo-600 transition-colors bg-indigo-50 p-1.5 rounded-md border border-indigo-100"
+                        >
                           <FiEdit className="w-4 h-4" />
                         </button>
                       </td>
@@ -235,6 +312,150 @@ const UserSubscriptionList = () => {
           </table>
         </div>
       </div>
+
+      {/* Manual Actions Modal */}
+      {selectedSub && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl p-6 shadow-xl border border-gray-100 w-full max-w-lg relative">
+            <h3 className="text-xl font-bold text-[#1a4f4c] mb-2">Manage User Subscription</h3>
+            <p className="text-sm text-gray-500 mb-4">
+              User: <span className="font-semibold text-gray-700">{selectedSub.user ? `${selectedSub.user.firstname} ${selectedSub.user.lastname}` : "N/A"}</span>
+              <br />
+              Current Plan: <span className="font-semibold text-gray-700">{selectedSub.subscriptions?.planName || "Add-on"}</span>
+            </p>
+
+            <div className="space-y-4">
+              {/* Audit tracking input */}
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wider text-gray-400 block mb-1 font-sans">Reason for modification (Required)</label>
+                <input
+                  type="text"
+                  className="input input-bordered w-full text-sm bg-gray-50"
+                  placeholder="e.g., Customer support request, priority update"
+                  value={actionReason}
+                  onChange={(e) => setActionReason(e.target.value)}
+                />
+              </div>
+
+              <div className="border-t border-gray-100 pt-4">
+                <label className="text-xs font-bold uppercase tracking-wider text-gray-400 block mb-1 font-sans">Option A: Extend Duration</label>
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    min="1"
+                    className="input input-bordered w-24 text-sm bg-gray-50"
+                    placeholder="Days"
+                    value={extendDays}
+                    onChange={(e) => setExtendDays(e.target.value)}
+                  />
+                  <button
+                    onClick={() => handleExtend(selectedSub._id)}
+                    className="btn btn-teal bg-teal-600 hover:bg-teal-700 text-white flex-1 text-sm border-none"
+                  >
+                    Extend Plan
+                  </button>
+                </div>
+              </div>
+
+              <div className="border-t border-gray-100 pt-4 flex flex-col gap-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-gray-400 block mb-1 font-sans">Option B: Invoice & Cancellation</label>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleFetchInvoice(selectedSub._id)}
+                    className="btn btn-outline border-gray-200 hover:bg-gray-50 text-gray-700 flex-1 text-sm"
+                  >
+                    View Invoice
+                  </button>
+                  <button
+                    onClick={() => handleCancel(selectedSub._id)}
+                    className="btn btn-error bg-red-600 hover:bg-red-700 text-white flex-1 text-sm border-none"
+                  >
+                    Revoke/Cancel Plan
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <button
+                onClick={() => {
+                  setSelectedSub(null);
+                  setActionReason("");
+                  setExtendDays("");
+                }}
+                className="btn btn-ghost text-gray-500 hover:bg-gray-100 text-sm"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Invoice Viewer Modal */}
+      {invoiceDetails && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl p-6 shadow-xl border border-gray-100 w-full max-w-md relative">
+            <h3 className="text-xl font-bold text-[#1a4f4c] mb-4">Subscription Invoice Receipt</h3>
+            
+            <div className="space-y-3 text-sm border border-gray-100 p-4 rounded-xl bg-gray-50">
+              <div className="flex justify-between border-b border-gray-100 pb-2">
+                <span className="text-gray-400">Invoice No:</span>
+                <span className="font-mono font-bold text-gray-700">{invoiceDetails.invoiceNumber}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-400">Customer:</span>
+                <span className="font-semibold text-gray-700">{invoiceDetails.userName}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-400">Email:</span>
+                <span className="font-semibold text-gray-700">{invoiceDetails.userEmail}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-400">Billing Plan:</span>
+                <span className="font-bold text-[#1a4f4c]">{invoiceDetails.planName}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-400">Amount Paid:</span>
+                <span className="font-bold text-gray-700">
+                  {invoiceDetails.currency} {invoiceDetails.amountPaid}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-400">Payment ID:</span>
+                <span className="font-mono text-xs text-gray-500 max-w-[200px] truncate">{invoiceDetails.paymentReceipt}</span>
+              </div>
+              <div className="flex justify-between border-t border-gray-100 pt-2 text-xs">
+                <span className="text-gray-400">Valid Start:</span>
+                <span>{new Date(invoiceDetails.startDate).toLocaleDateString()}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-gray-400">Valid End:</span>
+                <span className="font-semibold text-red-600">{new Date(invoiceDetails.endDate).toLocaleDateString()}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-gray-400">Lifecycle Event:</span>
+                <span className="uppercase font-bold text-[10px] text-teal-600">{invoiceDetails.lifecycleEvent}</span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-between gap-2">
+              <button
+                onClick={() => window.print()}
+                className="btn btn-outline flex-1 text-sm border-gray-200"
+              >
+                Print Invoice
+              </button>
+              <button
+                onClick={() => setInvoiceDetails(null)}
+                className="btn btn-teal bg-teal-600 hover:bg-teal-700 text-white flex-1 text-sm border-none"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

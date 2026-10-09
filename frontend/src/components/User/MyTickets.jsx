@@ -398,7 +398,7 @@ const MyTickets = ({ onBack }) => {
                               className={`max-w-[75%] md:max-w-[60%] rounded-lg ${msg.message ? "px-4 py-2" : "p-1"} ${msg.sender_id === user._id ? "bg-teal-600 text-white rounded-br-none" : "bg-white text-primary rounded-bl-none shadow-sm"}`}
                             >
                               {msg.message && (
-                                <p className="text-sm wrap-break-word">
+                                <p className="text-sm break-words">
                                   {msg.message}
                                 </p>
                               )}

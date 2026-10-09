@@ -68,6 +68,7 @@ import ActivityFeed from "@pages/user/ActivityFeed.jsx";
 import NotificationsCenter from "@pages/user/NotificationsCenter.jsx";
 import NotificationPreferences from "@pages/user/NotificationPreferences.jsx";
 import ConsumerHealth from "@pages/admin/ConsumerHealth.jsx";
+import SubscriptionGuard from "@components/User/SubscriptionGuard.jsx";
 
 
 // Scroll to top on route change
@@ -88,32 +89,20 @@ createRoot(document.getElementById("root")).render(
       <Routes>
         <Route path="/" element={<AppClient />}>
           <Route path="" element={<Dashboard />} />
-          <Route path="/discover" element={<DiscoverBuddies />} />
           <Route path="/trips" element={<Trips />} />
           <Route path="/community" element={<Community />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/myprofile" element={<MyProfile />} />
           <Route path="/contactus" element={<ContactUs />} />
-          <Route path="/trip/new" element={<TripForm />} />
-          <Route path="/myTrips" element={<MyTrips />} />
-          <Route path="/myBuddies" element={<MyBuddies />} />
-          <Route path="/update-trip/:tripId" element={<TripForm />} />
-          <Route path="/mybuddies" element={<MyBuddies />} />
           <Route path="/users/:id" element={<UserProfile />} />
           <Route path="/travelguide" element={<TravelGuide />} />
           <Route path="/blogs" element={<Blogs />} />
           <Route path="/userSetting" element={<UserSettings />} />
           <Route path="/blog/:id" element={<BlogDetails />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
-          <Route path="/allbuddies" element={<AllBuddies />} />
           <Route path="/traveldeals" element={<TravelDeals />} /> 
-          <Route path="/traveldeals/:id" element={<TravelDealDetails />} /> 
-          <Route path="/account/b2b" element={<B2bDashboard />} /> 
-          <Route path="/account/saved-listings" element={<SavedListings />} />
-          <Route path="/account/inquiries" element={<Inquiries />} />
-          <Route path="/account/rewards" element={<Rewards />} />
+          <Route path="/traveldeals/:id" element={<TravelDealDetails />} />          <Route path="/account/rewards" element={<Rewards />} />
           <Route path="/account/profile" element={<ProfileSettings />} />
-          <Route path="/account/activity" element={<ActivityFeed />} />
           <Route path="/account/notifications" element={<NotificationsCenter />} />
           <Route path="/account/notification-preferences" element={<NotificationPreferences />} />
           <Route path="/profile/:username" element={<PublicProfile />} />
@@ -123,8 +112,27 @@ createRoot(document.getElementById("root")).render(
             path="/subscriptionPayment"
             element={<SubscriptionPayment />}
           />
+
+          <Route path="/discover" element={<DiscoverBuddies />} />
+
+          {/* Premium Gated Routes */}
+          <Route element={<SubscriptionGuard />}>
+            <Route path="/trip/new" element={<TripForm />} />
+            <Route path="/update-trip/:tripId" element={<TripForm />} />
+            <Route path="/myTrips" element={<MyTrips />} />
+            <Route path="/myBuddies" element={<MyBuddies />} />
+            <Route path="/mybuddies" element={<MyBuddies />} />
+            <Route path="/allbuddies" element={<AllBuddies />} />
+            <Route path="/account/saved-listings" element={<SavedListings />} />
+            <Route path="/account/activity" element={<ActivityFeed />} />
+            <Route path="/account/b2b" element={<B2bDashboard />} /> 
+            <Route path="/account/inquiries" element={<Inquiries />} />
+          </Route>
         </Route>
-        <Route path="/chat" element={<Chat />} />
+        
+        <Route element={<SubscriptionGuard />}>
+          <Route path="/chat" element={<Chat />} />
+        </Route>
         <Route path="/auth" element={<UserAuth />} />
         <Route path="/edit-registration/:id" element={<EditRegistration />} />
         <Route path="/admin/auth" element={<AdminLogin />} />

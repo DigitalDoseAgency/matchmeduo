@@ -103,7 +103,7 @@ const Navbar = () => {
       } ${isOpen ? "bg-white" : ""} z-100`}
     >
       <nav
-        className={`grid grid-cols-3 items-center px-8 py-2 w-full ${
+        className={`flex lg:grid lg:grid-cols-3 items-center justify-between px-4 md:px-8 py-2 w-full ${
           isScrolled ? "text-accent" : "text-white"
         }`}
       >
@@ -111,7 +111,7 @@ const Navbar = () => {
           <img
             src={isScrolled || isOpen ? logodark : logolight}
             alt="Logo"
-            className="h-8 w-auto"
+            className="h-12 w-auto md:h-8"
           />
         </Link>
 

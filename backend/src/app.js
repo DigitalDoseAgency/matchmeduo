@@ -26,6 +26,7 @@ import userRequestRouter from "./routes/userRequest.route.js";
 import notificationRouter from "./routes/notification.route.js";
 import galleryRouter from "./routes/gallery.route.js";
 import userSubscriptionsRouter from "./routes/userSubscriptions.route.js";
+import webhookRouter from "./routes/webhook.route.js";
 import heroCMSRouter from "./routes/heroCMS.route.js";
 import featuredDestinationRouter from "./routes/featuredDestination.route.js";
 import partnerRouter from "./routes/partner.route.js";
@@ -45,7 +46,11 @@ if (!fs.existsSync(dir)) {
 }
 
 app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
-app.use(express.json());
+app.use(express.json({
+  verify: (req, res, buf) => {
+    req.rawBody = buf;
+  }
+}));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
@@ -70,6 +75,7 @@ app.use("/api/v1/userRequest", userRequestRouter);
 app.use("/api/v1/notification", notificationRouter);
 app.use("/api/v1/gallery", galleryRouter);
 app.use("/api/v1/userSubscriptions", userSubscriptionsRouter);
+app.use("/api/v1/payments", webhookRouter);
 app.use("/api/v1/heroCMS", heroCMSRouter);
 app.use("/api/v1/featuredDestination", featuredDestinationRouter);
 app.use("/api/v1/partners", partnerRouter);

@@ -34,6 +34,28 @@ const userSubscriptionSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    lifecycleEvent: {
+      type: String,
+      enum: ["created", "activated", "renewed", "upgraded", "downgraded", "cancelled", "expired", "refunded"],
+      default: "created",
+    },
+    previousSubscription: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "UserSubscriptions",
+      default: null,
+    },
+    invoiceNumber: {
+      type: String,
+      default: null,
+    },
+    isDeveloperIssue: {
+      type: Boolean,
+      default: false,
+    },
+    errorMessage: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true },
 );
