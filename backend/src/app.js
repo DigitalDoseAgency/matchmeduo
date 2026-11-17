@@ -39,23 +39,18 @@ import listingRequestRouter from "./routes/listingRequest.route.js";
 
 const app = express();
 
-const uploadsDir = path.join(__dirname, "..", "uploads");
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+const dir = "./uploads";
+if (!fs.existsSync(dir)) {
+  fs.mkdirSync(dir, { recursive: true });
 }
-
-const wellKnownDir = path.join(__dirname, "..", ".well-known");
-const acmeChallengeDir = path.join(wellKnownDir, "acme-challenge");
-if (!fs.existsSync(acmeChallengeDir)) {
-  fs.mkdirSync(acmeChallengeDir, { recursive: true });
-}
-
 app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
-app.use(express.json({
-  verify: (req, res, buf) => {
-    req.rawBody = buf;
-  }
-}));
+app.use(
+  express.json({
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  }),
+);
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
@@ -97,29 +92,11 @@ app.use("/api/v1/admin/consumer-health", consumerHealthRouter);
 // app.get(/.*/, (req, res) => {
 //   res.sendFile(path.resolve("client", "index.html"));
 // });
-// SSL Certificate (Let's Encrypt / ACME challenge) static file serving
-const wellKnownStaticOptions = {
-  dotfiles: "allow",
-  setHeaders: (res, filePath) => {
-    if (filePath.includes("acme-challenge")) {
-      res.setHeader("Content-Type", "text/plain");
-    }
-  },
-};
-
-// Serve /.well-known from backend/.well-known (standard) and backend/src/.well-known
-app.use("/.well-known", express.static(wellKnownDir, wellKnownStaticOptions));
-app.use("/.well-known", express.static(path.join(__dirname, ".well-known"), wellKnownStaticOptions));
-
-// Explicit 404 for missing .well-known challenges instead of falling through to SPA HTML
-app.use("/.well-known", (req, res) => {
-  res.status(404).type("text/plain").send("Not Found");
-});
 
 app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
 app.use("/", express.static(path.join(__dirname, "..", "client")));
 
-app.get(/^(?!\/uploads|\/api|\/\.well-known).*$/, (req, res) => {
+app.get(/^(?!\/uploads|\/api).*$/, (req, res) => {
   res.sendFile(path.resolve(__dirname, "..", "client", "index.html"));
 });
 
@@ -129,21 +106,21 @@ app.use((err, req, res, next) => {
     if (err.code === "LIMIT_FILE_SIZE") {
       return res.status(400).json({
         success: false,
-        message: "File size exceeds the limit of 5MB per image."
+        message: "File size exceeds the limit of 5MB per image.",
       });
     }
     return res.status(400).json({
       success: false,
-      message: `Upload error: ${err.message}`
+      message: `Upload error: ${err.message}`,
     });
   } else if (err) {
     return res.status(400).json({
       success: false,
-      message: err.message || "An unexpected error occurred during file upload."
+      message:
+        err.message || "An unexpected error occurred during file upload.",
     });
   }
   next();
 });
 
 export { app };
-
